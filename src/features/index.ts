@@ -1,13 +1,12 @@
+import { EXTRA_BRANDING, EXTRA_FEATURES } from '#edition/features';
 import { APPEARANCE_FEATURES } from './appearance';
 import { BRANDING_FEATURES } from './branding';
 import { CLEANUP_FEATURES } from './cleanup';
 import { dragPhotos, dragTimelinePhotos } from './drag-photos';
 import { FEED_FEATURES } from './feed';
-import { FILTERING_FEATURES } from './filtering';
 import { hideAds } from './hide-ads';
 import { hideForYou } from './hide-for-you';
 import { hideGrok } from './hide-grok';
-import { INSIGHT_FEATURES } from './insights';
 import { NAV_ITEM_FEATURES } from './nav-items';
 import { NAVIGATION_FEATURES } from './navigation';
 import { POST_FEATURES } from './posts';
@@ -16,7 +15,7 @@ import { SIDEBAR_FEATURES } from './sidebar';
 import type { FeatureDef } from './types';
 
 /**
- * Every customization feature Better X ships, grouped by category in the order the Customize
+ * Every customization feature this edition ships, grouped by category in the order the Customize
  * view shows them. Ids are what settings store: add to this list, never rename an id.
  */
 export const FEATURES: readonly FeatureDef[] = [
@@ -27,10 +26,10 @@ export const FEATURES: readonly FeatureDef[] = [
   ...POST_FEATURES,
   dragPhotos,
   dragTimelinePhotos,
-  ...INSIGHT_FEATURES,
-  ...FILTERING_FEATURES,
+  ...EXTRA_FEATURES,
   ...SIDEBAR_FEATURES,
   ...APPEARANCE_FEATURES,
+  ...EXTRA_BRANDING,
   ...BRANDING_FEATURES,
   hideAds,
   hideGrok,

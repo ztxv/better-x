@@ -10,9 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { post } from './fixture.mjs';
+import { editionOf } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
+const EDITION = editionOf(EXT);
 const CHROME =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = path.join(ROOT, '.smoke', 'theme');
@@ -355,12 +357,14 @@ try {
       title: document.title,
       icon: document.querySelector('link[rel~="icon"]')?.getAttribute('href') ?? '',
     }));
-  await brand({ 'appearance.twitterTitle': true, 'appearance.twitterBird': true });
+  // The Store edition has the title but not the bird, so there X's own icon must stay.
+  const bird = !EDITION.store;
+  await brand({ 'appearance.twitterTitle': true, ...(bird && { 'appearance.twitterBird': true }) });
   await wait(page);
   let tab = await head();
   check(
-    'Twitter branding: the tab says Twitter and shows the bird',
-    tab.title === 'Home / Twitter' && tab.icon.startsWith('data:image/svg+xml'),
+    `Twitter branding: the tab says Twitter and ${bird ? 'shows the bird' : 'keeps X’s icon'}`,
+    tab.title === 'Home / Twitter' && tab.icon.startsWith('data:image/svg+xml') === bird,
     JSON.stringify({ title: tab.title, icon: tab.icon.slice(0, 30) }),
   );
   await page.evaluate(() => {
@@ -373,7 +377,10 @@ try {
   tab = await head();
   check(
     '...and follows X when it rewrites them (notification count and dot)',
-    tab.title === '(2) Home / Twitter' && decodeURIComponent(tab.icon).includes('circle'),
+    tab.title === '(2) Home / Twitter' &&
+      (bird
+        ? decodeURIComponent(tab.icon).includes('circle')
+        : tab.icon === '//abs.twimg.com/favicons/twitter-pip.3.ico'),
     tab.title,
   );
   await brand({});

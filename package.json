@@ -1,19 +1,27 @@
 {
   "name": "better-x",
-  "version": "1.3.5",
+  "version": "1.3.6",
   "private": true,
   "license": "MIT",
   "type": "module",
+  "imports": {
+    "#edition/panel": "./src/edition/full/panel.tsx",
+    "#edition/*": "./src/edition/full/*.ts"
+  },
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
+    "build:store": "node scripts/store/build.mjs",
+    "zip:store": "node scripts/store/build.mjs --zip",
     "check": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
+    "test:store": "vitest run --config vitest.store.config.ts",
     "format": "prettier --write \"**/*.{ts,tsx,css,json,md,html}\" --ignore-path .gitignore",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,json,md,html}\" --ignore-path .gitignore",
     "demo:engine": "node scripts/demo/build-engine.mjs",
     "demo:serve": "npx --yes serve@14.2.4 demo-site",
     "smoke": "wxt build && node scripts/smoke/run.mjs && node scripts/smoke/restart.mjs && node scripts/smoke/reload.mjs && node scripts/smoke/catalog.mjs && node scripts/smoke/launch.mjs && node scripts/smoke/insights.mjs && node scripts/smoke/theme.mjs && node scripts/smoke/overlay.mjs && node scripts/smoke/drag.mjs && node scripts/smoke/drag-timeline.mjs && node scripts/smoke/plugins.mjs",
+    "smoke:store": "npm run build:store && node scripts/smoke/run.mjs .output/chrome-mv3-store && node scripts/smoke/restart.mjs .output/chrome-mv3-store && node scripts/smoke/reload.mjs .output/chrome-mv3-store && node scripts/smoke/catalog.mjs .output/chrome-mv3-store && node scripts/smoke/launch.mjs .output/chrome-mv3-store && node scripts/smoke/theme.mjs .output/chrome-mv3-store && node scripts/smoke/overlay.mjs .output/chrome-mv3-store && node scripts/smoke/drag.mjs .output/chrome-mv3-store && node scripts/smoke/drag-timeline.mjs .output/chrome-mv3-store",
     "perf": "wxt build && node scripts/perf/run.mjs"
   },
   "dependencies": {

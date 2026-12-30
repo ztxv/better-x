@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../lib/brand';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Download, History, Layers2, RotateCcw, Trash, Upload, X } from 'lucide-react';
 import { parseHex, toHex } from './ColorRow';
@@ -290,7 +291,7 @@ export function SettingsDialog({
         </section>
 
         <section className="settings-section" aria-labelledby="open-title">
-          <h3 id="open-title">Open Better X as</h3>
+          <h3 id="open-title">Open {PRODUCT_NAME} as</h3>
           <div className="radio-list" role="radiogroup" aria-labelledby="open-title">
             {OPEN_AS.map((option) => (
               <label key={option.value} className="radio-option">

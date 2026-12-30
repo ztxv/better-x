@@ -198,16 +198,7 @@ export class DownloadService {
     try {
       const downloader = this.deps.downloader();
       if (!downloader) return await failed('permission');
-      const resolution = await resolveMedia(
-        {
-          sourceTweetId: record.sourceTweetId,
-          index: record.mediaIndex,
-          kind: record.mediaKind,
-          key: record.mediaKey.slice(record.mediaKey.indexOf(':') + 1),
-          item,
-        },
-        this.deps.fetcher,
-      );
+      const resolution = await resolveMedia(record.mediaKind, item, this.deps.fetcher);
       if (resolution.status !== 'available')
         return await failed(ERRORS[resolution.status] ?? 'unknown');
 

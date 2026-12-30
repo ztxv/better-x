@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../lib/brand';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Layers2 as BookmarkIcon,
@@ -16,6 +17,7 @@ import {
   X,
   PanelRightClose,
 } from 'lucide-react';
+import { ExtraSections, useRequestedSection } from '#edition/panel';
 import { request } from '../lib/api';
 import { createBackup } from '../lib/backup';
 import { saveJsonFile } from '../lib/save-file';
@@ -24,7 +26,7 @@ import { resetSettings } from '../lib/settings';
 import { LIBRARY_REVISION_KEY } from '../storage/db';
 import { validateExport } from '../lib/validation';
 import { groupByPost, type PostDownloads } from '../downloads/history';
-import { downloadLabel, errorMessage } from '../downloads/messages';
+import { downloadLabel, libraryErrorMessage } from '../downloads/messages';
 import { BookmarkItem, type DownloadBadge } from './BookmarkItem';
 import { SelectionBar } from './SelectionBar';
 import { ClearAllDialog } from './ClearAllDialog';
@@ -34,8 +36,6 @@ import { DownloadDialog, downloadRows } from './DownloadDialog';
 import { Customize } from './Customize';
 import { SectionTabs, type Section } from './SectionTabs';
 import { Themes } from './Themes';
-import { Plugins } from './Plugins';
-import { OPEN_SECTION_KEY } from '../plugins/state';
 import { SettingsDialog } from './SettingsDialog';
 import { useDownloads, useSettings } from './hooks';
 import {
@@ -128,6 +128,9 @@ function useLibrary() {
 
 export type AppMode = 'panel' | 'popup' | 'window' | 'overlay';
 
+/** The name as the header sets it: its first word strong, the rest beside it. */
+const [BRAND_FIRST, ...BRAND_REST] = PRODUCT_NAME.split(' ');
+
 /**
  * The Better X application. The same component runs in the side panel and in the toolbar popup:
  * `mode` only changes the layout (a fixed-size window with its own scrolling, and a way to move
@@ -140,24 +143,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
   const { settings, update: updateSettings } = useSettings();
   const { records, refresh: refreshDownloads } = useDownloads();
   const [section, setSection] = useState<Section>('library');
-  // A plugin on the X page can ask for its settings ("Set up" on the Spotify player): it leaves a
-  // note in storage, read here once (whether the panel was open already or opens because of it).
-  useEffect(() => {
-    const take = (value: unknown) => {
-      if (value !== 'plugins') return;
-      setSection('plugins');
-      void chrome.storage.local.remove(OPEN_SECTION_KEY);
-    };
-    chrome.storage.local
-      .get(OPEN_SECTION_KEY)
-      .then((stored) => take(stored[OPEN_SECTION_KEY]))
-      .catch(() => {});
-    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
-      if (area === 'local' && changes[OPEN_SECTION_KEY]) take(changes[OPEN_SECTION_KEY].newValue);
-    };
-    chrome.storage.onChanged.addListener(onChanged);
-    return () => chrome.storage.onChanged.removeListener(onChanged);
-  }, []);
+  useRequestedSection(setSection);
   // The popup's own window, remembered so "Open in side panel" can call `sidePanel.open` inside the
   // click itself: Chrome only opens the panel for a call that is part of a user gesture.
   const popupWindowId = useRef<number | undefined>(undefined);
@@ -414,7 +400,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
       const result = await request<StartResult>({ type: 'startDownload', targets: [row.target] });
       const outcome = result.outcomes[0];
       if (outcome?.status === 'failed') {
-        showNotice(errorMessage(outcome.error, row.item.kind));
+        showNotice(libraryErrorMessage(outcome.error, row.item.kind));
         // The dialog offers the next step (open the post, or retry).
         setDownloading(bookmark);
       } else showNotice(outcome?.status === 'pending' ? 'Already downloading.' : 'Downloading…');
@@ -448,7 +434,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
     await saveJsonFile(
       `better-x-bookmarks-${new Date().toISOString().slice(0, 10)}.json`,
       data,
-      'Better X bookmarks',
+      `${PRODUCT_NAME} bookmarks`,
     );
   };
   const importJson = async (file?: File) => {
@@ -500,8 +486,8 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
             <BookmarkIcon className="brand-glyph" size={22} strokeWidth={1.8} />
           </span>
           <div>
-            <strong>Better</strong>
-            <span>X</span>
+            <strong>{BRAND_FIRST}</strong>
+            <span>{BRAND_REST.join(' ')}</span>
           </div>
         </div>
         <div className="header-actions">
@@ -538,7 +524,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
           {mode === 'overlay' && (
             <button
               className="icon-button close-overlay-button"
-              aria-label="Close Better X"
+              aria-label={`Close ${PRODUCT_NAME}`}
               title="Close (Esc)"
               onClick={closeOverlay}
             >
@@ -559,7 +545,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
           onChange={(patch) => void updateSettings(patch)}
           hidden={section !== 'themes'}
         />
-        <Plugins hidden={section !== 'plugins'} />
+        <ExtraSections section={section} />
         <div
           className="library-view"
           id="library-panel"

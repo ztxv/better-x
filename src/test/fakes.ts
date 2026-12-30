@@ -61,7 +61,3 @@ export function fakeFetch(routes: Record<string, () => Response>) {
 
 export const ok = (type: string) => () =>
   new Response(null, { status: 200, headers: { 'content-type': type } });
-export const json =
-  (body: unknown, status = 200) =>
-  () =>
-    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });

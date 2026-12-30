@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { STORE_EDITION } from '../test/edition';
 import { freshEnvironment } from '../test/fakes';
 import {
   ACCENTS,
@@ -270,7 +271,10 @@ describe('settings: version 6 X theme', () => {
     };
     data['bx.settings'] = v5;
     const loaded = await loadSettings();
-    expect(loaded).toMatchObject({ ...v5, version: SETTINGS_VERSION });
+    const { insights, ...shared } = v5;
+    expect(loaded).toMatchObject({ ...shared, version: SETTINGS_VERSION });
+    // The Chrome Web Store edition has no such setting, and does not keep one it finds.
+    expect(loaded.insights).toEqual(STORE_EDITION ? undefined : insights);
     expect(loaded.xTheme).toEqual(DEFAULT_SETTINGS.xTheme);
     expect(DEFAULT_SETTINGS.xTheme.active).toBeNull();
   });

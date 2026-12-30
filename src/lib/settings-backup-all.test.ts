@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { featureRegistry } from '../features';
+import { STORE_EDITION } from '../test/edition';
 import { freshEnvironment } from '../test/fakes';
 import {
   DEFAULT_SETTINGS,
@@ -20,7 +21,7 @@ import {
  * Every field of `Settings` is in exactly one of these lists. Adding a setting without deciding
  * whether backups carry it fails the first test below.
  */
-const BACKED_UP = [
+const EVERY_BACKED_UP = [
   'theme',
   'accent',
   'density',
@@ -38,6 +39,9 @@ const BACKED_UP = [
   'features',
   'values',
 ] as const satisfies readonly (keyof Settings)[];
+/** Settings the Chrome Web Store edition does not have. */
+const FULL_ONLY: readonly string[] = ['insights', 'filter'];
+const BACKED_UP = EVERY_BACKED_UP.filter((key) => !STORE_EDITION || !FULL_ONLY.includes(key));
 /** Not a setting: the stored object's schema version. */
 const NOT_BACKED_UP = ['version'] as const satisfies readonly (keyof Settings)[];
 
@@ -149,10 +153,7 @@ describe('settings backup carries every setting a person chooses', () => {
       2 + // theme, accent
       5 + // density, downloads, after save, ask where, menu download
       1 + // menu open library
-      1 + // lookup
-      3 + // filter mode, posts, quotes
-      2 + // countries added
-      2 + // always show added
+      (STORE_EDITION ? 0 : 1 + 3 + 2 + 2) + // lookup; filter mode, posts, quotes; countries; always show
       2 + // X theme active, chat
       7 + // custom colors
       4; // toolbar mode, popup height, panel mode, edge tab

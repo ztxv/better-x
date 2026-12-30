@@ -43,874 +43,6 @@ var BetterXEngine = (() => {
     themeVars: () => themeVars
   });
 
-  // src/features/css.ts
-  function hide(...selectors) {
-    return `${selectors.flat().join(",\n")} {
-  display: none !important;
-}`;
-  }
-  function rule(selectors, declarations) {
-    return `${[selectors].flat().join(",\n")} {
-  ${declarations}
-}`;
-  }
-  var within = (scope, selectors) => [selectors].flat().map((selector) => `${scope} ${selector}`);
-  var onRoute = (...routes) => routes.length === 1 ? `html[data-bx-route="${routes[0]}"]` : `html:is(${routes.map((route) => `[data-bx-route="${route}"]`).join(", ")})`;
-  var PRIMARY_NAV = ':is(header[role="banner"] nav, #layers nav)';
-  var MENU = '[role="menu"]';
-  var MORE = '[aria-labelledby="modal-header"]';
-  var links = (match, rootAttributes = "") => [
-    `html${rootAttributes} ${PRIMARY_NAV} a${match}`,
-    `html${rootAttributes} ${MENU} a${match}`,
-    `html[data-bx-layout="narrow"]${rootAttributes} [role="dialog"] a${match}`,
-    `html${rootAttributes} ${MORE} a${match}`
-  ];
-  var navLinks = (match) => [`${PRIMARY_NAV} a${match}`];
-  var PRIMARY_COLUMN = '[data-testid="primaryColumn"]';
-  var SIDEBAR = '[data-testid="sidebarColumn"]';
-  var SIDEBAR_SECTIONS = `${SIDEBAR} > div > div > div > div > div`;
-  var CELL = '[data-testid="cellInnerDiv"]';
-  var POST = '[data-testid="tweet"]';
-  var cellWhere = (condition, scope = "") => `${scope ? `${scope} ` : ""}${CELL}${condition} > div`;
-
-  // src/features/define.ts
-  function definitions(category) {
-    return {
-      toggle(name, title, description, css, keywords = []) {
-        return {
-          id: `${category}.${name}`,
-          category,
-          title,
-          description,
-          keywords,
-          kind: "toggle",
-          defaultEnabled: false,
-          css
-        };
-      },
-      color(name, title, description, defaultValue, css, keywords = []) {
-        return {
-          id: `${category}.${name}`,
-          category,
-          title,
-          description,
-          keywords,
-          kind: "color",
-          defaultEnabled: false,
-          defaultValue,
-          css
-        };
-      },
-      slider(name, title, description, range, css, keywords = []) {
-        return {
-          id: `${category}.${name}`,
-          category,
-          title,
-          description,
-          keywords,
-          kind: "slider",
-          defaultEnabled: false,
-          ...range,
-          css
-        };
-      }
-    };
-  }
-
-  // src/features/appearance.ts
-  var { toggle, slider } = definitions("appearance");
-  var NAV = 'header[role="banner"] nav';
-  var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  var APPEARANCE_FEATURES = [
-    slider(
-      "timelineWidth",
-      "Timeline width",
-      "How wide the timeline can grow on Home, lists and communities. X’s own width is 600.",
-      { min: 500, max: 1e3, step: 10, defaultValue: 700, unit: "px" },
-      (width) => rule(
-        [
-          `${onRoute("home", "list", "community")} ${PRIMARY_COLUMN}`,
-          `${onRoute("home", "list", "community")} ${PRIMARY_COLUMN} > div:first-child > div:last-child`
-        ],
-        `max-width: ${width}px;`
-      ),
-      ["width", "wide", "narrow", "column"]
-    ),
-    slider(
-      "sidebarWidth",
-      "Sidebar width",
-      "How wide the sidebar is. X’s own width is 350.",
-      { min: 250, max: 450, step: 10, defaultValue: 350, unit: "px" },
-      (width) => rule(
-        [SIDEBAR, `${SIDEBAR} > div > div`, `${SIDEBAR_SECTIONS} > div:first-child`],
-        `width: ${width}px !important;`
-      ),
-      ["width", "column"]
-    ),
-    slider(
-      "navSpacing",
-      "Menu spacing",
-      "How much room each item in the side menu gets.",
-      { min: 0, max: 12, step: 1, defaultValue: 6, unit: "px" },
-      (padding) => [
-        rule(
-          [`${NAV} > a`, `${NAV} > div[data-testid="AppTabBar_More_Menu"]`],
-          "padding-top: 0 !important;\n  padding-bottom: 0 !important;"
-        ),
-        rule(
-          [`${NAV} > a > div`, `${NAV} > div[data-testid="AppTabBar_More_Menu"] > div`],
-          `padding-top: ${padding}px !important;
-  padding-bottom: ${padding}px !important;`
-        )
-      ].join("\n"),
-      ["density", "compact", "padding"]
-    ),
-    slider(
-      "navTextSize",
-      "Menu text size",
-      "The size of the labels in the side menu, in regular weight. X’s own size is 20.",
-      { min: 12, max: 20, step: 1, defaultValue: 15, unit: "px" },
-      (size) => rule(
-        [`${NAV} div[dir]:not([aria-live]) span`, `${NAV} span[style] > span`],
-        `font-size: ${size}px !important;
-  font-weight: normal !important;`
-      ),
-      ["font", "labels"]
-    ),
-    slider(
-      "postTextSize",
-      "Post text size",
-      "The size of the text in posts. X’s own size is 15.",
-      { min: 13, max: 22, step: 1, defaultValue: 16, unit: "px" },
-      (size) => rule(
-        ['div[data-testid="tweetText"]', 'div[data-testid="tweetText"] span'],
-        `font-size: ${size}px !important;
-  line-height: 1.35 !important;`
-      ),
-      ["font", "type", "reading"]
-    ),
-    slider(
-      "avatarShape",
-      "Profile picture shape",
-      "Square off profile pictures everywhere on X. Raise the number to round the corners again; 50 is a circle.",
-      { min: 0, max: 50, step: 5, defaultValue: 0, unit: "%" },
-      (radius) => {
-        const AVATAR = ':is([data-testid^="UserAvatar-Container"], [data-testid="Tweet-User-Avatar"])';
-        return rule(
-          [AVATAR, `${AVATAR} *`],
-          `border-radius: ${radius}% !important;
-  clip-path: none !important;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;`
-        );
-      },
-      ["avatar", "pfp", "square", "circle", "round", "profile photo"]
-    ),
-    toggle(
-      "systemFont",
-      "Use the system font",
-      "Show X in your computer’s own font instead of X’s Chirp.",
-      rule(["body", "body *"], `font-family: ${FONT} !important;`),
-      ["chirp", "typeface"]
-    ),
-    toggle(
-      "lighterMenuText",
-      "Lighter menu text",
-      "Show the items in X’s popup menus in regular weight instead of bold.",
-      rule(
-        [
-          '[data-testid="Dropdown"] [role="menuitem"] [dir]',
-          '[data-testid="sheetDialog"] [role="menuitem"] [dir]'
-        ],
-        "font-weight: normal;"
-      ),
-      ["bold", "weight"]
-    )
-  ];
-
-  // src/runtime/observe.ts
-  function observe(scope, target, options, callback) {
-    const observer = new MutationObserver((records, self) => {
-      if (scope.alive()) callback(records, self);
-    });
-    observer.observe(target, options);
-    scope.add(() => observer.disconnect());
-    return observer;
-  }
-
-  // src/features/branding.ts
-  var BIRD_PATH = "M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.850 2.313 3.198 4.352 3.234-1.595 1.250-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.510 2.093 7.140 2.093 8.570 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.910-.658 1.700-1.477 2.323-2.410z";
-  var BIRD_BLUE = "#1d9bf0";
-  function birdIcon(pip = false) {
-    const dot = pip ? '<circle cx="20" cy="4" r="4" fill="#f91880"/>' : "";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${BIRD_BLUE}" d="${BIRD_PATH}"/>${dot}</svg>`;
-    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-  }
-  var ICON_LINKS = 'link[rel~="icon"]';
-  var isPip = (href) => /pip/i.test(href);
-  var twitterBird = {
-    id: "appearance.twitterBird",
-    category: "appearance",
-    title: "Twitter bird icon",
-    description: "Show the classic blue Twitter bird as the tab icon instead of the X logo.",
-    keywords: ["favicon", "logo", "twitter", "bird", "tab icon", "branding"],
-    kind: "toggle",
-    defaultEnabled: false,
-    activate({ scope }) {
-      const head = document.head;
-      const originals = /* @__PURE__ */ new Map();
-      const apply = () => {
-        for (const link of head.querySelectorAll(ICON_LINKS)) {
-          const href = link.getAttribute("href") ?? "";
-          if (href.startsWith("data:image/svg+xml")) continue;
-          originals.set(link, href);
-          link.setAttribute("href", birdIcon(isPip(href)));
-        }
-      };
-      apply();
-      observe(
-        scope,
-        head,
-        { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] },
-        apply
-      );
-      scope.add(() => {
-        for (const [link, href] of originals) if (link.isConnected) link.setAttribute("href", href);
-      });
-    }
-  };
-  function twitterTitle(title) {
-    if (title === "X") return "Twitter";
-    return title.replace(/ on X: /, " on Twitter: ").replace(/ \/ X$/, " / Twitter");
-  }
-  var twitterName = {
-    id: "appearance.twitterTitle",
-    category: "appearance",
-    title: "Say Twitter in the tab title",
-    description: "Name the site Twitter in the browser tab, as in “Home / Twitter”.",
-    keywords: ["title", "tab", "twitter", "name", "branding"],
-    kind: "toggle",
-    defaultEnabled: false,
-    activate({ scope }) {
-      let original = document.title;
-      const apply = () => {
-        const title = document.title;
-        const renamed = twitterTitle(title);
-        if (renamed === title) {
-          if (twitterTitle(original) !== title) original = title;
-          return;
-        }
-        original = title;
-        document.title = renamed;
-      };
-      apply();
-      observe(scope, document.head, { childList: true, subtree: true, characterData: true }, apply);
-      scope.add(() => {
-        if (document.title === twitterTitle(original)) document.title = original;
-      });
-    }
-  };
-  var BRANDING_FEATURES = [twitterBird, twitterName];
-
-  // src/features/cleanup.ts
-  var { toggle: toggle2 } = definitions("cleanup");
-  var IMAGINE = ':is([href^="/i/imagine"], [href^="https://grok.com/imagine"], [href^="/i/grok-redirect"])';
-  var PREMIUM_LINK = '[href^="/i/premium_sign_up"]';
-  var FOCUSED_POST = `${POST}[tabindex="-1"]`;
-  var PROFILE = onRoute("profile");
-  var CLEANUP_FEATURES = [
-    toggle2(
-      "hideGrokImageEdit",
-      "Hide Grok image editing",
-      "Remove the “Edit image” entry points Grok adds to photos and menus.",
-      hide(
-        `${POST} div[aria-labelledby] a${IMAGINE}`,
-        `${POST} [data-testid="tweetText"] a${IMAGINE}`,
-        `[role="menuitem"]${IMAGINE}`,
-        `[aria-modal="true"] > div > div:first-of-type a${IMAGINE}`
-      ),
-      ["imagine", "ai", "edit image"]
-    ),
-    toggle2(
-      "hideGrokPosts",
-      "Hide posts sharing Grok chats",
-      "Remove posts that link to a shared Grok conversation.",
-      hide(cellWhere(`:has(${POST} a[href^="/i/grok/share/"])`)),
-      ["ai", "conversation"]
-    ),
-    toggle2(
-      "hidePremiumUpsells",
-      "Hide Premium upsells",
-      "Remove the Premium prompts X shows in menus, settings, your profile, the composer and your own posts.",
-      hide(
-        links('[href="/i/account_analytics"]'),
-        '[role="menu"] a' + PREMIUM_LINK,
-        'html[data-bx-layout="narrow"] [role="dialog"] a' + PREMIUM_LINK,
-        '[role="menuitem"][data-testid="highlightUpsell"]',
-        '[role="menuitem"][data-testid="editWithPremium"]',
-        `${onRoute("settings")} a${PREMIUM_LINK}`,
-        `${PROFILE} ${PRIMARY_COLUMN} a${PREMIUM_LINK}`,
-        `${PROFILE} [data-testid="analytics-preview"]`,
-        `${onRoute("communities")} ${PRIMARY_COLUMN} a:is([href^="/i/premium"], [href^="/i/verified"])`,
-        '[data-testid="verified_profile_upsell"]',
-        '[data-testid="profileAnalyticsUpsell"]',
-        '[data-testid="verified_profile_visitor_upsell"]',
-        `[aria-live="polite"][role="status"]:has(a${PREMIUM_LINK})`,
-        ...[
-          'a[href^="/i/premium"]',
-          'div > a[href^="/i/premium"]',
-          'div > div > a[href^="/i/premium"]'
-        ].map((link) => `${PROFILE} ${PRIMARY_COLUMN} nav + div:has(> ${link})`)
-      ),
-      ["subscribe", "blue", "analytics", "upgrade"]
-    ),
-    toggle2(
-      "hideSubscriptions",
-      "Hide creator subscriptions",
-      "Remove Subscribe buttons, subscriber badges, subscription counts and the Subscriptions tabs.",
-      hide(
-        // The purple Subscribe button on a profile, matched by its border colour as Control Panel does.
-        `${PROFILE} [role="button"][style*="border-color: rgb(201, 54, 204)"]`,
-        `${PROFILE} a[href$="/creator-subscriptions/subscriptions"]`,
-        `${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/superfollows"])`,
-        `${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/subscriptions"])`,
-        `${FOCUSED_POST} [data-testid$="-subscribe"]`,
-        '[data-testid="Dropdown"] > [data-testid="subscribe"]',
-        '[data-testid="sheetDialog"] > [data-testid="subscribe"]',
-        `${POST} [data-testid="icon-subscriber"]`
-      ),
-      ["superfollow", "creator", "paid"]
-    ),
-    toggle2(
-      "hideVerifiedFollowersTab",
-      "Hide the Verified Followers tab",
-      "Remove the Verified Followers tab from follower lists. Opening its address directly still works.",
-      hide(`${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/verified_followers"])`),
-      ["premium", "blue", "followers"]
-    )
-  ];
-
-  // src/features/drag-photos.ts
-  var VIEWER = '[aria-modal="true"]';
-  var NEXT = ':is([data-testid="Carousel-NavRight"], [aria-label="Next slide"])';
-  var PREV = ':is([data-testid="Carousel-NavLeft"], [aria-label="Previous slide"])';
-  var SLIDE = 'img, [data-testid="swipe-to-dismiss"], li[role="listitem"]';
-  var NOT_DRAGGABLE = 'button, [role="button"], a[href], video, [data-testid="videoPlayer"], [data-testid="videoComponent"], input, textarea, [contenteditable="true"], [role="slider"], article';
-  var DRAGGING_ATTR = "data-bx-photo-dragging";
-  var START_PX = 8;
-  var commitDistance = (viewerWidth) => Math.max(48, Math.min(96, viewerWidth * 0.06));
-  var EDGE_RESISTANCE = 0.2;
-  var SETTLE_MS = 220;
-  function startPhotoDrag(scope, doc = document) {
-    const root = doc.documentElement;
-    const view = doc.defaultView ?? window;
-    let gesture = null;
-    let swallowClick = false;
-    const reducedMotion = () => typeof view.matchMedia === "function" && view.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const arrow = (viewer, direction) => viewer.querySelector(direction === "next" ? NEXT : PREV);
-    function end(commit) {
-      const current = gesture;
-      if (!current) return;
-      gesture = null;
-      if (!current.dragging) return;
-      root.removeAttribute(DRAGGING_ATTR);
-      const { mover, viewer, dx } = current;
-      try {
-        mover.releasePointerCapture(current.pointerId);
-      } catch {
-      }
-      const from = mover.style.translate;
-      mover.style.translate = current.translate;
-      const target = arrow(viewer, dx < 0 ? "next" : "prev");
-      const go = commit && Math.abs(dx) >= commitDistance(viewer.clientWidth) && target;
-      if (!reducedMotion() && typeof mover.animate === "function" && mover.isConnected)
-        mover.animate([{ translate: from }, { translate: current.translate || "0px 0px" }], {
-          duration: SETTLE_MS,
-          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
-        });
-      if (go) target.click();
-    }
-    scope.add(() => end(false));
-    scope.listen(
-      doc,
-      "pointerdown",
-      (event) => {
-        const e = event;
-        end(false);
-        if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
-        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-        const target = e.target instanceof Element ? e.target : null;
-        const viewer = target?.closest(VIEWER);
-        if (!target || !viewer) return;
-        if (!target.closest(SLIDE) || target.closest(NOT_DRAGGABLE)) return;
-        if (!arrow(viewer, "next") && !arrow(viewer, "prev")) return;
-        const mover = target.closest('ul[role="list"]') ?? target.closest('[data-testid="swipe-to-dismiss"]') ?? target.closest("img");
-        if (!mover || !viewer.contains(mover)) return;
-        gesture = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          viewer,
-          mover,
-          translate: mover.style.translate,
-          dragging: false,
-          dx: 0
-        };
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "pointermove",
-      (event) => {
-        const e = event;
-        if (!gesture || e.pointerId !== gesture.pointerId) return;
-        if (e.buttons === 0 || !gesture.mover.isConnected) return end(false);
-        const dx = e.clientX - gesture.startX;
-        const dy = e.clientY - gesture.startY;
-        if (!gesture.dragging) {
-          if (Math.abs(dx) < START_PX && Math.abs(dy) < START_PX) return;
-          if (Math.abs(dy) >= Math.abs(dx)) {
-            gesture = null;
-            return;
-          }
-          gesture.dragging = true;
-          root.setAttribute(DRAGGING_ATTR, "");
-          view.getSelection?.()?.removeAllRanges();
-          try {
-            gesture.mover.setPointerCapture(e.pointerId);
-          } catch {
-          }
-        }
-        e.preventDefault();
-        gesture.dx = dx;
-        const open = arrow(gesture.viewer, dx < 0 ? "next" : "prev");
-        const offset = Math.round(open ? dx : dx * EDGE_RESISTANCE);
-        gesture.mover.style.translate = `${offset}px 0px`;
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "pointerup",
-      (event) => {
-        const e = event;
-        if (!gesture || e.pointerId !== gesture.pointerId) return;
-        const dragged = gesture.dragging;
-        end(true);
-        if (dragged) {
-          swallowClick = true;
-          scope.setTimeout(() => swallowClick = false, 80);
-        }
-      },
-      { capture: true }
-    );
-    const cancel = (event) => {
-      if (gesture && event.pointerId === gesture.pointerId) end(false);
-    };
-    scope.listen(doc, "pointercancel", cancel, { capture: true });
-    scope.listen(doc, "lostpointercapture", cancel, { capture: true });
-    scope.listen(view, "blur", () => end(false));
-    scope.listen(
-      doc,
-      "keydown",
-      (event) => {
-        if (event.key === "Escape") end(false);
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "click",
-      (event) => {
-        if (!swallowClick) return;
-        swallowClick = false;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "dragstart",
-      (event) => {
-        const target = event.target instanceof Element ? event.target : null;
-        const viewer = target?.closest(VIEWER);
-        if (!target || !viewer || !target.closest(SLIDE) || target.closest(NOT_DRAGGABLE)) return;
-        if (arrow(viewer, "next") || arrow(viewer, "prev")) event.preventDefault();
-      },
-      { capture: true }
-    );
-  }
-  var POST_MEDIA = '[data-testid="tweetPhoto"], [data-testid="videoComponent"]';
-  var TIMELINE_NOT_DRAGGABLE = 'button, [role="button"], video, [data-testid="videoPlayer"], input, textarea, [contenteditable="true"], [role="slider"]';
-  var INLINE_NEXT = `${NEXT}, [aria-label="Next"]`;
-  var INLINE_PREV = `${PREV}, [aria-label="Previous"]`;
-  function findCarousel(media, post) {
-    const view = media.ownerDocument.defaultView ?? window;
-    for (let el2 = media.parentElement; el2 && el2 !== post; el2 = el2.parentElement) {
-      if (el2.scrollWidth <= el2.clientWidth + 1) continue;
-      const overflow = view.getComputedStyle(el2).overflowX;
-      if (overflow === "visible" || overflow === "clip") continue;
-      if (el2.querySelectorAll(POST_MEDIA).length >= 2) return el2;
-    }
-    return null;
-  }
-  function snapPoints(carousel) {
-    const view = carousel.ownerDocument.defaultView ?? window;
-    const box = carousel.getBoundingClientRect();
-    const max = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
-    const pad = parseFloat(view.getComputedStyle(carousel).scrollPaddingLeft) || 0;
-    const aligned = [...carousel.querySelectorAll("*")].map((el2) => [el2, (view.getComputedStyle(el2).scrollSnapAlign || "").split(" ").pop()]).filter(([, align]) => align && align !== "none");
-    const items = aligned.length ? aligned : [...carousel.querySelectorAll(POST_MEDIA)].map((el2) => [el2, "start"]);
-    const points = items.map(([el2, align]) => {
-      const rect = el2.getBoundingClientRect();
-      const left = rect.left - box.left + carousel.scrollLeft;
-      const x = align === "center" ? left + rect.width / 2 - carousel.clientWidth / 2 : align === "end" ? left + rect.width - carousel.clientWidth : left - pad;
-      return Math.min(max, Math.max(0, Math.round(x)));
-    });
-    return [.../* @__PURE__ */ new Set([0, max, ...points])].sort((a2, b) => a2 - b);
-  }
-  function restingPoint(points, start, now, commit) {
-    if (!commit || points.length === 0) return start;
-    const nearest = points.reduce((best, p) => Math.abs(p - now) < Math.abs(best - now) ? p : best);
-    if (now > start && nearest <= start + 1) return points.find((p) => p > start + 1) ?? nearest;
-    if (now < start && nearest >= start - 1)
-      return [...points].reverse().find((p) => p < start - 1) ?? nearest;
-    return nearest;
-  }
-  function startTimelinePhotoDrag(scope, doc = document) {
-    const root = doc.documentElement;
-    const view = doc.defaultView ?? window;
-    let gesture = null;
-    let swallowClick = false;
-    const reducedMotion = () => typeof view.matchMedia === "function" && view.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const inlineArrow = (post, direction) => post.querySelector(direction === "next" ? INLINE_NEXT : INLINE_PREV);
-    function pressable(target) {
-      if (!target || target.closest(VIEWER)) return null;
-      const media = target.closest(POST_MEDIA);
-      const post = media?.closest("article");
-      if (!media || !post) return null;
-      const blocked = target.closest(TIMELINE_NOT_DRAGGABLE);
-      if (blocked && !blocked.contains(media)) return null;
-      const carousel = findCarousel(media, post);
-      if (!carousel && !inlineArrow(post, "next") && !inlineArrow(post, "prev")) return null;
-      return { media, post, carousel };
-    }
-    function end(commit) {
-      const current = gesture;
-      if (!current) return;
-      gesture = null;
-      if (!current.dragging) return;
-      root.removeAttribute(DRAGGING_ATTR);
-      const { carousel, mover, dx } = current;
-      try {
-        (carousel ?? mover).releasePointerCapture(current.pointerId);
-      } catch {
-      }
-      if (carousel) {
-        const go2 = commit && Math.abs(dx) >= commitDistance(carousel.clientWidth);
-        const target = restingPoint(
-          snapPoints(carousel),
-          current.startScroll,
-          carousel.scrollLeft,
-          go2
-        );
-        let settled = false;
-        const settle = () => {
-          if (settled) return;
-          settled = true;
-          carousel.style.scrollSnapType = current.snap;
-          carousel.style.scrollBehavior = current.behavior;
-        };
-        if (Math.abs(carousel.scrollLeft - target) < 1) return settle();
-        carousel.addEventListener("scrollend", settle, { once: true });
-        scope.setTimeout(settle, 900);
-        carousel.scrollTo({ left: target, behavior: reducedMotion() ? "auto" : "smooth" });
-        return;
-      }
-      const from = mover.style.translate;
-      mover.style.translate = current.translate;
-      const button = inlineArrow(current.post, dx < 0 ? "next" : "prev");
-      const go = commit && Math.abs(dx) >= commitDistance(mover.clientWidth || 600) && button;
-      if (!reducedMotion() && typeof mover.animate === "function" && mover.isConnected)
-        mover.animate([{ translate: from }, { translate: current.translate || "0px 0px" }], {
-          duration: SETTLE_MS,
-          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
-        });
-      if (go) button.click();
-    }
-    scope.add(() => end(false));
-    scope.listen(
-      doc,
-      "pointerdown",
-      (event) => {
-        const e = event;
-        end(false);
-        if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
-        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-        const found = pressable(e.target instanceof Element ? e.target : null);
-        if (!found) return;
-        const { media, post, carousel } = found;
-        const mover = media.closest('ul[role="list"]') ?? media.closest("li") ?? media;
-        gesture = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          post,
-          carousel,
-          mover,
-          translate: mover.style.translate,
-          startScroll: carousel?.scrollLeft ?? 0,
-          snap: carousel?.style.scrollSnapType ?? "",
-          behavior: carousel?.style.scrollBehavior ?? "",
-          dragging: false,
-          dx: 0
-        };
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "pointermove",
-      (event) => {
-        const e = event;
-        const current = gesture;
-        if (!current || e.pointerId !== current.pointerId) return;
-        const holder = current.carousel ?? current.mover;
-        if (e.buttons === 0 || !holder.isConnected) return end(false);
-        const dx = e.clientX - current.startX;
-        const dy = e.clientY - current.startY;
-        if (!current.dragging) {
-          if (Math.abs(dx) < START_PX && Math.abs(dy) < START_PX) return;
-          if (Math.abs(dy) >= Math.abs(dx)) {
-            gesture = null;
-            return;
-          }
-          current.dragging = true;
-          root.setAttribute(DRAGGING_ATTR, "");
-          view.getSelection?.()?.removeAllRanges();
-          if (current.carousel) {
-            current.carousel.style.scrollSnapType = "none";
-            current.carousel.style.scrollBehavior = "auto";
-          }
-          try {
-            holder.setPointerCapture(e.pointerId);
-          } catch {
-          }
-        }
-        e.preventDefault();
-        current.dx = dx;
-        if (current.carousel) {
-          current.carousel.scrollLeft = current.startScroll - dx;
-          return;
-        }
-        const open = inlineArrow(current.post, dx < 0 ? "next" : "prev");
-        current.mover.style.translate = `${Math.round(open ? dx : dx * EDGE_RESISTANCE)}px 0px`;
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "pointerup",
-      (event) => {
-        const e = event;
-        if (!gesture || e.pointerId !== gesture.pointerId) return;
-        const dragged = gesture.dragging;
-        end(true);
-        if (dragged) {
-          swallowClick = true;
-          scope.setTimeout(() => swallowClick = false, 80);
-        }
-      },
-      { capture: true }
-    );
-    const cancel = (event) => {
-      if (gesture && event.pointerId === gesture.pointerId) end(false);
-    };
-    scope.listen(doc, "pointercancel", cancel, { capture: true });
-    scope.listen(doc, "lostpointercapture", cancel, { capture: true });
-    scope.listen(view, "blur", () => end(false));
-    scope.listen(
-      doc,
-      "keydown",
-      (event) => {
-        if (event.key === "Escape") end(false);
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "click",
-      (event) => {
-        if (!swallowClick) return;
-        swallowClick = false;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      },
-      { capture: true }
-    );
-    scope.listen(
-      doc,
-      "dragstart",
-      (event) => {
-        const target = event.target instanceof Element ? event.target : null;
-        if (!target) return;
-        const inner = target.matches(POST_MEDIA) ? null : target.querySelector(POST_MEDIA);
-        if (gesture || pressable(target) || inner && pressable(inner)) event.preventDefault();
-      },
-      { capture: true }
-    );
-  }
-  var dragPhotos = {
-    id: "posts.dragPhotos",
-    category: "posts",
-    title: "Drag to navigate photos",
-    description: "In the expanded photo viewer, drag a photo left or right to move between a post’s photos.",
-    keywords: ["swipe", "carousel", "gallery", "image", "lightbox", "slide", "mouse"],
-    kind: "toggle",
-    defaultEnabled: false,
-    css: `
-html[${DRAGGING_ATTR}],
-html[${DRAGGING_ATTR}] * {
-  cursor: grabbing !important;
-  user-select: none !important;
-}`,
-    activate({ scope }) {
-      startPhotoDrag(scope);
-    }
-  };
-  var dragTimelinePhotos = {
-    id: "posts.dragTimelinePhotos",
-    category: "posts",
-    title: "Also drag photos in the timeline",
-    description: "Drag a post’s photos left or right where they are in your timeline, without opening the photo viewer.",
-    keywords: ["swipe", "carousel", "gallery", "image", "inline", "feed", "mouse"],
-    kind: "toggle",
-    defaultEnabled: false,
-    requires: "posts.dragPhotos",
-    activate({ scope }) {
-      startTimelinePhotoDrag(scope);
-    }
-  };
-
-  // src/features/feed.ts
-  var { toggle: toggle3 } = definitions("feed");
-  var HOME = onRoute("home");
-  var PINNED_ICON = "M13 21l-1 2-1-2v-5H4.5v-2.287l";
-  var COMMUNITY_ICON = "M7.471 21H.472l.029-1.027c.184";
-  var LIKE_NOTIFICATION_ICON = "M20.884 13.19c-1.351 2.48-4.00";
-  var REPOST_NOTIFICATION_ICON = "M4.75 3.79l4.603 4.3-1.706 1.8";
-  var sharedPost = (route) => cellWhere(
-    `:has(${POST} [data-testid="socialContext"]):not(:has(path[d^="${PINNED_ICON}"], path[d^="${COMMUNITY_ICON}"]))`,
-    route
-  );
-  var FEED_FEATURES = [
-    toggle3(
-      "hideNewPostsPill",
-      "Hide “Show new posts”",
-      "Remove the floating pill that announces new posts on Home.",
-      hide(
-        `${HOME} ${PRIMARY_COLUMN} > div > div:first-child > div[style^="transform"]`,
-        `${HOME} [data-testid="TopNavBar"] ~ div[style^="transform"]:last-child`
-      ),
-      ["see new posts", "refresh"]
-    ),
-    toggle3(
-      "hidePostBox",
-      "Hide the Home composer",
-      "Remove the “What is happening?” box at the top of Home. The Post button still opens the composer.",
-      // Found by the editor's class, which almost nothing else on the page has; a `data-testid`
-      // test would make Chrome re-test the composer's ancestors for every post that is added.
-      hide(`${HOME} ${PRIMARY_COLUMN} > div > div:has(.DraftEditor-root)`),
-      ["compose", "tweet box", "write"]
-    ),
-    toggle3(
-      "hideManageTimelines",
-      "Hide “Manage timelines”",
-      "Remove the plus button beside the Home tabs.",
-      hide(
-        `${HOME} ${PRIMARY_COLUMN} div:has(> nav) + div:has(path[d="M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2h7z"])`
-      ),
-      ["pinned timelines", "tabs"]
-    ),
-    toggle3(
-      "hideInlinePrompts",
-      "Hide timeline prompts",
-      "Remove the “Subscribe”, “Verify” and other prompts X inserts between posts.",
-      hide(cellWhere(':has([data-testid="inlinePrompt"])')),
-      ["upsell", "promotion"]
-    ),
-    toggle3(
-      "hideSuggestedModules",
-      "Hide “Who to follow” in the timeline",
-      "Remove suggested-account modules from Home: their heading, the accounts and “Show more”.",
-      hide(
-        cellWhere(
-          `:not(:has(${POST})):is(:has(h2[role="heading"]), :has([data-testid="UserCell"]), :has(a[href*="/i/connect_people"]))`,
-          HOME
-        )
-      ),
-      ["recommended accounts", "suggested accounts", "people"]
-    ),
-    toggle3(
-      "hideProfileSuggestions",
-      "Hide suggestions on profiles",
-      "Remove “You might like” and similar suggestions that appear on a profile page.",
-      hide(`${onRoute("profile")} ${PRIMARY_COLUMN} aside[role="complementary"]`),
-      ["recommended", "who to follow"]
-    ),
-    toggle3(
-      "hideExploreContents",
-      "Empty the Explore page",
-      "Remove the trending, news and recommendation tabs from Explore, leaving search.",
-      hide(
-        `${onRoute("explore")} ${PRIMARY_COLUMN} > div > div:first-of-type nav`,
-        `${onRoute("explore")} ${PRIMARY_COLUMN} section > h1 + div[aria-label] > div`,
-        `${onRoute("explore")} [data-testid="TopNavBar"] > div > div:nth-of-type(2)`
-      ),
-      ["trending", "for you", "news"]
-    ),
-    toggle3(
-      "hideReposts",
-      "Hide reposts on Home",
-      "Remove reposts from the Home timeline. Also hides the other “because someone liked or followed” posts, which X labels the same way.",
-      hide(sharedPost(HOME)),
-      ["retweets", "shared"]
-    ),
-    toggle3(
-      "hideProfileReposts",
-      "Hide reposts on profiles",
-      "Remove reposts from other people’s profiles. Pinned posts stay.",
-      hide(sharedPost(onRoute("profile"))),
-      ["retweets"]
-    ),
-    toggle3(
-      "hideNotificationLikes",
-      "Hide “liked your post” notifications",
-      "Remove like notifications from your Notifications page.",
-      hide(
-        cellWhere(
-          `:has([data-testid="notification"] svg path[d^="${LIKE_NOTIFICATION_ICON}"])`,
-          onRoute("notifications")
-        )
-      ),
-      ["likes"]
-    ),
-    toggle3(
-      "hideNotificationReposts",
-      "Hide “reposted your post” notifications",
-      "Remove repost notifications from your Notifications page.",
-      hide(
-        cellWhere(
-          `:has([data-testid="notification"] svg path[d^="${REPOST_NOTIFICATION_ICON}"])`,
-          onRoute("notifications")
-        )
-      ),
-      ["retweets"]
-    )
-  ];
-
   // src/content/popover.ts
   function anchorVisible(anchor) {
     if (!anchor.isConnected) return false;
@@ -1075,6 +207,81 @@ html[${DRAGGING_ATTR}] * {
       ...[...place.code].map((letter) => REGIONAL_INDICATOR_A + letter.charCodeAt(0) - 65)
     );
   }
+
+  // src/lib/normalize.ts
+  var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+  var pick = (value, allowed, fallback) => allowed.has(value) ? value : fallback;
+  var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
+
+  // src/lib/smart-settings.ts
+  var MAX_COUNTRIES = 250;
+  var MAX_ALWAYS_SHOW = 200;
+  var SMART_DEFAULTS = {
+    insights: { lookup: "hover" },
+    filter: { countries: [], mode: "collapse", posts: true, quotes: true, alwaysShow: [] }
+  };
+  var LOOKUPS = /* @__PURE__ */ new Set(["manual", "hover", "visible"]);
+  var FILTER_MODES = /* @__PURE__ */ new Set(["collapse", "hide", "highlight"]);
+  function normalizeCountries(input) {
+    if (!Array.isArray(input)) return [];
+    const seen = /* @__PURE__ */ new Set();
+    const result = [];
+    for (const item of input.slice(0, MAX_COUNTRIES * 2)) {
+      const place = resolveSelectable(item);
+      if (!place || seen.has(placeKey(place))) continue;
+      seen.add(placeKey(place));
+      result.push(place.name);
+      if (result.length >= MAX_COUNTRIES) break;
+    }
+    return result;
+  }
+  function normalizeHandle(input) {
+    if (typeof input !== "string") return null;
+    const handle = input.trim().replace(/^@/, "").toLowerCase();
+    return /^[a-z0-9_]{1,15}$/.test(handle) ? handle : null;
+  }
+  function normalizeAlwaysShow(input) {
+    if (!Array.isArray(input)) return [];
+    const seen = /* @__PURE__ */ new Set();
+    const result = [];
+    for (const item of input.slice(0, MAX_ALWAYS_SHOW * 2)) {
+      const entry = isRecord(item) ? item : { handle: item };
+      const handle = normalizeHandle(entry.handle);
+      if (!handle || seen.has(handle)) continue;
+      seen.add(handle);
+      const id = typeof entry.id === "string" && /^\d{1,25}$/.test(entry.id) ? entry.id : void 0;
+      result.push(id ? { handle, id } : { handle });
+      if (result.length >= MAX_ALWAYS_SHOW) break;
+    }
+    return result;
+  }
+  function normalizeFilter(input) {
+    const value = isRecord(input) ? input : {};
+    const d = SMART_DEFAULTS.filter;
+    return {
+      countries: normalizeCountries(value.countries),
+      mode: pick(value.mode, FILTER_MODES, d.mode),
+      posts: bool(value.posts, d.posts),
+      quotes: bool(value.quotes, d.quotes),
+      alwaysShow: normalizeAlwaysShow(value.alwaysShow)
+    };
+  }
+  function normalizeSmart(value) {
+    return {
+      insights: {
+        lookup: pick(
+          isRecord(value.insights) ? value.insights.lookup : void 0,
+          LOOKUPS,
+          SMART_DEFAULTS.insights.lookup
+        )
+      },
+      filter: normalizeFilter(value.filter)
+    };
+  }
+  var mergeSmart = (current, patch) => ({
+    insights: { ...current.insights, ...patch.insights },
+    filter: { ...current.filter, ...patch.filter }
+  });
 
   // src/lib/color.ts
   var WHITE = [255, 255, 255];
@@ -1316,8 +523,6 @@ html[${DRAGGING_ATTR}] * {
   var MAX_SAVED_THEMES = 30;
   var MAX_THEME_NAME = 40;
   var SAVED_THEME_ID = /^my-[a-z0-9]{4,16}$/;
-  var MAX_COUNTRIES = 250;
-  var MAX_ALWAYS_SHOW = 200;
   var DEFAULT_SETTINGS = {
     version: SETTINGS_VERSION,
     theme: "auto",
@@ -1331,8 +536,7 @@ html[${DRAGGING_ATTR}] * {
     panelMode: "overlay",
     panelHandle: false,
     popupHeight: "standard",
-    insights: { lookup: "hover" },
-    filter: { countries: [], mode: "collapse", posts: true, quotes: true, alwaysShow: [] },
+    ...SMART_DEFAULTS,
     xTheme: {
       active: null,
       custom: { ...LIGHTS_OUT_SEED },
@@ -1398,11 +602,6 @@ html[${DRAGGING_ATTR}] * {
   var OPEN_AS = /* @__PURE__ */ new Set(["sidepanel", "popup", "window"]);
   var PANEL_MODES = /* @__PURE__ */ new Set(["native", "overlay"]);
   var POPUP_HEIGHTS = /* @__PURE__ */ new Set(["compact", "standard", "tall"]);
-  var LOOKUPS = /* @__PURE__ */ new Set(["manual", "hover", "visible"]);
-  var FILTER_MODES = /* @__PURE__ */ new Set(["collapse", "hide", "highlight"]);
-  var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-  var pick = (value, allowed, fallback) => allowed.has(value) ? value : fallback;
-  var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
   var FEATURE_ID = /^[a-z][A-Za-z0-9]{0,31}\.[a-z][A-Za-z0-9]{0,47}$/;
   var MAX_FEATURES = 256;
   function normalizeById(input, valid) {
@@ -1414,50 +613,6 @@ html[${DRAGGING_ATTR}] * {
   }
   var isBoolean = (value) => typeof value === "boolean";
   var isNumber = (value) => typeof value === "number" && Number.isFinite(value);
-  function normalizeCountries(input) {
-    if (!Array.isArray(input)) return [];
-    const seen = /* @__PURE__ */ new Set();
-    const result = [];
-    for (const item of input.slice(0, MAX_COUNTRIES * 2)) {
-      const place = resolveSelectable(item);
-      if (!place || seen.has(placeKey(place))) continue;
-      seen.add(placeKey(place));
-      result.push(place.name);
-      if (result.length >= MAX_COUNTRIES) break;
-    }
-    return result;
-  }
-  function normalizeHandle(input) {
-    if (typeof input !== "string") return null;
-    const handle = input.trim().replace(/^@/, "").toLowerCase();
-    return /^[a-z0-9_]{1,15}$/.test(handle) ? handle : null;
-  }
-  function normalizeAlwaysShow(input) {
-    if (!Array.isArray(input)) return [];
-    const seen = /* @__PURE__ */ new Set();
-    const result = [];
-    for (const item of input.slice(0, MAX_ALWAYS_SHOW * 2)) {
-      const entry = isRecord(item) ? item : { handle: item };
-      const handle = normalizeHandle(entry.handle);
-      if (!handle || seen.has(handle)) continue;
-      seen.add(handle);
-      const id = typeof entry.id === "string" && /^\d{1,25}$/.test(entry.id) ? entry.id : void 0;
-      result.push(id ? { handle, id } : { handle });
-      if (result.length >= MAX_ALWAYS_SHOW) break;
-    }
-    return result;
-  }
-  function normalizeFilter(input) {
-    const value = isRecord(input) ? input : {};
-    const d = DEFAULT_SETTINGS.filter;
-    return {
-      countries: normalizeCountries(value.countries),
-      mode: pick(value.mode, FILTER_MODES, d.mode),
-      posts: bool(value.posts, d.posts),
-      quotes: bool(value.quotes, d.quotes),
-      alwaysShow: normalizeAlwaysShow(value.alwaysShow)
-    };
-  }
   var SEED_KEYS = ["bg", "text", "accent", "raised", "hover", "border", "muted"];
   var parseThemeId = (value) => typeof value === "string" && (value === CUSTOM_THEME_ID || isPresetId(value) || SAVED_THEME_ID.test(value)) ? value : null;
   function normalizeThemeName(input) {
@@ -1527,14 +682,7 @@ html[${DRAGGING_ATTR}] * {
       panelMode: pick(value.panelMode, PANEL_MODES, d.panelMode),
       panelHandle: bool(value.panelHandle, d.panelHandle),
       popupHeight: pick(value.popupHeight, POPUP_HEIGHTS, d.popupHeight),
-      insights: {
-        lookup: pick(
-          isRecord(value.insights) ? value.insights.lookup : void 0,
-          LOOKUPS,
-          d.insights.lookup
-        )
-      },
-      filter: normalizeFilter(value.filter),
+      ...normalizeSmart(value),
       xTheme: normalizeXTheme(value.xTheme),
       features: normalizeById(value.features, isBoolean),
       values: normalizeById(value.values, isNumber)
@@ -1545,8 +693,7 @@ html[${DRAGGING_ATTR}] * {
       ...current,
       ...patch,
       menuActions: { ...current.menuActions, ...patch.menuActions },
-      insights: { ...current.insights, ...patch.insights },
-      filter: { ...current.filter, ...patch.filter },
+      ...mergeSmart(current, patch),
       xTheme: {
         ...current.xTheme,
         ...patch.xTheme,
@@ -2126,7 +1273,7 @@ html[${DRAGGING_ATTR}] * {
   }
 
   // src/insights/filter.ts
-  var CELL2 = '[data-testid="cellInnerDiv"]';
+  var CELL = '[data-testid="cellInnerDiv"]';
   var MAX_REVEALED = 500;
   function placeholderText(kind, place) {
     return kind === "post" ? { title: "Post hidden by Better X", reason: reasonText(place), action: "Show post" } : {
@@ -2199,7 +1346,7 @@ html[${DRAGGING_ATTR}] * {
       }
     }
     function applyPost(article, tweetId, place) {
-      const cell = article.closest(CELL2);
+      const cell = article.closest(CELL);
       if (!cell) return clearPost(article);
       let mark2 = postMarks.get(article);
       if (mark2 && mark2.cell !== cell) {
@@ -2405,191 +1552,6 @@ html[${DRAGGING_ATTR}] * {
     activate: (context) => startCountryFilter(context)
   };
   var FILTERING_FEATURES = [countryFilter];
-
-  // src/features/hide-ads.ts
-  var PROMOTED_ICON = "M19.498 3h-15c-1.381 0-2.5 1.12-2.5 2.5v13c0 1.38 1.119 2.5 2.5 2.5h15c1.381 0 2.5-1.12 2.5-2.5v-13c0-1.38-1.119-2.5-2.5-2.5zm-3.502 12h-2v-3.59l-5.293 5.3-1.414-1.42L12.581 10H8.996V8h7v7z";
-  var PROMOTED_NOTIFICATION_ICON = "M18.766 2H7.323l-4.8 12h5.324l";
-  var ADS_LINK = ':is([href*="ads.twitter.com"], [href*="ads.x.com"])';
-  var hideAds = {
-    id: "cleanup.hideAds",
-    category: "cleanup",
-    title: "Hide Ads",
-    description: "Remove promoted posts and trends from X.",
-    kind: "toggle",
-    keywords: ["promoted", "sponsored", "advertising"],
-    defaultEnabled: false,
-    css: `
-${cellWhere(':has([data-testid="placementTracking"] [data-testid="tweet"])')},
-${cellWhere(`:has([data-testid="notification"] svg path[d^="${PROMOTED_NOTIFICATION_ICON}"])`, onRoute("notifications"))},
-[data-testid="trend"]:has(path[d="${PROMOTED_ICON}"]),
-[role="menu"] a${ADS_LINK},
-html[data-bx-layout="narrow"] [role="dialog"] a${ADS_LINK} {
-  display: none !important;
-}`
-  };
-
-  // src/runtime/wait.ts
-  function waitFor(target, { signal, timeout, root = document, attributes = true } = {}) {
-    const find = typeof target === "string" ? () => root.querySelector(target) : target;
-    return new Promise((resolve, reject) => {
-      if (signal?.aborted) return reject(signal.reason);
-      const found = find();
-      if (found) return resolve(found);
-      let timer;
-      const observer = new MutationObserver(() => {
-        const match = find();
-        if (match) settle(() => resolve(match));
-      });
-      const onAbort = () => settle(() => reject(signal.reason));
-      function settle(finish) {
-        observer.disconnect();
-        clearTimeout(timer);
-        signal?.removeEventListener("abort", onAbort);
-        finish();
-      }
-      observer.observe(root instanceof Document ? root.documentElement : root, {
-        childList: true,
-        subtree: true,
-        attributes
-      });
-      signal?.addEventListener("abort", onAbort, { once: true });
-      if (timeout !== void 0)
-        timer = setTimeout(
-          () => settle(
-            () => reject(
-              new DOMException(
-                `Timed out after ${timeout}ms waiting for ${target}`,
-                "TimeoutError"
-              )
-            )
-          ),
-          timeout
-        );
-    });
-  }
-
-  // src/features/hide-for-you.ts
-  var HIDE_ATTR = "data-bx-hide-for-you";
-  var MAX_FAILED_CLICKS = 2;
-  var VERIFY_MS = 400;
-  var HOME_NAV_AREA = '[data-testid="TopNavBar"], [data-testid="primaryColumn"]';
-  var isSelected = (tab) => tab.getAttribute("aria-selected") === "true";
-  var hideForYou = {
-    id: "feed.hideForYou",
-    category: "feed",
-    title: "Hide For You",
-    description: "Use Following instead of the For You timeline.",
-    kind: "toggle",
-    defaultEnabled: false,
-    css: `
-html[${HIDE_ATTR}] :is([data-testid="primaryColumn"], [data-testid="TopNavBar"]) nav [role="tablist"] > div:first-child {
-  display: none !important;
-}`,
-    activate({ scope, runtime: { routes, layout, posts } }) {
-      const root = document.documentElement;
-      const setHidden = (hidden) => hidden ? root.setAttribute(HIDE_ATTR, "") : root.removeAttribute(HIDE_ATTR);
-      scope.add(() => setHidden(false));
-      let tablist = null;
-      let watching = null;
-      let failedClicks = 0;
-      const findTablist = () => {
-        let other = null;
-        for (const nav of document.getElementsByTagName("nav")) {
-          const list = nav.querySelector('[role="tablist"]');
-          const area = list && nav.closest(HOME_NAV_AREA);
-          if (!list || !area) continue;
-          const inTopBar = area.getAttribute("data-testid") === "TopNavBar";
-          if (inTopBar === (layout.layout === "narrow")) return list;
-          other ?? (other = list);
-        }
-        return other;
-      };
-      function watch(list) {
-        watching?.dispose();
-        watching = scope.child();
-        tablist = list;
-        failedClicks = 0;
-        observe(
-          watching,
-          list,
-          { attributes: true, attributeFilter: ["aria-selected"], subtree: true },
-          ensure
-        );
-      }
-      function ensure() {
-        if (routes.page.id !== "home") return setHidden(false);
-        const list = tablist?.isConnected ? tablist : findTablist();
-        if (!list) return setHidden(false);
-        if (list !== tablist) watch(list);
-        const forYou = list.children[0]?.querySelector('[role="tab"]');
-        const following = list.children[1]?.querySelector('[role="tab"]');
-        if (!forYou || !following) return setHidden(false);
-        if (isSelected(following)) failedClicks = 0;
-        else if (isSelected(forYou)) {
-          if (failedClicks >= MAX_FAILED_CLICKS) return setHidden(false);
-          failedClicks++;
-          following.click();
-          scope.setTimeout(ensure, VERIFY_MS);
-        }
-        setHidden(true);
-      }
-      let pending = null;
-      function enter() {
-        pending?.dispose();
-        pending = null;
-        watching?.dispose();
-        watching = null;
-        tablist = null;
-        failedClicks = 0;
-        if (routes.page.id !== "home") return setHidden(false);
-        if (findTablist()) return ensure();
-        const waiting = pending = scope.child();
-        waiting.add(routes.pageScope.add(() => waiting.dispose()));
-        waitFor(findTablist, { signal: waiting.signal, attributes: false }).then(
-          () => {
-            waiting.dispose();
-            ensure();
-          },
-          () => {
-          }
-        );
-      }
-      scope.add(routes.onRoute((change) => change.pageChanged && enter()));
-      scope.add(layout.onLayout(enter));
-      scope.add(
-        posts.onBatch(() => {
-          if (tablist && !tablist.isConnected && routes.page.id === "home") enter();
-        })
-      );
-      enter();
-    }
-  };
-
-  // src/features/hide-grok.ts
-  var GROK = "/i/grok";
-  var hideGrok = {
-    id: "cleanup.hideGrok",
-    category: "cleanup",
-    title: "Hide Grok",
-    description: "Remove Grok buttons, shortcuts and promotions.",
-    kind: "toggle",
-    defaultEnabled: false,
-    css: `
-nav a[href$="${GROK}"],
-[role="menu"] a[href="${GROK}"],
-html[data-bx-layout="narrow"] [role="dialog"] a[href="${GROK}"],
-[aria-labelledby="modal-header"] a[href$="${GROK}"],
-div[data-testid="GrokDrawer"],
-button[data-testid="grokImgGen"],
-button[aria-label="Grok actions"],
-[data-testid="tweet"] a[href="${GROK}"],
-[data-testid="tweet"] [data-testid^="followups_"],
-[data-testid="tweet"] [data-testid^="followups_"] + nav,
-html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [data-testid="followups_search"]),
-[data-testid="sidebarColumn"] aside[role="complementary"]:has(> a[href^="https://grok.com/imagine"]) {
-  display: none !important;
-}`
-  };
 
   // src/insights/model.ts
   function connectionLabel(connection) {
@@ -3241,6 +2203,1065 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     )
   ];
 
+  // src/runtime/observe.ts
+  function observe(scope, target, options, callback) {
+    const observer = new MutationObserver((records, self) => {
+      if (scope.alive()) callback(records, self);
+    });
+    observer.observe(target, options);
+    scope.add(() => observer.disconnect());
+    return observer;
+  }
+
+  // src/features/twitter-bird.ts
+  var BIRD_PATH = "M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.850 2.313 3.198 4.352 3.234-1.595 1.250-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.510 2.093 7.140 2.093 8.570 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.910-.658 1.700-1.477 2.323-2.410z";
+  var BIRD_BLUE = "#1d9bf0";
+  function birdIcon(pip = false) {
+    const dot = pip ? '<circle cx="20" cy="4" r="4" fill="#f91880"/>' : "";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${BIRD_BLUE}" d="${BIRD_PATH}"/>${dot}</svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+  var ICON_LINKS = 'link[rel~="icon"]';
+  var isPip = (href) => /pip/i.test(href);
+  var twitterBird = {
+    id: "appearance.twitterBird",
+    category: "appearance",
+    title: "Twitter bird icon",
+    description: "Show the classic blue Twitter bird as the tab icon instead of the X logo.",
+    keywords: ["favicon", "logo", "twitter", "bird", "tab icon", "branding"],
+    kind: "toggle",
+    defaultEnabled: false,
+    activate({ scope }) {
+      const head = document.head;
+      const originals = /* @__PURE__ */ new Map();
+      const apply = () => {
+        for (const link of head.querySelectorAll(ICON_LINKS)) {
+          const href = link.getAttribute("href") ?? "";
+          if (href.startsWith("data:image/svg+xml")) continue;
+          originals.set(link, href);
+          link.setAttribute("href", birdIcon(isPip(href)));
+        }
+      };
+      apply();
+      observe(
+        scope,
+        head,
+        { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] },
+        apply
+      );
+      scope.add(() => {
+        for (const [link, href] of originals) if (link.isConnected) link.setAttribute("href", href);
+      });
+    }
+  };
+
+  // src/edition/full/features.ts
+  var EXTRA_FEATURES = [...INSIGHT_FEATURES, ...FILTERING_FEATURES];
+  var EXTRA_BRANDING = [twitterBird];
+
+  // src/features/css.ts
+  function hide(...selectors) {
+    return `${selectors.flat().join(",\n")} {
+  display: none !important;
+}`;
+  }
+  function rule(selectors, declarations) {
+    return `${[selectors].flat().join(",\n")} {
+  ${declarations}
+}`;
+  }
+  var within = (scope, selectors) => [selectors].flat().map((selector) => `${scope} ${selector}`);
+  var onRoute = (...routes) => routes.length === 1 ? `html[data-bx-route="${routes[0]}"]` : `html:is(${routes.map((route) => `[data-bx-route="${route}"]`).join(", ")})`;
+  var PRIMARY_NAV = ':is(header[role="banner"] nav, #layers nav)';
+  var MENU = '[role="menu"]';
+  var MORE = '[aria-labelledby="modal-header"]';
+  var links = (match, rootAttributes = "") => [
+    `html${rootAttributes} ${PRIMARY_NAV} a${match}`,
+    `html${rootAttributes} ${MENU} a${match}`,
+    `html[data-bx-layout="narrow"]${rootAttributes} [role="dialog"] a${match}`,
+    `html${rootAttributes} ${MORE} a${match}`
+  ];
+  var navLinks = (match) => [`${PRIMARY_NAV} a${match}`];
+  var PRIMARY_COLUMN = '[data-testid="primaryColumn"]';
+  var SIDEBAR = '[data-testid="sidebarColumn"]';
+  var SIDEBAR_SECTIONS = `${SIDEBAR} > div > div > div > div > div`;
+  var CELL2 = '[data-testid="cellInnerDiv"]';
+  var POST = '[data-testid="tweet"]';
+  var cellWhere = (condition, scope = "") => `${scope ? `${scope} ` : ""}${CELL2}${condition} > div`;
+
+  // src/features/define.ts
+  function definitions(category) {
+    return {
+      toggle(name, title, description, css, keywords = []) {
+        return {
+          id: `${category}.${name}`,
+          category,
+          title,
+          description,
+          keywords,
+          kind: "toggle",
+          defaultEnabled: false,
+          css
+        };
+      },
+      color(name, title, description, defaultValue, css, keywords = []) {
+        return {
+          id: `${category}.${name}`,
+          category,
+          title,
+          description,
+          keywords,
+          kind: "color",
+          defaultEnabled: false,
+          defaultValue,
+          css
+        };
+      },
+      slider(name, title, description, range, css, keywords = []) {
+        return {
+          id: `${category}.${name}`,
+          category,
+          title,
+          description,
+          keywords,
+          kind: "slider",
+          defaultEnabled: false,
+          ...range,
+          css
+        };
+      }
+    };
+  }
+
+  // src/features/appearance.ts
+  var { toggle, slider } = definitions("appearance");
+  var NAV = 'header[role="banner"] nav';
+  var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var APPEARANCE_FEATURES = [
+    slider(
+      "timelineWidth",
+      "Timeline width",
+      "How wide the timeline can grow on Home, lists and communities. X’s own width is 600.",
+      { min: 500, max: 1e3, step: 10, defaultValue: 700, unit: "px" },
+      (width) => rule(
+        [
+          `${onRoute("home", "list", "community")} ${PRIMARY_COLUMN}`,
+          `${onRoute("home", "list", "community")} ${PRIMARY_COLUMN} > div:first-child > div:last-child`
+        ],
+        `max-width: ${width}px;`
+      ),
+      ["width", "wide", "narrow", "column"]
+    ),
+    slider(
+      "sidebarWidth",
+      "Sidebar width",
+      "How wide the sidebar is. X’s own width is 350.",
+      { min: 250, max: 450, step: 10, defaultValue: 350, unit: "px" },
+      (width) => rule(
+        [SIDEBAR, `${SIDEBAR} > div > div`, `${SIDEBAR_SECTIONS} > div:first-child`],
+        `width: ${width}px !important;`
+      ),
+      ["width", "column"]
+    ),
+    slider(
+      "navSpacing",
+      "Menu spacing",
+      "How much room each item in the side menu gets.",
+      { min: 0, max: 12, step: 1, defaultValue: 6, unit: "px" },
+      (padding) => [
+        rule(
+          [`${NAV} > a`, `${NAV} > div[data-testid="AppTabBar_More_Menu"]`],
+          "padding-top: 0 !important;\n  padding-bottom: 0 !important;"
+        ),
+        rule(
+          [`${NAV} > a > div`, `${NAV} > div[data-testid="AppTabBar_More_Menu"] > div`],
+          `padding-top: ${padding}px !important;
+  padding-bottom: ${padding}px !important;`
+        )
+      ].join("\n"),
+      ["density", "compact", "padding"]
+    ),
+    slider(
+      "navTextSize",
+      "Menu text size",
+      "The size of the labels in the side menu, in regular weight. X’s own size is 20.",
+      { min: 12, max: 20, step: 1, defaultValue: 15, unit: "px" },
+      (size) => rule(
+        [`${NAV} div[dir]:not([aria-live]) span`, `${NAV} span[style] > span`],
+        `font-size: ${size}px !important;
+  font-weight: normal !important;`
+      ),
+      ["font", "labels"]
+    ),
+    slider(
+      "postTextSize",
+      "Post text size",
+      "The size of the text in posts. X’s own size is 15.",
+      { min: 13, max: 22, step: 1, defaultValue: 16, unit: "px" },
+      (size) => rule(
+        ['div[data-testid="tweetText"]', 'div[data-testid="tweetText"] span'],
+        `font-size: ${size}px !important;
+  line-height: 1.35 !important;`
+      ),
+      ["font", "type", "reading"]
+    ),
+    slider(
+      "avatarShape",
+      "Profile picture shape",
+      "Square off profile pictures everywhere on X. Raise the number to round the corners again; 50 is a circle.",
+      { min: 0, max: 50, step: 5, defaultValue: 0, unit: "%" },
+      (radius) => {
+        const AVATAR = ':is([data-testid^="UserAvatar-Container"], [data-testid="Tweet-User-Avatar"])';
+        return rule(
+          [AVATAR, `${AVATAR} *`],
+          `border-radius: ${radius}% !important;
+  clip-path: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;`
+        );
+      },
+      ["avatar", "pfp", "square", "circle", "round", "profile photo"]
+    ),
+    toggle(
+      "systemFont",
+      "Use the system font",
+      "Show X in your computer’s own font instead of X’s Chirp.",
+      rule(["body", "body *"], `font-family: ${FONT} !important;`),
+      ["chirp", "typeface"]
+    ),
+    toggle(
+      "lighterMenuText",
+      "Lighter menu text",
+      "Show the items in X’s popup menus in regular weight instead of bold.",
+      rule(
+        [
+          '[data-testid="Dropdown"] [role="menuitem"] [dir]',
+          '[data-testid="sheetDialog"] [role="menuitem"] [dir]'
+        ],
+        "font-weight: normal;"
+      ),
+      ["bold", "weight"]
+    )
+  ];
+
+  // src/features/branding.ts
+  function twitterTitle(title) {
+    if (title === "X") return "Twitter";
+    return title.replace(/ on X: /, " on Twitter: ").replace(/ \/ X$/, " / Twitter");
+  }
+  var twitterName = {
+    id: "appearance.twitterTitle",
+    category: "appearance",
+    title: "Say Twitter in the tab title",
+    description: "Name the site Twitter in the browser tab, as in “Home / Twitter”.",
+    keywords: ["title", "tab", "twitter", "name", "branding"],
+    kind: "toggle",
+    defaultEnabled: false,
+    activate({ scope }) {
+      let original = document.title;
+      const apply = () => {
+        const title = document.title;
+        const renamed = twitterTitle(title);
+        if (renamed === title) {
+          if (twitterTitle(original) !== title) original = title;
+          return;
+        }
+        original = title;
+        document.title = renamed;
+      };
+      apply();
+      observe(scope, document.head, { childList: true, subtree: true, characterData: true }, apply);
+      scope.add(() => {
+        if (document.title === twitterTitle(original)) document.title = original;
+      });
+    }
+  };
+  var BRANDING_FEATURES = [twitterName];
+
+  // src/features/cleanup.ts
+  var { toggle: toggle2 } = definitions("cleanup");
+  var IMAGINE = ':is([href^="/i/imagine"], [href^="https://grok.com/imagine"], [href^="/i/grok-redirect"])';
+  var PREMIUM_LINK = '[href^="/i/premium_sign_up"]';
+  var FOCUSED_POST = `${POST}[tabindex="-1"]`;
+  var PROFILE = onRoute("profile");
+  var CLEANUP_FEATURES = [
+    toggle2(
+      "hideGrokImageEdit",
+      "Hide Grok image editing",
+      "Remove the “Edit image” entry points Grok adds to photos and menus.",
+      hide(
+        `${POST} div[aria-labelledby] a${IMAGINE}`,
+        `${POST} [data-testid="tweetText"] a${IMAGINE}`,
+        `[role="menuitem"]${IMAGINE}`,
+        `[aria-modal="true"] > div > div:first-of-type a${IMAGINE}`
+      ),
+      ["imagine", "ai", "edit image"]
+    ),
+    toggle2(
+      "hideGrokPosts",
+      "Hide posts sharing Grok chats",
+      "Remove posts that link to a shared Grok conversation.",
+      hide(cellWhere(`:has(${POST} a[href^="/i/grok/share/"])`)),
+      ["ai", "conversation"]
+    ),
+    toggle2(
+      "hidePremiumUpsells",
+      "Hide Premium upsells",
+      "Remove the Premium prompts X shows in menus, settings, your profile, the composer and your own posts.",
+      hide(
+        links('[href="/i/account_analytics"]'),
+        '[role="menu"] a' + PREMIUM_LINK,
+        'html[data-bx-layout="narrow"] [role="dialog"] a' + PREMIUM_LINK,
+        '[role="menuitem"][data-testid="highlightUpsell"]',
+        '[role="menuitem"][data-testid="editWithPremium"]',
+        `${onRoute("settings")} a${PREMIUM_LINK}`,
+        `${PROFILE} ${PRIMARY_COLUMN} a${PREMIUM_LINK}`,
+        `${PROFILE} [data-testid="analytics-preview"]`,
+        `${onRoute("communities")} ${PRIMARY_COLUMN} a:is([href^="/i/premium"], [href^="/i/verified"])`,
+        '[data-testid="verified_profile_upsell"]',
+        '[data-testid="profileAnalyticsUpsell"]',
+        '[data-testid="verified_profile_visitor_upsell"]',
+        `[aria-live="polite"][role="status"]:has(a${PREMIUM_LINK})`,
+        ...[
+          'a[href^="/i/premium"]',
+          'div > a[href^="/i/premium"]',
+          'div > div > a[href^="/i/premium"]'
+        ].map((link) => `${PROFILE} ${PRIMARY_COLUMN} nav + div:has(> ${link})`)
+      ),
+      ["subscribe", "blue", "analytics", "upgrade"]
+    ),
+    toggle2(
+      "hideSubscriptions",
+      "Hide creator subscriptions",
+      "Remove Subscribe buttons, subscriber badges, subscription counts and the Subscriptions tabs.",
+      hide(
+        // The purple Subscribe button on a profile, matched by its border colour as Control Panel does.
+        `${PROFILE} [role="button"][style*="border-color: rgb(201, 54, 204)"]`,
+        `${PROFILE} a[href$="/creator-subscriptions/subscriptions"]`,
+        `${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/superfollows"])`,
+        `${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/subscriptions"])`,
+        `${FOCUSED_POST} [data-testid$="-subscribe"]`,
+        '[data-testid="Dropdown"] > [data-testid="subscribe"]',
+        '[data-testid="sheetDialog"] > [data-testid="subscribe"]',
+        `${POST} [data-testid="icon-subscriber"]`
+      ),
+      ["superfollow", "creator", "paid"]
+    ),
+    toggle2(
+      "hideVerifiedFollowersTab",
+      "Hide the Verified Followers tab",
+      "Remove the Verified Followers tab from follower lists. Opening its address directly still works.",
+      hide(`${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/verified_followers"])`),
+      ["premium", "blue", "followers"]
+    )
+  ];
+
+  // src/features/drag-photos.ts
+  var VIEWER = '[aria-modal="true"]';
+  var NEXT = ':is([data-testid="Carousel-NavRight"], [aria-label="Next slide"])';
+  var PREV = ':is([data-testid="Carousel-NavLeft"], [aria-label="Previous slide"])';
+  var SLIDE = 'img, [data-testid="swipe-to-dismiss"], li[role="listitem"]';
+  var NOT_DRAGGABLE = 'button, [role="button"], a[href], video, [data-testid="videoPlayer"], [data-testid="videoComponent"], input, textarea, [contenteditable="true"], [role="slider"], article';
+  var DRAGGING_ATTR = "data-bx-photo-dragging";
+  var START_PX = 8;
+  var commitDistance = (viewerWidth) => Math.max(48, Math.min(96, viewerWidth * 0.06));
+  var EDGE_RESISTANCE = 0.2;
+  var SETTLE_MS = 220;
+  function startPhotoDrag(scope, doc = document) {
+    const root = doc.documentElement;
+    const view = doc.defaultView ?? window;
+    let gesture = null;
+    let swallowClick = false;
+    const reducedMotion = () => typeof view.matchMedia === "function" && view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arrow = (viewer, direction) => viewer.querySelector(direction === "next" ? NEXT : PREV);
+    function end(commit) {
+      const current = gesture;
+      if (!current) return;
+      gesture = null;
+      if (!current.dragging) return;
+      root.removeAttribute(DRAGGING_ATTR);
+      const { mover, viewer, dx } = current;
+      try {
+        mover.releasePointerCapture(current.pointerId);
+      } catch {
+      }
+      const from = mover.style.translate;
+      mover.style.translate = current.translate;
+      const target = arrow(viewer, dx < 0 ? "next" : "prev");
+      const go = commit && Math.abs(dx) >= commitDistance(viewer.clientWidth) && target;
+      if (!reducedMotion() && typeof mover.animate === "function" && mover.isConnected)
+        mover.animate([{ translate: from }, { translate: current.translate || "0px 0px" }], {
+          duration: SETTLE_MS,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+        });
+      if (go) target.click();
+    }
+    scope.add(() => end(false));
+    scope.listen(
+      doc,
+      "pointerdown",
+      (event) => {
+        const e = event;
+        end(false);
+        if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const target = e.target instanceof Element ? e.target : null;
+        const viewer = target?.closest(VIEWER);
+        if (!target || !viewer) return;
+        if (!target.closest(SLIDE) || target.closest(NOT_DRAGGABLE)) return;
+        if (!arrow(viewer, "next") && !arrow(viewer, "prev")) return;
+        const mover = target.closest('ul[role="list"]') ?? target.closest('[data-testid="swipe-to-dismiss"]') ?? target.closest("img");
+        if (!mover || !viewer.contains(mover)) return;
+        gesture = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          viewer,
+          mover,
+          translate: mover.style.translate,
+          dragging: false,
+          dx: 0
+        };
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "pointermove",
+      (event) => {
+        const e = event;
+        if (!gesture || e.pointerId !== gesture.pointerId) return;
+        if (e.buttons === 0 || !gesture.mover.isConnected) return end(false);
+        const dx = e.clientX - gesture.startX;
+        const dy = e.clientY - gesture.startY;
+        if (!gesture.dragging) {
+          if (Math.abs(dx) < START_PX && Math.abs(dy) < START_PX) return;
+          if (Math.abs(dy) >= Math.abs(dx)) {
+            gesture = null;
+            return;
+          }
+          gesture.dragging = true;
+          root.setAttribute(DRAGGING_ATTR, "");
+          view.getSelection?.()?.removeAllRanges();
+          try {
+            gesture.mover.setPointerCapture(e.pointerId);
+          } catch {
+          }
+        }
+        e.preventDefault();
+        gesture.dx = dx;
+        const open = arrow(gesture.viewer, dx < 0 ? "next" : "prev");
+        const offset = Math.round(open ? dx : dx * EDGE_RESISTANCE);
+        gesture.mover.style.translate = `${offset}px 0px`;
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "pointerup",
+      (event) => {
+        const e = event;
+        if (!gesture || e.pointerId !== gesture.pointerId) return;
+        const dragged = gesture.dragging;
+        end(true);
+        if (dragged) {
+          swallowClick = true;
+          scope.setTimeout(() => swallowClick = false, 80);
+        }
+      },
+      { capture: true }
+    );
+    const cancel = (event) => {
+      if (gesture && event.pointerId === gesture.pointerId) end(false);
+    };
+    scope.listen(doc, "pointercancel", cancel, { capture: true });
+    scope.listen(doc, "lostpointercapture", cancel, { capture: true });
+    scope.listen(view, "blur", () => end(false));
+    scope.listen(
+      doc,
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") end(false);
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "click",
+      (event) => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "dragstart",
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const viewer = target?.closest(VIEWER);
+        if (!target || !viewer || !target.closest(SLIDE) || target.closest(NOT_DRAGGABLE)) return;
+        if (arrow(viewer, "next") || arrow(viewer, "prev")) event.preventDefault();
+      },
+      { capture: true }
+    );
+  }
+  var POST_MEDIA = '[data-testid="tweetPhoto"], [data-testid="videoComponent"]';
+  var TIMELINE_NOT_DRAGGABLE = 'button, [role="button"], video, [data-testid="videoPlayer"], input, textarea, [contenteditable="true"], [role="slider"]';
+  var INLINE_NEXT = `${NEXT}, [aria-label="Next"]`;
+  var INLINE_PREV = `${PREV}, [aria-label="Previous"]`;
+  function findCarousel(media, post) {
+    const view = media.ownerDocument.defaultView ?? window;
+    for (let el2 = media.parentElement; el2 && el2 !== post; el2 = el2.parentElement) {
+      if (el2.scrollWidth <= el2.clientWidth + 1) continue;
+      const overflow = view.getComputedStyle(el2).overflowX;
+      if (overflow === "visible" || overflow === "clip") continue;
+      if (el2.querySelectorAll(POST_MEDIA).length >= 2) return el2;
+    }
+    return null;
+  }
+  function snapPoints(carousel) {
+    const view = carousel.ownerDocument.defaultView ?? window;
+    const box = carousel.getBoundingClientRect();
+    const max = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    const pad = parseFloat(view.getComputedStyle(carousel).scrollPaddingLeft) || 0;
+    const aligned = [...carousel.querySelectorAll("*")].map((el2) => [el2, (view.getComputedStyle(el2).scrollSnapAlign || "").split(" ").pop()]).filter(([, align]) => align && align !== "none");
+    const items = aligned.length ? aligned : [...carousel.querySelectorAll(POST_MEDIA)].map((el2) => [el2, "start"]);
+    const points = items.map(([el2, align]) => {
+      const rect = el2.getBoundingClientRect();
+      const left = rect.left - box.left + carousel.scrollLeft;
+      const x = align === "center" ? left + rect.width / 2 - carousel.clientWidth / 2 : align === "end" ? left + rect.width - carousel.clientWidth : left - pad;
+      return Math.min(max, Math.max(0, Math.round(x)));
+    });
+    return [.../* @__PURE__ */ new Set([0, max, ...points])].sort((a2, b) => a2 - b);
+  }
+  function restingPoint(points, start, now, commit) {
+    if (!commit || points.length === 0) return start;
+    const nearest = points.reduce((best, p) => Math.abs(p - now) < Math.abs(best - now) ? p : best);
+    if (now > start && nearest <= start + 1) return points.find((p) => p > start + 1) ?? nearest;
+    if (now < start && nearest >= start - 1)
+      return [...points].reverse().find((p) => p < start - 1) ?? nearest;
+    return nearest;
+  }
+  function startTimelinePhotoDrag(scope, doc = document) {
+    const root = doc.documentElement;
+    const view = doc.defaultView ?? window;
+    let gesture = null;
+    let swallowClick = false;
+    const reducedMotion = () => typeof view.matchMedia === "function" && view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const inlineArrow = (post, direction) => post.querySelector(direction === "next" ? INLINE_NEXT : INLINE_PREV);
+    function pressable(target) {
+      if (!target || target.closest(VIEWER)) return null;
+      const media = target.closest(POST_MEDIA);
+      const post = media?.closest("article");
+      if (!media || !post) return null;
+      const blocked = target.closest(TIMELINE_NOT_DRAGGABLE);
+      if (blocked && !blocked.contains(media)) return null;
+      const carousel = findCarousel(media, post);
+      if (!carousel && !inlineArrow(post, "next") && !inlineArrow(post, "prev")) return null;
+      return { media, post, carousel };
+    }
+    function end(commit) {
+      const current = gesture;
+      if (!current) return;
+      gesture = null;
+      if (!current.dragging) return;
+      root.removeAttribute(DRAGGING_ATTR);
+      const { carousel, mover, dx } = current;
+      try {
+        (carousel ?? mover).releasePointerCapture(current.pointerId);
+      } catch {
+      }
+      if (carousel) {
+        const go2 = commit && Math.abs(dx) >= commitDistance(carousel.clientWidth);
+        const target = restingPoint(
+          snapPoints(carousel),
+          current.startScroll,
+          carousel.scrollLeft,
+          go2
+        );
+        let settled = false;
+        const settle = () => {
+          if (settled) return;
+          settled = true;
+          carousel.style.scrollSnapType = current.snap;
+          carousel.style.scrollBehavior = current.behavior;
+        };
+        if (Math.abs(carousel.scrollLeft - target) < 1) return settle();
+        carousel.addEventListener("scrollend", settle, { once: true });
+        scope.setTimeout(settle, 900);
+        carousel.scrollTo({ left: target, behavior: reducedMotion() ? "auto" : "smooth" });
+        return;
+      }
+      const from = mover.style.translate;
+      mover.style.translate = current.translate;
+      const button = inlineArrow(current.post, dx < 0 ? "next" : "prev");
+      const go = commit && Math.abs(dx) >= commitDistance(mover.clientWidth || 600) && button;
+      if (!reducedMotion() && typeof mover.animate === "function" && mover.isConnected)
+        mover.animate([{ translate: from }, { translate: current.translate || "0px 0px" }], {
+          duration: SETTLE_MS,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+        });
+      if (go) button.click();
+    }
+    scope.add(() => end(false));
+    scope.listen(
+      doc,
+      "pointerdown",
+      (event) => {
+        const e = event;
+        end(false);
+        if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const found = pressable(e.target instanceof Element ? e.target : null);
+        if (!found) return;
+        const { media, post, carousel } = found;
+        const mover = media.closest('ul[role="list"]') ?? media.closest("li") ?? media;
+        gesture = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          post,
+          carousel,
+          mover,
+          translate: mover.style.translate,
+          startScroll: carousel?.scrollLeft ?? 0,
+          snap: carousel?.style.scrollSnapType ?? "",
+          behavior: carousel?.style.scrollBehavior ?? "",
+          dragging: false,
+          dx: 0
+        };
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "pointermove",
+      (event) => {
+        const e = event;
+        const current = gesture;
+        if (!current || e.pointerId !== current.pointerId) return;
+        const holder = current.carousel ?? current.mover;
+        if (e.buttons === 0 || !holder.isConnected) return end(false);
+        const dx = e.clientX - current.startX;
+        const dy = e.clientY - current.startY;
+        if (!current.dragging) {
+          if (Math.abs(dx) < START_PX && Math.abs(dy) < START_PX) return;
+          if (Math.abs(dy) >= Math.abs(dx)) {
+            gesture = null;
+            return;
+          }
+          current.dragging = true;
+          root.setAttribute(DRAGGING_ATTR, "");
+          view.getSelection?.()?.removeAllRanges();
+          if (current.carousel) {
+            current.carousel.style.scrollSnapType = "none";
+            current.carousel.style.scrollBehavior = "auto";
+          }
+          try {
+            holder.setPointerCapture(e.pointerId);
+          } catch {
+          }
+        }
+        e.preventDefault();
+        current.dx = dx;
+        if (current.carousel) {
+          current.carousel.scrollLeft = current.startScroll - dx;
+          return;
+        }
+        const open = inlineArrow(current.post, dx < 0 ? "next" : "prev");
+        current.mover.style.translate = `${Math.round(open ? dx : dx * EDGE_RESISTANCE)}px 0px`;
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "pointerup",
+      (event) => {
+        const e = event;
+        if (!gesture || e.pointerId !== gesture.pointerId) return;
+        const dragged = gesture.dragging;
+        end(true);
+        if (dragged) {
+          swallowClick = true;
+          scope.setTimeout(() => swallowClick = false, 80);
+        }
+      },
+      { capture: true }
+    );
+    const cancel = (event) => {
+      if (gesture && event.pointerId === gesture.pointerId) end(false);
+    };
+    scope.listen(doc, "pointercancel", cancel, { capture: true });
+    scope.listen(doc, "lostpointercapture", cancel, { capture: true });
+    scope.listen(view, "blur", () => end(false));
+    scope.listen(
+      doc,
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") end(false);
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "click",
+      (event) => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true }
+    );
+    scope.listen(
+      doc,
+      "dragstart",
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        const inner = target.matches(POST_MEDIA) ? null : target.querySelector(POST_MEDIA);
+        if (gesture || pressable(target) || inner && pressable(inner)) event.preventDefault();
+      },
+      { capture: true }
+    );
+  }
+  var dragPhotos = {
+    id: "posts.dragPhotos",
+    category: "posts",
+    title: "Drag to navigate photos",
+    description: "In the expanded photo viewer, drag a photo left or right to move between a post’s photos.",
+    keywords: ["swipe", "carousel", "gallery", "image", "lightbox", "slide", "mouse"],
+    kind: "toggle",
+    defaultEnabled: false,
+    css: `
+html[${DRAGGING_ATTR}],
+html[${DRAGGING_ATTR}] * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}`,
+    activate({ scope }) {
+      startPhotoDrag(scope);
+    }
+  };
+  var dragTimelinePhotos = {
+    id: "posts.dragTimelinePhotos",
+    category: "posts",
+    title: "Also drag photos in the timeline",
+    description: "Drag a post’s photos left or right where they are in your timeline, without opening the photo viewer.",
+    keywords: ["swipe", "carousel", "gallery", "image", "inline", "feed", "mouse"],
+    kind: "toggle",
+    defaultEnabled: false,
+    requires: "posts.dragPhotos",
+    activate({ scope }) {
+      startTimelinePhotoDrag(scope);
+    }
+  };
+
+  // src/features/feed.ts
+  var { toggle: toggle3 } = definitions("feed");
+  var HOME = onRoute("home");
+  var PINNED_ICON = "M13 21l-1 2-1-2v-5H4.5v-2.287l";
+  var COMMUNITY_ICON = "M7.471 21H.472l.029-1.027c.184";
+  var LIKE_NOTIFICATION_ICON = "M20.884 13.19c-1.351 2.48-4.00";
+  var REPOST_NOTIFICATION_ICON = "M4.75 3.79l4.603 4.3-1.706 1.8";
+  var sharedPost = (route) => cellWhere(
+    `:has(${POST} [data-testid="socialContext"]):not(:has(path[d^="${PINNED_ICON}"], path[d^="${COMMUNITY_ICON}"]))`,
+    route
+  );
+  var FEED_FEATURES = [
+    toggle3(
+      "hideNewPostsPill",
+      "Hide “Show new posts”",
+      "Remove the floating pill that announces new posts on Home.",
+      hide(
+        `${HOME} ${PRIMARY_COLUMN} > div > div:first-child > div[style^="transform"]`,
+        `${HOME} [data-testid="TopNavBar"] ~ div[style^="transform"]:last-child`
+      ),
+      ["see new posts", "refresh"]
+    ),
+    toggle3(
+      "hidePostBox",
+      "Hide the Home composer",
+      "Remove the “What is happening?” box at the top of Home. The Post button still opens the composer.",
+      // Found by the editor's class, which almost nothing else on the page has; a `data-testid`
+      // test would make Chrome re-test the composer's ancestors for every post that is added.
+      hide(`${HOME} ${PRIMARY_COLUMN} > div > div:has(.DraftEditor-root)`),
+      ["compose", "tweet box", "write"]
+    ),
+    toggle3(
+      "hideManageTimelines",
+      "Hide “Manage timelines”",
+      "Remove the plus button beside the Home tabs.",
+      hide(
+        `${HOME} ${PRIMARY_COLUMN} div:has(> nav) + div:has(path[d="M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2h7z"])`
+      ),
+      ["pinned timelines", "tabs"]
+    ),
+    toggle3(
+      "hideInlinePrompts",
+      "Hide timeline prompts",
+      "Remove the “Subscribe”, “Verify” and other prompts X inserts between posts.",
+      hide(cellWhere(':has([data-testid="inlinePrompt"])')),
+      ["upsell", "promotion"]
+    ),
+    toggle3(
+      "hideSuggestedModules",
+      "Hide “Who to follow” in the timeline",
+      "Remove suggested-account modules from Home: their heading, the accounts and “Show more”.",
+      hide(
+        cellWhere(
+          `:not(:has(${POST})):is(:has(h2[role="heading"]), :has([data-testid="UserCell"]), :has(a[href*="/i/connect_people"]))`,
+          HOME
+        )
+      ),
+      ["recommended accounts", "suggested accounts", "people"]
+    ),
+    toggle3(
+      "hideProfileSuggestions",
+      "Hide suggestions on profiles",
+      "Remove “You might like” and similar suggestions that appear on a profile page.",
+      hide(`${onRoute("profile")} ${PRIMARY_COLUMN} aside[role="complementary"]`),
+      ["recommended", "who to follow"]
+    ),
+    toggle3(
+      "hideExploreContents",
+      "Empty the Explore page",
+      "Remove the trending, news and recommendation tabs from Explore, leaving search.",
+      hide(
+        `${onRoute("explore")} ${PRIMARY_COLUMN} > div > div:first-of-type nav`,
+        `${onRoute("explore")} ${PRIMARY_COLUMN} section > h1 + div[aria-label] > div`,
+        `${onRoute("explore")} [data-testid="TopNavBar"] > div > div:nth-of-type(2)`
+      ),
+      ["trending", "for you", "news"]
+    ),
+    toggle3(
+      "hideReposts",
+      "Hide reposts on Home",
+      "Remove reposts from the Home timeline. Also hides the other “because someone liked or followed” posts, which X labels the same way.",
+      hide(sharedPost(HOME)),
+      ["retweets", "shared"]
+    ),
+    toggle3(
+      "hideProfileReposts",
+      "Hide reposts on profiles",
+      "Remove reposts from other people’s profiles. Pinned posts stay.",
+      hide(sharedPost(onRoute("profile"))),
+      ["retweets"]
+    ),
+    toggle3(
+      "hideNotificationLikes",
+      "Hide “liked your post” notifications",
+      "Remove like notifications from your Notifications page.",
+      hide(
+        cellWhere(
+          `:has([data-testid="notification"] svg path[d^="${LIKE_NOTIFICATION_ICON}"])`,
+          onRoute("notifications")
+        )
+      ),
+      ["likes"]
+    ),
+    toggle3(
+      "hideNotificationReposts",
+      "Hide “reposted your post” notifications",
+      "Remove repost notifications from your Notifications page.",
+      hide(
+        cellWhere(
+          `:has([data-testid="notification"] svg path[d^="${REPOST_NOTIFICATION_ICON}"])`,
+          onRoute("notifications")
+        )
+      ),
+      ["retweets"]
+    )
+  ];
+
+  // src/features/hide-ads.ts
+  var PROMOTED_ICON = "M19.498 3h-15c-1.381 0-2.5 1.12-2.5 2.5v13c0 1.38 1.119 2.5 2.5 2.5h15c1.381 0 2.5-1.12 2.5-2.5v-13c0-1.38-1.119-2.5-2.5-2.5zm-3.502 12h-2v-3.59l-5.293 5.3-1.414-1.42L12.581 10H8.996V8h7v7z";
+  var PROMOTED_NOTIFICATION_ICON = "M18.766 2H7.323l-4.8 12h5.324l";
+  var ADS_LINK = ':is([href*="ads.twitter.com"], [href*="ads.x.com"])';
+  var hideAds = {
+    id: "cleanup.hideAds",
+    category: "cleanup",
+    title: "Hide Ads",
+    description: "Remove promoted posts and trends from X.",
+    kind: "toggle",
+    keywords: ["promoted", "sponsored", "advertising"],
+    defaultEnabled: false,
+    css: `
+${cellWhere(':has([data-testid="placementTracking"] [data-testid="tweet"])')},
+${cellWhere(`:has([data-testid="notification"] svg path[d^="${PROMOTED_NOTIFICATION_ICON}"])`, onRoute("notifications"))},
+[data-testid="trend"]:has(path[d="${PROMOTED_ICON}"]),
+[role="menu"] a${ADS_LINK},
+html[data-bx-layout="narrow"] [role="dialog"] a${ADS_LINK} {
+  display: none !important;
+}`
+  };
+
+  // src/runtime/wait.ts
+  function waitFor(target, { signal, timeout, root = document, attributes = true } = {}) {
+    const find = typeof target === "string" ? () => root.querySelector(target) : target;
+    return new Promise((resolve, reject) => {
+      if (signal?.aborted) return reject(signal.reason);
+      const found = find();
+      if (found) return resolve(found);
+      let timer;
+      const observer = new MutationObserver(() => {
+        const match = find();
+        if (match) settle(() => resolve(match));
+      });
+      const onAbort = () => settle(() => reject(signal.reason));
+      function settle(finish) {
+        observer.disconnect();
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+        finish();
+      }
+      observer.observe(root instanceof Document ? root.documentElement : root, {
+        childList: true,
+        subtree: true,
+        attributes
+      });
+      signal?.addEventListener("abort", onAbort, { once: true });
+      if (timeout !== void 0)
+        timer = setTimeout(
+          () => settle(
+            () => reject(
+              new DOMException(
+                `Timed out after ${timeout}ms waiting for ${target}`,
+                "TimeoutError"
+              )
+            )
+          ),
+          timeout
+        );
+    });
+  }
+
+  // src/features/hide-for-you.ts
+  var HIDE_ATTR = "data-bx-hide-for-you";
+  var MAX_FAILED_CLICKS = 2;
+  var VERIFY_MS = 400;
+  var HOME_NAV_AREA = '[data-testid="TopNavBar"], [data-testid="primaryColumn"]';
+  var isSelected = (tab) => tab.getAttribute("aria-selected") === "true";
+  var hideForYou = {
+    id: "feed.hideForYou",
+    category: "feed",
+    title: "Hide For You",
+    description: "Use Following instead of the For You timeline.",
+    kind: "toggle",
+    defaultEnabled: false,
+    css: `
+html[${HIDE_ATTR}] :is([data-testid="primaryColumn"], [data-testid="TopNavBar"]) nav [role="tablist"] > div:first-child {
+  display: none !important;
+}`,
+    activate({ scope, runtime: { routes, layout, posts } }) {
+      const root = document.documentElement;
+      const setHidden = (hidden) => hidden ? root.setAttribute(HIDE_ATTR, "") : root.removeAttribute(HIDE_ATTR);
+      scope.add(() => setHidden(false));
+      let tablist = null;
+      let watching = null;
+      let failedClicks = 0;
+      const findTablist = () => {
+        let other = null;
+        for (const nav of document.getElementsByTagName("nav")) {
+          const list = nav.querySelector('[role="tablist"]');
+          const area = list && nav.closest(HOME_NAV_AREA);
+          if (!list || !area) continue;
+          const inTopBar = area.getAttribute("data-testid") === "TopNavBar";
+          if (inTopBar === (layout.layout === "narrow")) return list;
+          other ?? (other = list);
+        }
+        return other;
+      };
+      function watch(list) {
+        watching?.dispose();
+        watching = scope.child();
+        tablist = list;
+        failedClicks = 0;
+        observe(
+          watching,
+          list,
+          { attributes: true, attributeFilter: ["aria-selected"], subtree: true },
+          ensure
+        );
+      }
+      function ensure() {
+        if (routes.page.id !== "home") return setHidden(false);
+        const list = tablist?.isConnected ? tablist : findTablist();
+        if (!list) return setHidden(false);
+        if (list !== tablist) watch(list);
+        const forYou = list.children[0]?.querySelector('[role="tab"]');
+        const following = list.children[1]?.querySelector('[role="tab"]');
+        if (!forYou || !following) return setHidden(false);
+        if (isSelected(following)) failedClicks = 0;
+        else if (isSelected(forYou)) {
+          if (failedClicks >= MAX_FAILED_CLICKS) return setHidden(false);
+          failedClicks++;
+          following.click();
+          scope.setTimeout(ensure, VERIFY_MS);
+        }
+        setHidden(true);
+      }
+      let pending = null;
+      function enter() {
+        pending?.dispose();
+        pending = null;
+        watching?.dispose();
+        watching = null;
+        tablist = null;
+        failedClicks = 0;
+        if (routes.page.id !== "home") return setHidden(false);
+        if (findTablist()) return ensure();
+        const waiting = pending = scope.child();
+        waiting.add(routes.pageScope.add(() => waiting.dispose()));
+        waitFor(findTablist, { signal: waiting.signal, attributes: false }).then(
+          () => {
+            waiting.dispose();
+            ensure();
+          },
+          () => {
+          }
+        );
+      }
+      scope.add(routes.onRoute((change) => change.pageChanged && enter()));
+      scope.add(layout.onLayout(enter));
+      scope.add(
+        posts.onBatch(() => {
+          if (tablist && !tablist.isConnected && routes.page.id === "home") enter();
+        })
+      );
+      enter();
+    }
+  };
+
+  // src/features/hide-grok.ts
+  var GROK = "/i/grok";
+  var hideGrok = {
+    id: "cleanup.hideGrok",
+    category: "cleanup",
+    title: "Hide Grok",
+    description: "Remove Grok buttons, shortcuts and promotions.",
+    kind: "toggle",
+    defaultEnabled: false,
+    css: `
+nav a[href$="${GROK}"],
+[role="menu"] a[href="${GROK}"],
+html[data-bx-layout="narrow"] [role="dialog"] a[href="${GROK}"],
+[aria-labelledby="modal-header"] a[href$="${GROK}"],
+div[data-testid="GrokDrawer"],
+button[data-testid="grokImgGen"],
+button[aria-label="Grok actions"],
+[data-testid="tweet"] a[href="${GROK}"],
+[data-testid="tweet"] [data-testid^="followups_"],
+[data-testid="tweet"] [data-testid^="followups_"] + nav,
+html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [data-testid="followups_search"]),
+[data-testid="sidebarColumn"] aside[role="complementary"]:has(> a[href^="https://grok.com/imagine"]) {
+  display: none !important;
+}`
+  };
+
   // src/features/nav-items.ts
   var MONEY_HREF = ':is([href="/i/money"], [href^="/i/money/"], [href="/i/xmoney"], [href^="/i/x_money"])';
   var MONEY_LABEL = ':is([aria-label="X Money"], [aria-label="Money"])';
@@ -3317,6 +3338,9 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
   };
   var NAV_ITEM_FEATURES = [hideXMoney, hideArticles];
 
+  // src/edition/full/brand.ts
+  var PRODUCT_NAME = "Better X";
+
   // src/features/navigation.ts
   var { toggle: toggle4 } = definitions("navigation");
   var NAVIGATION_FEATURES = [
@@ -3374,7 +3398,7 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     toggle4(
       "hideBookmarks",
       "Hide Bookmarks",
-      "Remove X’s own Bookmarks from the menu. Your Better X Library is separate and stays.",
+      `Remove X’s own Bookmarks from the menu. Your ${PRODUCT_NAME} Library is separate and stays.`,
       hide(links('[href="/i/bookmarks"]')),
       ["saved"]
     ),
@@ -3568,7 +3592,7 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     toggle5(
       "hideBookmarkButton",
       "Hide X’s bookmark button",
-      "Remove X’s own bookmark button from posts in your timeline. Better X’s Save button stays, and so does the button on a post’s own page.",
+      `Remove X’s own bookmark button from posts in your timeline. ${PRODUCT_NAME}’s Save button stays, and so does the button on a post’s own page.`,
       hide(
         `html:not([data-bx-route="bookmarks"]) ${TIMELINE_POST} ${ACTIONS} > div:has(> button[data-testid$="ookmark"])`
       ),
@@ -3608,7 +3632,7 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     toggle5(
       "simplifyActions",
       "Simplify post actions",
-      "Remove X’s reply, repost, like and share buttons from posts, leaving Better X’s Save and download buttons.",
+      `Remove X’s reply, repost, like and share buttons from posts, leaving ${PRODUCT_NAME}’s Save and download buttons.`,
       // Only a row that holds X's reply button is an action row; other groups inside a post are left alone.
       hide(`${POST} ${ACTIONS}:has(button[data-testid="reply"]) > ${NOT_OURS}`),
       ["reduced interaction", "buttons", "calm"]
@@ -3872,10 +3896,10 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     ...POST_FEATURES,
     dragPhotos,
     dragTimelinePhotos,
-    ...INSIGHT_FEATURES,
-    ...FILTERING_FEATURES,
+    ...EXTRA_FEATURES,
     ...SIDEBAR_FEATURES,
     ...APPEARANCE_FEATURES,
+    ...EXTRA_BRANDING,
     ...BRANDING_FEATURES,
     hideAds,
     hideGrok,
@@ -3883,13 +3907,20 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
   ];
   var featureRegistry = createFeatureRegistry(FEATURES);
 
+  // src/edition/full/categories.ts
+  var EXTRA_TITLES = { insights: "Account insights", filtering: "Smart filtering" };
+  var EXTRA_SHORT = { insights: "Insights", filtering: "Filtering" };
+  var EXTRA_HINTS = {
+    insights: "Where an account is based and how it connects, from X",
+    filtering: "Collapse, hide or highlight posts by account country"
+  };
+
   // src/features/types.ts
   var CATEGORY_TITLES = {
     navigation: "Navigation",
     feed: "Home & feed",
     posts: "Posts",
-    insights: "Account insights",
-    filtering: "Smart filtering",
+    ...EXTRA_TITLES,
     sidebar: "Sidebar",
     appearance: "Appearance",
     cleanup: "Ads, Grok & Premium"
@@ -3898,8 +3929,7 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     navigation: "Navigation",
     feed: "Home",
     posts: "Posts",
-    insights: "Insights",
-    filtering: "Filtering",
+    ...EXTRA_SHORT,
     sidebar: "Sidebar",
     appearance: "Appearance",
     cleanup: "Ads & Grok"
@@ -3908,8 +3938,7 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
     navigation: "Menu items and buttons you do not use",
     feed: "What shows up in your timelines",
     posts: "Counts, buttons and details on posts",
-    insights: "Where an account is based and how it connects, from X",
-    filtering: "Collapse, hide or highlight posts by account country",
+    ...EXTRA_HINTS,
     sidebar: "The column beside your timeline",
     appearance: "Widths, spacing, type and Twitter branding",
     cleanup: "Promotions, Grok and upsells"
@@ -4118,8 +4147,5 @@ html[data-bx-route="search"] [data-testid="primaryColumn"] > div > div:has(> [da
 }
 `;
   }
-
-  // src/lib/brand.ts
-  var PRODUCT_NAME = "Better X";
   return __toCommonJS(engine_exports);
 })();

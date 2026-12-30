@@ -9,9 +9,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { page as fixture, featuresPage, FEATURE_POSTS, ELON } from './fixture.mjs';
+import { editionOf } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
+const EDITION = editionOf(EXT);
 const CHROME =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = path.join(ROOT, '.smoke', 'results');
@@ -113,13 +115,13 @@ const waitText = (page, s, re, timeout = 30000) =>
     .catch(() => false);
 const files = () => {
   try {
-    return fs.readdirSync(path.join(DL, 'Better-X')).sort();
+    return fs.readdirSync(path.join(DL, EDITION.folder)).sort();
   } catch {
     return [];
   }
 };
 const fileInfo = (name) => {
-  const p = path.join(DL, 'Better-X', name);
+  const p = path.join(DL, EDITION.folder, name);
   const head = fs.readFileSync(p).subarray(0, 12);
   return {
     size: fs.statSync(p).size,
@@ -191,7 +193,7 @@ const photoName = 'TheEllenShow_440322224407314432_1.jpg';
 check(
   'photo file saved at original resolution',
   (await waitFile(photoName)) && fileInfo(photoName).jpeg && fileInfo(photoName).size > 150000,
-  JSON.stringify(fs.existsSync(path.join(DL, 'Better-X', photoName)) && fileInfo(photoName)),
+  JSON.stringify(fs.existsSync(path.join(DL, EDITION.folder, photoName)) && fileInfo(photoName)),
 );
 await page.screenshot({ captureBeyondViewport: false, path: `${OUT}/03-photo-downloaded.png` });
 await page.keyboard.press('Escape');
@@ -209,7 +211,9 @@ const gifName = 'gifposter_1100000000000000003_1.mp4';
 check(
   'GIF saved as a real MP4',
   (await waitFile(gifName)) && fileInfo(gifName).mp4,
-  fs.existsSync(path.join(DL, 'Better-X', gifName)) ? JSON.stringify(fileInfo(gifName)) : 'missing',
+  fs.existsSync(path.join(DL, EDITION.folder, gifName))
+    ? JSON.stringify(fileInfo(gifName))
+    : 'missing',
 );
 await page.keyboard.press('Escape');
 
@@ -226,7 +230,9 @@ const vidName = `elonmusk_${ELON}_1.mp4`;
 check(
   'video saved as an MP4 file (not the poster)',
   (await waitFile(vidName, 90000)) && fileInfo(vidName).mp4 && fileInfo(vidName).size > 1_000_000,
-  fs.existsSync(path.join(DL, 'Better-X', vidName)) ? JSON.stringify(fileInfo(vidName)) : 'missing',
+  fs.existsSync(path.join(DL, EDITION.folder, vidName))
+    ? JSON.stringify(fileInfo(vidName))
+    : 'missing',
 );
 await page.keyboard.press('Escape');
 
@@ -1168,7 +1174,7 @@ await ui.search('');
 const total = (await ui.titles()).length;
 check(
   'Customize lists every setting, grouped',
-  total > 60 && (await panel.$$('.customize-group')).length === 8,
+  total > 60 && (await panel.$$('.customize-group')).length === (EDITION.store ? 6 : 8),
   String(total),
 );
 await ui.search('sidebar');
@@ -1498,7 +1504,10 @@ check('Importing the same file again changes nothing', true);
 const beforeBad = JSON.stringify(await settingsNow());
 for (const [contents, message] of [
   ['{not json', /not valid JSON/],
-  [JSON.stringify({ format: 'better-x-settings', version: 99, features: {} }), /newer Better X/],
+  [
+    JSON.stringify({ format: 'better-x-settings', version: 99, features: {} }),
+    new RegExp(`newer ${EDITION.name}`),
+  ],
   [JSON.stringify({ format: 'better-x', version: 1, bookmarks: [] }), /Library backup/],
   [
     JSON.stringify({

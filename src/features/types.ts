@@ -1,16 +1,20 @@
+import { EXTRA_HINTS, EXTRA_SHORT, EXTRA_TITLES } from '#edition/categories';
 import type { Runtime } from '../runtime';
 import type { Scope } from '../runtime/scope';
 
 /** Groups features in the Customize view, in the order the view lists them. */
 export type FeatureCategory =
-  'navigation' | 'feed' | 'posts' | 'insights' | 'filtering' | 'sidebar' | 'appearance' | 'cleanup';
+  'navigation' | 'feed' | 'posts' | ExtraCategory | 'sidebar' | 'appearance' | 'cleanup';
 
+/** Categories only the full edition has. */
+export type ExtraCategory = 'insights' | 'filtering';
+
+/** Only the categories this edition has; the Customize view lists exactly these. */
 export const CATEGORY_TITLES: Record<FeatureCategory, string> = {
   navigation: 'Navigation',
   feed: 'Home & feed',
   posts: 'Posts',
-  insights: 'Account insights',
-  filtering: 'Smart filtering',
+  ...EXTRA_TITLES,
   sidebar: 'Sidebar',
   appearance: 'Appearance',
   cleanup: 'Ads, Grok & Premium',
@@ -21,8 +25,7 @@ export const CATEGORY_SHORT: Record<FeatureCategory, string> = {
   navigation: 'Navigation',
   feed: 'Home',
   posts: 'Posts',
-  insights: 'Insights',
-  filtering: 'Filtering',
+  ...EXTRA_SHORT,
   sidebar: 'Sidebar',
   appearance: 'Appearance',
   cleanup: 'Ads & Grok',
@@ -32,8 +35,7 @@ export const CATEGORY_HINTS: Record<FeatureCategory, string> = {
   navigation: 'Menu items and buttons you do not use',
   feed: 'What shows up in your timelines',
   posts: 'Counts, buttons and details on posts',
-  insights: 'Where an account is based and how it connects, from X',
-  filtering: 'Collapse, hide or highlight posts by account country',
+  ...EXTRA_HINTS,
   sidebar: 'The column beside your timeline',
   appearance: 'Widths, spacing, type and Twitter branding',
   cleanup: 'Promotions, Grok and upsells',

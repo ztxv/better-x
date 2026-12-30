@@ -2,6 +2,7 @@
  * Selectors and icon paths adapted from Control Panel for Twitter (MIT, Copyright (c) 2019,
  * Jonny Buchanan). See THIRD_PARTY_NOTICES.md.
  */
+import { PRODUCT_NAME } from '../lib/brand';
 import { hide, onRoute, POST, PRIMARY_COLUMN, rule, within } from './css';
 import { definitions } from './define';
 import type { ColorFeature, ToggleFeature } from './types';
@@ -97,7 +98,7 @@ export const POST_FEATURES: ReadonlyArray<ToggleFeature | ColorFeature> = [
   toggle(
     'hideBookmarkButton',
     'Hide X’s bookmark button',
-    'Remove X’s own bookmark button from posts in your timeline. Better X’s Save button stays, and so does the button on a post’s own page.',
+    `Remove X’s own bookmark button from posts in your timeline. ${PRODUCT_NAME}’s Save button stays, and so does the button on a post’s own page.`,
     hide(
       `html:not([data-bx-route="bookmarks"]) ${TIMELINE_POST} ${ACTIONS} > div:has(> button[data-testid$="ookmark"])`,
     ),
@@ -137,7 +138,7 @@ export const POST_FEATURES: ReadonlyArray<ToggleFeature | ColorFeature> = [
   toggle(
     'simplifyActions',
     'Simplify post actions',
-    'Remove X’s reply, repost, like and share buttons from posts, leaving Better X’s Save and download buttons.',
+    `Remove X’s reply, repost, like and share buttons from posts, leaving ${PRODUCT_NAME}’s Save and download buttons.`,
     // Only a row that holds X's reply button is an action row; other groups inside a post are left alone.
     hide(`${POST} ${ACTIONS}:has(button[data-testid="reply"]) > ${NOT_OURS}`),
     ['reduced interaction', 'buttons', 'calm'],

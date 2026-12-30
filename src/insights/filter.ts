@@ -2,11 +2,11 @@ import { el, xTheme } from '../content/popover';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
-  normalizeHandle,
   updateSettings,
   watchSettings,
   type FilterSettings,
 } from '../lib/settings';
+import { normalizeHandle } from '../lib/smart-settings';
 import type { Runtime } from '../runtime';
 import type { Scope } from '../runtime/scope';
 import type { PostIdentity } from '../x/url';

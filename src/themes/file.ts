@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../lib/brand';
 import { isHex } from '../lib/color';
 import { MAX_THEME_NAME, normalizeThemeName } from '../lib/settings';
 import { fillSeed } from './derive';
@@ -53,16 +54,16 @@ export function parseThemeFile(text: string): ParsedThemeFile {
     return fail('That file is not valid JSON.');
   }
   if (typeof data !== 'object' || data === null || Array.isArray(data))
-    return fail('That file is not a Better X theme.');
+    return fail(`That file is not a ${PRODUCT_NAME} theme.`);
   const file = data as Record<string, unknown>;
   if (file.format !== THEME_FILE_FORMAT)
     return fail(
       file.format === 'better-x-settings'
         ? 'That is a settings backup. Import it from Settings instead.'
-        : 'That file is not a Better X theme.',
+        : `That file is not a ${PRODUCT_NAME} theme.`,
     );
   if (file.version !== THEME_FILE_VERSION)
-    return fail('That theme was made by a newer version of Better X.');
+    return fail(`That theme was made by a newer version of ${PRODUCT_NAME}.`);
   const colors = file.colors;
   if (typeof colors !== 'object' || colors === null || Array.isArray(colors))
     return fail('That theme has no colors.');

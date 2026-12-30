@@ -2,6 +2,7 @@ import icon from '../brand/mark.svg?raw';
 import { request } from '../lib/api';
 import type { ActionSlot } from '../runtime/action-row';
 import type { Bookmark, BookmarkDraft } from '../types/model';
+import { withPageVideos } from '../x/page-videos';
 import { extractPost } from '../x/selectors';
 import { showChip, showSaveError } from './chip';
 import type { SavedContext } from './context';
@@ -63,12 +64,13 @@ export function saveSlot(ctx: SavedContext): ActionSlot {
         event.preventDefault();
         event.stopPropagation();
         if (ctx.saving.has(ctx.actionRow.postOf(control) ?? '')) return;
-        const draft = extractPost(article);
-        if (!draft) return;
+        const shown = extractPost(article);
+        if (!shown) return;
+        const draft = withPageVideos(article, shown);
         if (ctx.saved.has(draft.tweetId)) {
           if (ctx.overlay?.kind === 'menu' && ctx.overlay.anchor === control)
             return closeOverlay(ctx, true);
-          // Re-capture missing author metadata without changing bookmark organization.
+          // Re-capture missing author metadata and video files without changing bookmark organization.
           void request<Bookmark>({ type: 'save', draft }).catch(() => {});
           void ctx.settingsReady.then(() => showMenu(ctx, control, draft));
           return;

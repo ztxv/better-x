@@ -1,8 +1,6 @@
 import {
   Ban,
   Compass,
-  Filter,
-  Globe,
   Home,
   MessageSquareText,
   Palette,
@@ -14,14 +12,13 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { CategoryPanel, EXTRA_CATEGORY_ICONS } from '#edition/panel';
 import { FEATURES, featureRegistry } from '../features';
 import { presetPatch, resetPatch, restorePatch, type Preset } from '../features/presets';
 import { CATEGORY_SHORT, CATEGORY_TITLES, type FeatureCategory } from '../features/types';
 import type { Settings, SettingsPatch } from '../lib/settings';
 import { featureState, matchesQuery, searchTerms } from './customizeModel';
 import { FeatureGroup } from './FeatureGroup';
-import { FilterPanel } from './FilterPanel';
-import { InsightsPanel } from './InsightsPanel';
 import { Presets } from './Presets';
 import { ColorRow } from './ColorRow';
 import { centerInRow, useDragScroll } from './dragScroll';
@@ -32,8 +29,7 @@ const CATEGORY_ICONS: Record<FeatureCategory, ComponentType<{ size?: number }>> 
   navigation: Compass,
   feed: Home,
   posts: MessageSquareText,
-  insights: Globe,
-  filtering: Filter,
+  ...EXTRA_CATEGORY_ICONS,
   sidebar: PanelRight,
   appearance: Palette,
   cleanup: Ban,
@@ -328,12 +324,7 @@ export function Customize({
                 </div>
               );
             })}
-            {!searching && id === 'insights' && (
-              <InsightsPanel settings={settings} onChange={change} />
-            )}
-            {!searching && id === 'filtering' && (
-              <FilterPanel settings={settings} onChange={change} />
-            )}
+            {!searching && <CategoryPanel category={id} settings={settings} onChange={change} />}
           </FeatureGroup>
         );
       })}

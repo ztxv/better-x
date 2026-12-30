@@ -42,6 +42,16 @@ export function errorMessage(error: DownloadError | null, kind: MediaKind): stri
   }
 }
 
+/**
+ * The same, for the library, where the post is not on screen. Videos saved before their file's
+ * address was kept get it the next time their save control is clicked on X.
+ */
+export function libraryErrorMessage(error: DownloadError | null, kind: MediaKind): string {
+  return error === 'needsPost' && kind === 'video'
+    ? 'Open the post on X, click its save icon, then choose Download'
+    : errorMessage(error, kind);
+}
+
 /** A short status for one record. */
 export function statusText(record: Pick<DownloadRecord, 'status' | 'error' | 'mediaKind'>) {
   switch (record.status) {
@@ -56,6 +66,6 @@ export function statusText(record: Pick<DownloadRecord, 'status' | 'error' | 'me
     case 'cancelled':
       return 'Cancelled';
     default:
-      return errorMessage(record.error, record.mediaKind);
+      return libraryErrorMessage(record.error, record.mediaKind);
   }
 }

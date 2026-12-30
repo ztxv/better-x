@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '../../src/sidepanel/App';
 import '../../src/sidepanel/styles.css';
+import '#edition/panel-styles';
 
 // `?window`: opened as the floating window (src/lib/floating-window.ts). `?overlay`: framed
 // inside an X tab as the panel overlay (src/content/overlay.ts).

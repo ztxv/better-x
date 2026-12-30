@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from './brand';
+
 interface SaveFileWindow {
   showSaveFilePicker?: (options: {
     suggestedName: string;
@@ -16,7 +18,7 @@ interface SaveFileWindow {
 export async function saveJsonFile(
   suggestedName: string,
   data: unknown,
-  description = 'Better X file',
+  description = `${PRODUCT_NAME} file`,
 ): Promise<string | null> {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const picker = (globalThis as SaveFileWindow).showSaveFilePicker;

@@ -1,14 +1,8 @@
 import { Plus, Search, X } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { flagOf, resolveSelectable, searchPlaces, type Place } from '../insights/places';
-import {
-  MAX_ALWAYS_SHOW,
-  MAX_COUNTRIES,
-  normalizeHandle,
-  type FilterMode,
-  type Settings,
-  type SettingsPatch,
-} from '../lib/settings';
+import { type FilterMode, type Settings, type SettingsPatch } from '../lib/settings';
+import { MAX_ALWAYS_SHOW, MAX_COUNTRIES, normalizeHandle } from '../lib/smart-settings';
 
 const MODES: Array<{ value: FilterMode; label: string; hint: string }> = [
   {

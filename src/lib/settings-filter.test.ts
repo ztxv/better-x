@@ -3,15 +3,17 @@ import { freshEnvironment } from '../test/fakes';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
-  MAX_ALWAYS_SHOW,
-  normalizeAlwaysShow,
-  normalizeCountries,
-  normalizeHandle,
   normalizeSettings,
   resetSettings,
   saveSettings,
   SETTINGS_VERSION,
 } from './settings';
+import {
+  MAX_ALWAYS_SHOW,
+  normalizeAlwaysShow,
+  normalizeCountries,
+  normalizeHandle,
+} from './smart-settings';
 
 beforeEach(async () => {
   await freshEnvironment();

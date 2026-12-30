@@ -10,11 +10,31 @@ import {
   type DownloadRecord,
   type ExportData,
   type Library,
+  type PostMedia,
 } from '../types/model';
 import { cleanContext, cleanText, safeImageUrl, withContext } from '../lib/context';
 import { normalizeTag, validateExport } from '../lib/validation';
 import { parsePostUrl } from '../x/url';
 import { database, done, downloadsChanged, libraryChanged as changed, result } from './db';
+
+/** `saved` with file addresses that only `fresh` has, for the same items; null when none are new. */
+function withSources(saved: PostMedia[], fresh: PostMedia[]): PostMedia[] | null {
+  let found = false;
+  const media = saved.map((item) => {
+    if (item.sourceUrl) return item;
+    const same = fresh.find(
+      (other) =>
+        other.sourceUrl &&
+        other.kind === item.kind &&
+        item.thumbnailUrl &&
+        other.thumbnailUrl === item.thumbnailUrl,
+    );
+    if (!same) return item;
+    found = true;
+    return { ...item, sourceUrl: same.sourceUrl };
+  });
+  return found ? media : null;
+}
 
 export class BookmarkRepository {
   async bulk(ids: string[], action: BulkAction): Promise<BulkResult> {
@@ -165,7 +185,15 @@ export class BookmarkRepository {
         repair.authorDisplayName = fresh.authorDisplayName;
       // Older saves can lack media that had not loaded yet; that is needed to download it.
       if (!saved.media.length && fresh.media.length) repair.media = fresh.media;
+      else {
+        const media = withSources(saved.media, fresh.media);
+        if (media) repair.media = media;
+      }
       if (!saved.quote && fresh.quote) repair.quote = fresh.quote;
+      else if (saved.quote && fresh.quote && saved.quote.tweetId === fresh.quote.tweetId) {
+        const media = withSources(saved.quote.media, fresh.quote.media);
+        if (media) repair.quote = { ...saved.quote, media };
+      }
       if (Object.keys(repair).length) {
         saved = { ...saved, ...repair, schemaVersion: SCHEMA_VERSION };
         store.put(saved);

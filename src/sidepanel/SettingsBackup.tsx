@@ -1,5 +1,7 @@
+import { PRODUCT_NAME } from '../lib/brand';
 import { Download, FileJson, Upload } from 'lucide-react';
 import { Fragment, useId, useRef, useState } from 'react';
+import { BACKUP_HINT } from '#edition/panel';
 import { featureRegistry } from '../features';
 import {
   createSettingsBackup,
@@ -46,7 +48,7 @@ export function SettingsBackup({
     const name = await saveJsonFile(
       settingsBackupFilename(),
       backup,
-      'Better X customization settings',
+      `${PRODUCT_NAME} customization settings`,
     );
     if (!name) return; // the Save As window was cancelled
     const count = Object.keys(backup.features).length + Object.keys(backup.values).length;
@@ -126,12 +128,7 @@ export function SettingsBackup({
         aria-label="Settings backup file"
         onChange={(event) => void chooseFile(event.target.files?.[0])}
       />
-      <p className="setting-hint">
-        Save them under a name you choose, then import that file in another browser or account, no
-        sign-in needed: switches, sliders, colors, theme, X theme, library and download preferences,
-        how Better X opens, account insights and country filter choices. Not your library, and never
-        any cached account data.
-      </p>
+      <p className="setting-hint">{BACKUP_HINT}</p>
 
       {pending && (
         <div className="backup-preview" role="group" aria-label="Import preview">
@@ -145,7 +142,7 @@ export function SettingsBackup({
             {pending.preview.unsupported > 0 && (
               <li>
                 <strong>{pending.preview.unsupported}</strong> unsupported (from another version of
-                Better X, ignored)
+                {PRODUCT_NAME}, ignored)
               </li>
             )}
             {pending.preview.invalid > 0 && (

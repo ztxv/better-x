@@ -3,6 +3,7 @@ import { act, createElement, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { applyPatch, DEFAULT_SETTINGS, type Settings, type SettingsPatch } from '../lib/settings';
+import { STORE_EDITION } from '../test/edition';
 import { freshEnvironment } from '../test/fakes';
 import { XMODE_CACHE_KEY } from '../themes/host';
 import { PRESETS } from '../themes/presets';
@@ -240,16 +241,17 @@ describe('section tabs with Themes', () => {
     key('ArrowRight');
     expect(selected()).toBe('themes-tab');
     expect(document.activeElement!.id).toBe('themes-tab');
-    key('ArrowRight');
-    expect(selected()).toBe('plugins-tab');
+    const last = STORE_EDITION ? 'themes-tab' : 'plugins-tab';
+    if (!STORE_EDITION) key('ArrowRight');
+    expect(selected()).toBe(last);
     key('ArrowRight');
     expect(selected()).toBe('library-tab');
     key('ArrowLeft');
-    expect(selected()).toBe('plugins-tab');
+    expect(selected()).toBe(last);
     key('Home');
     expect(selected()).toBe('library-tab');
     key('End');
-    expect(selected()).toBe('plugins-tab');
+    expect(selected()).toBe(last);
     expect(host.querySelector('#themes-tab')!.getAttribute('aria-controls')).toBe('themes-panel');
     expect(
       [...host.querySelectorAll('[role="tab"]')].filter((t) => t.getAttribute('tabindex') === '0'),

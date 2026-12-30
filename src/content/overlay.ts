@@ -21,6 +21,7 @@
  *   which answers with `bx.toggleOverlay` (see `routeActionClick` in `src/lib/launch-mode.ts`).
  */
 
+import { PRODUCT_NAME } from '../lib/brand';
 import { launchModeOf } from '../lib/launch-mode';
 import {
   clampOverlayWidth,
@@ -156,11 +157,11 @@ export function startPanelOverlay(scope: Scope, env: OverlayEnv = chromeEnv()): 
     grip.tabIndex = 0;
     grip.setAttribute('role', 'separator');
     grip.setAttribute('aria-orientation', 'vertical');
-    grip.setAttribute('aria-label', 'Resize Better X');
+    grip.setAttribute('aria-label', `Resize ${PRODUCT_NAME}`);
     grip.setAttribute('aria-valuemin', String(OVERLAY_WIDTH.min));
     grip.setAttribute('aria-valuemax', String(OVERLAY_WIDTH.max));
     frame = document.createElement('iframe');
-    frame.title = 'Better X';
+    frame.title = PRODUCT_NAME;
     frame.src = env.getURL(OVERLAY_PAGE);
     panel.append(grip, frame);
     root.append(style, panel);
@@ -285,8 +286,8 @@ export function startPanelOverlay(scope: Scope, env: OverlayEnv = chromeEnv()): 
       style.textContent = HANDLE_CSS;
       const button = document.createElement('button');
       button.type = 'button';
-      button.title = 'Open Better X';
-      button.setAttribute('aria-label', 'Open Better X');
+      button.title = `Open ${PRODUCT_NAME}`;
+      button.setAttribute('aria-label', `Open ${PRODUCT_NAME}`);
       button.innerHTML =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
       button.addEventListener('click', () => void open(true));

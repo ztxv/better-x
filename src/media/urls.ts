@@ -12,7 +12,7 @@ import type { MediaKind } from '../types/model';
  *   `https://video.twimg.com/tweet_video/{id}.mp4`.
  * - Videos: progressive MP4 variants live at `video.twimg.com/{ext_tw_video|amplify_video}/
  *   {mediaId}/…/vid/…/*.mp4`. The page player itself uses `blob:` URLs (MSE/HLS), so a video's
- *   MP4 must come from post metadata, not from the player element.
+ *   MP4 must come from X's page data (`src/x/page-videos.ts`), not from the player element.
  */
 
 const PHOTO_FORMATS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif']);
@@ -59,11 +59,6 @@ export function safeVideoUrl(value: unknown): string | null {
 /** Sanitizes a stored original-file URL for a media item of `kind`. */
 export function safeMediaSource(kind: MediaKind, value: unknown): string | null {
   return kind === 'image' ? originalPhotoUrl(value) : safeVideoUrl(value);
-}
-
-/** True when `url` is a file this extension may hand to the browser's downloader. */
-export function isDownloadableUrl(url: string): boolean {
-  return originalPhotoUrl(url) === url || safeVideoUrl(url) === url;
 }
 
 /**
