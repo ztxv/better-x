@@ -33,6 +33,30 @@ export const quoteBlock = ({
 export const ELON = '1585341984679469056';
 export const ELON_THUMB =
   'https://pbs.twimg.com/ext_tw_video_thumb/1585341912877146112/pu/img/DwJ7wlGIe9iryk6N.jpg';
+/** What X's own page data says about that video (recorded in October 2026). */
+const elonPost = {
+  id_str: ELON,
+  extended_entities: {
+    media: [
+      {
+        type: 'video',
+        media_url_https: ELON_THUMB,
+        video_info: {
+          variants: [
+            ['application/x-mpegURL', 'pl/TyyErONagoNhghKI.m3u8?tag=14&v=9a8'],
+            ['video/mp4', 'vid/480x270/6tarM2TjLH1Ahh90.mp4?tag=14', 256000],
+            ['video/mp4', 'vid/1920x1080/aeoVUvTgj4wHShhN.mp4?tag=14', 10368000],
+            ['video/mp4', 'vid/1280x720/cwj11yOgYZ05R_sY.mp4?tag=14', 2176000],
+          ].map(([content_type, file, bitrate]) => ({
+            content_type,
+            bitrate,
+            url: `https://video.twimg.com/ext_tw_video/1585341912877146112/pu/${file}`,
+          })),
+        },
+      },
+    ],
+  },
+};
 export function page(theme = 'light') {
   const bg = theme === 'dark' ? '#000' : '#fff';
   return `<!doctype html><html><head><meta charset="utf-8"><title>X fixture</title></head>
@@ -51,6 +75,14 @@ export function page(theme = 'light') {
   <div style="height:1400px"></div>
   </main></div>
   <script>
+    // X's posts are drawn by React, which leaves its objects on the elements: the video's player
+    // sits in a component that was given the post. Plain objects in the same shape.
+    for (const video of document.querySelectorAll('video[poster="${ELON_THUMB}"]'))
+      video.__reactFiber$smoke = {
+        stateNode: video,
+        memoizedProps: { poster: video.poster },
+        return: { stateNode: null, memoizedProps: { tweet: ${JSON.stringify(elonPost)} }, return: null },
+      };
     // X switches layouts from JS when its window narrows, by re-rendering the wrapper's classes.
     const app = () => document.getElementById('bx-app');
     const fit = () => app() && (app().className = innerWidth < 500 ? 'app-narrow' : 'app-wide');

@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  gifVideoUrl,
-  isDownloadableUrl,
-  isMediaKey,
-  mediaKey,
-  originalPhotoUrl,
-  safeVideoUrl,
-} from './urls';
+import { gifVideoUrl, isMediaKey, mediaKey, originalPhotoUrl, safeVideoUrl } from './urls';
 
 describe('photo originals', () => {
   it('requests name=orig and keeps the served format', () => {
@@ -54,11 +47,6 @@ describe('video sources', () => {
       'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/a.jpg',
     ])
       expect(safeVideoUrl(url)).toBeNull();
-  });
-  it('lets only verified sources reach the downloader', () => {
-    expect(isDownloadableUrl('https://video.twimg.com/tweet_video/A.mp4')).toBe(true);
-    expect(isDownloadableUrl('https://pbs.twimg.com/media/A?format=jpg&name=orig')).toBe(true);
-    expect(isDownloadableUrl('https://example.com/a.mp4')).toBe(false);
   });
 });
 

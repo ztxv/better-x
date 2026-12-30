@@ -182,17 +182,17 @@ Resetting customization never touches your data. The Customize tab’s own switc
 
 Files are saved with Chrome’s own downloader to `Downloads/Better-X/{handle}_{postId}_{n}.{ext}`. The extension never deletes a downloaded file.
 
-| Media                                                          | Supported                    | How                                                                |
-| -------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ |
-| Photos                                                         | Yes                          | Original resolution, in the format X serves.                       |
-| GIFs                                                           | Yes                          | Saved as the MP4 X actually hosts.                                 |
-| Videos, public posts                                           | Yes, when X publishes an MP4 | Looked up on demand from X’s public post-metadata endpoint.        |
-| Videos on protected, deleted, age-restricted or withheld posts | No                           | Shows “Video unavailable to download” and a link to open the post. |
-| Stream-only videos                                             | No                           | A preview image or playlist is never saved as a video.             |
+| Media                                  | Supported                    | How                                                                  |
+| -------------------------------------- | ---------------------------- | -------------------------------------------------------------------- |
+| Photos                                 | Yes                          | Original resolution, in the format X serves.                         |
+| GIFs                                   | Yes                          | Saved as the MP4 X actually hosts.                                   |
+| Videos                                 | Yes, when X publishes an MP4 | The file’s address is read from X’s own page when you save the post. |
+| Videos whose address isn’t in the page | No                           | Shows “Video unavailable to download” and a link to open the post.   |
+| Stream-only videos                     | No                           | A preview image or playlist is never saved as a video.               |
 
 A post enters the built-in **Downloaded** collection only when Chrome reports a download as complete, without leaving its own collection. Partial batches show as “2 of 4 downloaded” with a retry for the rest. Quoted-post media is listed separately and never downloaded silently. Removing a bookmark keeps its download history, and the library tells **File available locally** apart from **Downloaded previously**.
 
-The video lookup uses an undocumented X endpoint, so it can change without notice. If it does, videos report as unavailable instead of failing silently, and photos and GIFs are unaffected. The evidence behind these choices is in [DEVELOPMENT.md](DEVELOPMENT.md#downloads).
+Until December 2026 videos were looked up through a public X endpoint, which X has closed to everyone but its own embeds. Videos you saved before version 1.3.6 don’t have their file’s address yet: open the post on X, click its save icon, then choose **Download**. If X changes how its page holds this data, videos report as unavailable instead of failing silently, and photos and GIFs are unaffected. The evidence behind these choices is in [DEVELOPMENT.md](DEVELOPMENT.md#downloads).
 
 ## How it works
 
@@ -242,7 +242,7 @@ The Chrome Web Store edition’s policy is [PRIVACY.md](PRIVACY.md), with a note
 | `activeTab`                                                                | Read the address of the tab you click the toolbar icon on, only at that moment, so the overlay can tell an X tab from another site. No install warning, no standing access.               |
 | `downloads`                                                                | Save the media you choose and follow those downloads to completion. Other downloads are never read or recorded.                                                                           |
 | `x.com`, `twitter.com` (content script)                                    | Add the Save control and read only the post you save. With Account insights or filtering on, ask x.com (same origin, your own session) for an account’s public “About this account” data. |
-| `pbs.twimg.com`, `video.twimg.com`, `cdn.syndication.twimg.com`            | Verify a chosen file and find a public post’s video. Those checks run only when you click Download.                                                                                       |
+| `pbs.twimg.com`, `video.twimg.com`                                         | Check that a chosen file exists. Those checks run only when you click Download.                                                                                                           |
 | `identity`                                                                 | Open Spotify’s own sign-in window when you connect the Spotify plugin. Unused otherwise.                                                                                                  |
 | `*.chromiumapp.org`                                                        | Only to notice a Spotify sign-in tab reaching its redirect address. Nothing is fetched from it.                                                                                           |
 | `api.spotify.com`, `accounts.spotify.com`, `*.scdn.co`, `*.spotifycdn.com` | The Spotify plugin only: what’s playing, playback commands, sign-in and cover art. Contacted only while that plugin is on and connected.                                                  |
@@ -306,7 +306,7 @@ npm run format        # Prettier
 <br>
 
 - The library stores links, metadata and thumbnail URLs, not offline copies. Thumbnails stop loading if X removes the media.
-- Video downloads depend on an undocumented X endpoint and don’t cover protected or withheld posts.
+- Video downloads depend on how X’s page holds a post’s data, which X can change.
 - Only downloads started by this extension are tracked.
 - One collection per bookmark; tags can be multiple.
 - No sync between browsers. Use JSON export and import to move a library.
@@ -322,6 +322,10 @@ npm run format        # Prettier
 <summary><b>What’s new</b></summary>
 
 <br>
+
+**1.3.6**
+
+- Video downloads work again. X closed the public lookup they used, so a video’s file is now found in X’s own page when you save the post. The extension no longer needs access to `cdn.syndication.twimg.com`.
 
 **1.3.5**
 

@@ -68,6 +68,7 @@ function reachable(entries: string[], edition: 'full' | 'store'): Set<string> {
 const ENTRIES = [
   'background.ts',
   'content.ts',
+  'page-videos.content.ts',
   'theme.content.ts',
   'sidepanel/main.tsx',
   'compact/main.tsx',

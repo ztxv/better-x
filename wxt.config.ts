@@ -49,11 +49,11 @@ export default defineConfig({
   manifest: {
     name: PRODUCT_NAME,
     description: DESCRIPTION,
-    version: '1.3.5',
+    version: '1.3.6',
     minimum_chrome_version: '116',
-    // `downloads` saves media through the browser's own downloader. The first three host
-    // permissions are only for the background worker's media checks: X's photo/video CDNs and the
-    // public post-metadata endpoint used to find video files. No other site is reachable.
+    // `downloads` saves media through the browser's own downloader. The first two host
+    // permissions are only for the background worker's media checks on X's photo and video CDNs.
+    // No other site is reachable.
     // `activeTab` (no install warning, no standing access) lets a toolbar click or the shortcut
     // read the clicked tab's URL, so the panel overlay can tell an X tab from any other.
     // Full edition only: `identity` opens Spotify's consent window when the person connects the
@@ -70,7 +70,6 @@ export default defineConfig({
     host_permissions: [
       'https://pbs.twimg.com/*',
       'https://video.twimg.com/*',
-      'https://cdn.syndication.twimg.com/*',
       ...(STORE
         ? []
         : [

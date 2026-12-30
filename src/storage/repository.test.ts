@@ -49,6 +49,48 @@ beforeEach(async () => {
   downloads = new DownloadRepository();
 });
 
+describe('saving a post again', () => {
+  const thumbnailUrl = 'https://pbs.twimg.com/ext_tw_video_thumb/7/pu/img/a.jpg';
+  const sourceUrl = 'https://video.twimg.com/ext_tw_video/7/pu/vid/640x360/a.mp4?tag=14';
+  const video = { kind: 'video' as const, thumbnailUrl, sourceUrl: null, alt: 'Kept' };
+
+  it('adds a video file’s address that was missing, and changes nothing else', async () => {
+    const quote = {
+      tweetId: '5',
+      url: 'https://x.com/bob/status/5',
+      authorHandle: 'bob',
+      authorDisplayName: null,
+      authorAvatarUrl: null,
+      text: 'Quoted',
+      createdAt: null,
+      media: [video],
+    };
+    await bookmarks.save({ ...bookmarkDraft, media: [video], quote });
+    await bookmarks.update(POST, { note: 'Mine' });
+    const found = { ...video, sourceUrl, alt: null };
+    await bookmarks.save({
+      ...bookmarkDraft,
+      text: 'Edited',
+      media: [found],
+      quote: { ...quote, text: 'Edited', media: [found] },
+    });
+    const saved = (await bookmarks.get(POST))!;
+    expect(saved).toMatchObject({ text: 'Local', note: 'Mine', quote: { text: 'Quoted' } });
+    expect(saved.media).toEqual([{ ...video, sourceUrl }]);
+    expect(saved.quote!.media).toEqual([{ ...video, sourceUrl }]);
+  });
+
+  it('never gives one video another’s file', async () => {
+    await bookmarks.save({ ...bookmarkDraft, media: [video] });
+    const other = thumbnailUrl.replace('/7/', '/8/');
+    await bookmarks.save({
+      ...bookmarkDraft,
+      media: [{ ...video, thumbnailUrl: other, sourceUrl }],
+    });
+    expect((await bookmarks.get(POST))!.media).toEqual([video]);
+  });
+});
+
 describe('backup import', () => {
   it('imports history as historical records with no local file binding', async () => {
     const data = validateExport({

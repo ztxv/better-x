@@ -26,7 +26,7 @@ import { resetSettings } from '../lib/settings';
 import { LIBRARY_REVISION_KEY } from '../storage/db';
 import { validateExport } from '../lib/validation';
 import { groupByPost, type PostDownloads } from '../downloads/history';
-import { downloadLabel, errorMessage } from '../downloads/messages';
+import { downloadLabel, libraryErrorMessage } from '../downloads/messages';
 import { BookmarkItem, type DownloadBadge } from './BookmarkItem';
 import { SelectionBar } from './SelectionBar';
 import { ClearAllDialog } from './ClearAllDialog';
@@ -400,7 +400,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
       const result = await request<StartResult>({ type: 'startDownload', targets: [row.target] });
       const outcome = result.outcomes[0];
       if (outcome?.status === 'failed') {
-        showNotice(errorMessage(outcome.error, row.item.kind));
+        showNotice(libraryErrorMessage(outcome.error, row.item.kind));
         // The dialog offers the next step (open the post, or retry).
         setDownloading(bookmark);
       } else showNotice(outcome?.status === 'pending' ? 'Already downloading.' : 'Downloading…');

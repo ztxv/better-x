@@ -20,14 +20,14 @@ Nothing is synced to other devices or to your Google account.
 
 ## What it reads
 
-- **On x.com and twitter.com**, it reads the page’s structure to place its Save button and apply the changes you turned on, and it reads a post’s content when you save that post. It does not read your password, cookies or sign-in tokens, does not collect your messages, and keeps no record of the pages you visit or the posts you scroll past.
+- **On x.com and twitter.com**, it reads the page’s structure to place its Save button and apply the changes you turned on, and it reads a post’s content, including the addresses of its media files, when you save that post. It does not read your password, cookies or sign-in tokens, does not collect your messages, and keeps no record of the pages you visit or the posts you scroll past.
 - **The current tab’s address**, only at the moment you click the toolbar icon or use the shortcut, to tell an X tab from another site. It is not stored.
 
 ## What it sends
 
 It contacts only X’s own servers, for two reasons:
 
-- **Downloading media.** When you click Download, it requests that post’s photo, video or GIF from `pbs.twimg.com` or `video.twimg.com`. To find a video’s file it sends the post’s ID to `cdn.syndication.twimg.com`. These lookups go out without your cookies; the file itself is then an ordinary Chrome download.
+- **Downloading media.** When you click Download, it requests that post’s photo, video or GIF from `pbs.twimg.com` or `video.twimg.com`. Its check that the file exists goes out without your cookies; the file itself is then an ordinary Chrome download.
 - **Showing pictures in your library.** Saved posts show avatars and previews from X’s image servers (`*.twimg.com`), so those servers see a normal image request from your browser when you view your library.
 
 As with any request, X’s servers can see your IP address. [X’s privacy policy](https://x.com/privacy) covers what X does with it. All of the extension’s code ships inside it; none is loaded from the internet.
@@ -46,14 +46,14 @@ The use of information received from Google APIs will adhere to the [Chrome Web 
 
 ## Permissions
 
-| Permission                                                                   | Why                                                          |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `storage`                                                                    | Keep your settings                                           |
-| `sidePanel`                                                                  | Show the library and settings beside X                       |
-| `downloads`                                                                  | Save the media you choose and show whether it finished       |
-| `activeTab`                                                                  | Tell whether the tab you clicked the icon on is X            |
-| Access to `x.com` and `twitter.com`                                          | Add the Save button and apply your customizations            |
-| Access to `pbs.twimg.com`, `video.twimg.com` and `cdn.syndication.twimg.com` | Find and check the photo, video or GIF you asked to download |
+| Permission                                      | Why                                                    |
+| ----------------------------------------------- | ------------------------------------------------------ |
+| `storage`                                       | Keep your settings                                     |
+| `sidePanel`                                     | Show the library and settings beside X                 |
+| `downloads`                                     | Save the media you choose and show whether it finished |
+| `activeTab`                                     | Tell whether the tab you clicked the icon on is X      |
+| Access to `x.com` and `twitter.com`             | Add the Save button and apply your customizations      |
+| Access to `pbs.twimg.com` and `video.twimg.com` | Check the photo, video or GIF you asked to download    |
 
 ## Changes and contact
 

@@ -18,6 +18,7 @@ Record the date, extension version, Chrome version, and any failures in the PR o
 ## Downloads
 
 - [ ] **GIF:** save a GIF post, click **Download** in the chip. One `.mp4` lands in `Downloads/Better-X/` and the post appears in **Downloaded**.
+- [ ] **Video saved earlier:** for a video post saved before 1.3.6, click its save icon on X, then **Download**. It downloads, and then also downloads from the library.
 - [ ] **Video:** save a public video post and download it. An `.mp4` is saved (never a poster image or playlist). A video that cannot be downloaded shows "Video unavailable to download" with **Open post on X**.
 - [ ] **Photos:** download from a multi-photo post. The chooser lists each photo and **Download all** saves originals.
 

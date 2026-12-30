@@ -39,7 +39,7 @@ PRIVATE
 • No account, no analytics, no ads
 • Your library stays in your browser
 
-Some videos can't be downloaded, such as those in protected or withheld posts. Please download only what you have the right to keep. X changes its site often, so a setting may need an update to catch up.
+Some videos can't be downloaded, such as live streams. Please download only what you have the right to keep. X changes its site often, so a setting may need an update to catch up.
 
 Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
 ```
@@ -66,13 +66,15 @@ Customize and organize your X experience. The extension changes how x.com looks 
 
 **Permission justifications:**
 
-| Field            | Text                                                                                                                                                                                                                                                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `storage`        | Keeps the user's settings and themes in the browser and applies changes to open X tabs.                                                                                                                                                                                                                                      |
-| `sidePanel`      | Shows the library, customization settings and themes in Chrome's side panel beside X.                                                                                                                                                                                                                                        |
-| `downloads`      | Saves the photo, GIF or video of a post when the user clicks Download, and shows whether that download finished. Other downloads are ignored.                                                                                                                                                                                |
-| `activeTab`      | When the user clicks the toolbar icon, reads that tab's address to tell whether it is X, so the panel can open inside the page there and in the side panel elsewhere.                                                                                                                                                        |
-| Host permissions | x.com and twitter.com (content script): adds the Save button, reads the post the user saves, and applies the customizations and theme the user chose. pbs.twimg.com, video.twimg.com and cdn.syndication.twimg.com (X's media servers): when the user clicks Download, finds and checks the file. No other site is accessed. |
+| Field            | Text                                                                                                                                                                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`        | Keeps the user's settings and themes in the browser and applies changes to open X tabs.                                                                                                                                                                                                             |
+| `sidePanel`      | Shows the library, customization settings and themes in Chrome's side panel beside X.                                                                                                                                                                                                               |
+| `downloads`      | Saves the photo, GIF or video of a post when the user clicks Download, and shows whether that download finished. Other downloads are ignored.                                                                                                                                                       |
+| `activeTab`      | When the user clicks the toolbar icon, reads that tab's address to tell whether it is X, so the panel can open inside the page there and in the side panel elsewhere.                                                                                                                               |
+| Host permissions | x.com and twitter.com (content script): adds the Save button, reads the post the user saves, and applies the customizations and theme the user chose. pbs.twimg.com and video.twimg.com (X's media servers): when the user clicks Download, checks that the file exists. No other site is accessed. |
+
+The package includes one script that runs in the page's own world (`page-videos.js`). It reads the media addresses X has already loaded for a post the user saves. It sends nothing and changes nothing.
 
 **Remote code:** No, I am not using remote code.
 
@@ -107,5 +109,5 @@ The Store edition's name is set in one file, `src/edition/store/brand.ts` (name,
 ## Known risks
 
 - **Trademarks.** Chrome can remove a listing after a trademark complaint. The name doesn't use “X” as a separate word, the icon is original, and the description says it is unaffiliated. Twitter's bird logo is left out of this edition; the build check fails if it returns. **Say Twitter in the tab title** stays: it is only the word, and off by default.
-- **Video downloads** rely on an undocumented X endpoint, `cdn.syndication.twimg.com`. If X closes it, videos stop downloading; everything else keeps working.
+- **Video downloads** find a video's file in X's own page data when a post is saved. X can rearrange that data; then videos stop downloading until an update, and everything else keeps working.
 - **Both editions at once** put two Save buttons on every post, and each has its own library. Turn one off, and move data with the export files.

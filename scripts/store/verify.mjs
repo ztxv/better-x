@@ -17,7 +17,6 @@ const DIR = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3-
 
 const PERMISSIONS = ['activeTab', 'downloads', 'sidePanel', 'storage'];
 const HOSTS = [
-  'https://cdn.syndication.twimg.com/*',
   'https://pbs.twimg.com/*',
   'https://video.twimg.com/*',
 ];
@@ -39,7 +38,6 @@ const KNOWN_HOSTS = new Set([
   'twitter.com',
   'pbs.twimg.com', // photos and previews
   'video.twimg.com', // videos and GIFs
-  'cdn.syndication.twimg.com', // public post metadata, to find a video's file
   'grok.com', // only in the selectors that hide X's Grok links
   'github.com', // the source link in Settings
   'react.dev', // React's own error text

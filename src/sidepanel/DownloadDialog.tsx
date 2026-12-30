@@ -4,7 +4,7 @@ import { Download, ExternalLink, FolderOpen, RotateCcw, X } from 'lucide-react';
 import { request } from '../lib/api';
 import { ACTIVE, DONE } from '../downloads/repository';
 import { latestByMedia } from '../downloads/history';
-import { errorMessage, itemLabel, OPEN_POST_ERRORS, statusText } from '../downloads/messages';
+import { itemLabel, libraryErrorMessage, OPEN_POST_ERRORS, statusText } from '../downloads/messages';
 import { mediaKey } from '../media/urls';
 import type {
   BookmarkDraft,
@@ -167,7 +167,7 @@ export function DownloadDialog({
             let detail = starting.has(row.key)
               ? 'Starting…'
               : failure
-                ? errorMessage(failure, row.item.kind)
+                ? libraryErrorMessage(failure, row.item.kind)
                 : record
                   ? statusText(record)
                   : '';
