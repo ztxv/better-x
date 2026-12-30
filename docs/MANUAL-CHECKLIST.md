@@ -2,7 +2,7 @@
 
 Run on real x.com, signed in, after changes to selectors, content scripts, overlays, or media handling, and before every release. The smoke test and performance fixture are not real X.
 
-Setup: `npm run build`, load `.output/chrome-mv3` unpacked (or click **Reload** on the extension card), then refresh any open X tabs. Use public posts you choose at test time. Do not record account names, post links, or screenshots with personal information in the repository.
+Setup: `npm run build`, load `.output/chrome-mv3` unpacked (or click **Reload** on the extension card), then refresh any open X tabs. For the Chrome Web Store edition, use `npm run build:store` and `.output/chrome-mv3-store`, with the other edition turned off; its name is **Better Xtension**, its files go to `Downloads/Better-Xtension/`, and the Account insights, filtering and Spotify items don't apply. Use public posts you choose at test time. Do not record account names, post links, or screenshots with personal information in the repository.
 
 Record the date, extension version, Chrome version, and any failures in the PR or release notes.
 

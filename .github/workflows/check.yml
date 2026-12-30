@@ -17,3 +17,8 @@ jobs:
       # Generates .wxt/tsconfig.json, which tsconfig.json extends.
       - run: npx wxt prepare
       - run: npm test
+      - run: npm run build
+      # The Chrome Web Store edition: its own tests, and a build that fails if anything it must
+      # not contain got in (scripts/store/verify.mjs).
+      - run: npm run test:store
+      - run: npm run build:store
