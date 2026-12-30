@@ -38,7 +38,7 @@ const CUE = {
   downloaded: 35.75,
   panel: 37,
   type: [38.25, 38.5, 38.75, 39, 39.25, 39.5],
-  facts: [42, 43, 44],
+  facts: [42, 42.75, 43.5],
   logo: 45.25,
   name: 46,
   line: 47,
@@ -285,15 +285,15 @@ function setup() {
     top: 84,
     size: 180,
     from: b(26.1),
-    to: b(29),
+    to: b(28.5),
     color: ember.bg,
   });
   say(['Or make', 'your own.'], {
     right: 96,
     top: 560,
     size: 150,
-    from: b(27),
-    to: b(29),
+    from: b(26.7),
+    to: b(28.5),
     color: ember.bg,
   });
   say(['So save it.'], {
@@ -325,7 +325,7 @@ function setup() {
     top: 250,
     size: 176,
     from: at('facts', 0),
-    to: b(45.1),
+    to: b(45.3),
     color: '#fff',
   });
   say(['No tracking.'], {
@@ -333,7 +333,7 @@ function setup() {
     top: 440,
     size: 176,
     from: at('facts', 1),
-    to: b(45.1),
+    to: b(45.3),
     color: '#fff',
   });
   say(['Stays in your browser.'], {
@@ -341,7 +341,7 @@ function setup() {
     top: 650,
     size: 104,
     from: at('facts', 2),
-    to: b(45.1),
+    to: b(45.3),
     color: '#8fd0fb',
   });
 
@@ -506,6 +506,7 @@ function pile(t) {
   view.sx = mix(960, 720, fan);
   view.sy = mix(PILE.sy, 650, fan);
   if (t >= at('page') - 0.05) camera(view);
+  set.pileView = view; // posts() moves on from here
   set.sheets.forEach((sheet, i) => {
     const p = seg(t, lands[i] - 0.24, lands[i]);
     const rest = mix(i * 26, i * 118, fan);
@@ -537,6 +538,8 @@ function posts(t) {
   const photo = { x: 598, y: ada.y, sx: 1330, sy: 550, s: 0.93, rx: 24, rz: 10 };
   const shelf = { x: 598, y: ada.y, sx: 1400, sy: 700, s: 0.8, rx: 0, rz: 0 };
   let view = between(all, joke, io(seg(t, b(30), b(31))));
+  if (t < at('drop') + 0.45)
+    view = between(set.pileView, view, io(seg(t, from, at('drop') + 0.45)));
   view.s *= 1 + 0.035 * seg(t, b(31), at('photo'));
   view = between(view, photo, io(seg(t, at('photo'), at('photo') + 0.55)));
   view.s *= 1 + 0.03 * seg(t, at('photo') + 0.5, at('panel'));
@@ -661,16 +664,17 @@ window.cues = () =>
 
 /** The YouTube thumbnail, 1280 x 720. Its bottom right corner stays empty for the time stamp. */
 window.thumbnail = () => {
+  Object.assign(VIEW.junk, { sx: 1290, sy: 690, s: 0.5 });
+  render(at('lift', 3) + 0.6);
   $('stage').style.cssText =
     'width:1920px;height:1080px;right:auto;bottom:auto;transform-origin:0 0;transform:scale(0.66667)';
-  render(at('lift', 3) + 0.6);
   for (const el of $('flat').querySelectorAll('.cap, #clean, .cursor')) el.style.display = 'none';
   $('floor').style.background = $('flood').style.background = BLUE;
   flat(
-    '<div class="cap" style="left:84px;top:76px;font-size:236px;color:#fff;line-height:.88">Fix<br>your<br>feed.</div>',
+    '<div class="cap" style="left:84px;top:70px;font-size:232px;color:#fff;line-height:.88">Fix<br>your<br>feed.</div>',
   );
   flat(
-    `<div class="cap" style="right:96px;top:640px;font-size:92px;color:${INK}">Better <span style="font-weight:400">Xtension</span></div>`,
+    `<div class="cap" style="right:84px;top:914px;font-size:80px;color:${INK}">Better <span style="font-weight:400">Xtension</span></div>`,
   );
 };
 

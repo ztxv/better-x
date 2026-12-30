@@ -55,7 +55,7 @@ Better Xtension is an independent project. It is not affiliated with, endorsed b
 
 The images and the video show the real extension on a simulated timeline with made-up people and posts.
 
-**Promo video:** the field takes a YouTube link, so upload `docs/store/video/better-xtension-promo.mp4` to YouTube first (30 seconds, thumbnail `youtube-thumbnail.png`). It is optional and can be added later. Regenerate with `npm run build:store && node scripts/store/video/render.mjs video`. Text for YouTube:
+**Promo video:** the field takes a YouTube link, so upload `docs/store/video/better-xtension-promo.mp4` to YouTube first (30 seconds, thumbnail `youtube-thumbnail.png`; the MP4 is too large to keep in the repository). It is optional and can be added later. Regenerate with `npm run build:store && node scripts/store/video/render.mjs video`. Text for YouTube:
 
 ```
 Better Xtension: your X, your way

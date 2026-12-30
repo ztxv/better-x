@@ -5,3 +5,6 @@ node_modules/
 coverage/
 .smoke/
 perf/runs/
+
+# The promo video is made by scripts/store/video/render.mjs
+docs/store/video/*.mp4
