@@ -73,7 +73,7 @@ const ENTRIES = [
   'compact/main.tsx',
 ].map((name) => resolve(SRC, '../entrypoints', name));
 const EXCLUDED =
-  /\/(insights|spotify|plugins)\/|\/features\/(insights|filtering)\.|\/about-|\/runtime\/accounts\.|\/smart-|\/(FilterPanel|InsightsPanel|Plugins|SpotifySettings)\.|extras\.css/;
+  /\/(insights|spotify|plugins)\/|\/features\/(insights|filtering|twitter-bird)\.|\/about-|\/runtime\/accounts\.|\/smart-|\/(FilterPanel|InsightsPanel|Plugins|SpotifySettings)\.|extras\.css/;
 
 describe('editions', () => {
   it('the Store edition stands in for every full module, name for name', () => {

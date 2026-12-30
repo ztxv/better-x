@@ -17,7 +17,7 @@ The content script and side panel share the same repository through background m
 
 ### Editions
 
-One source builds the full extension and the Chrome Web Store edition, which leaves out Spotify, Account insights and country filtering. Shared code reaches anything edition-specific through `#edition/*`. That resolves to `src/edition/full/` (the `imports` field in `package.json`) unless `BX_EDITION=store`, when `wxt.config.ts` points it at `src/edition/store/`, whose files export the same names and do nothing. The excluded modules are therefore never imported by the Store build, rather than imported and hopefully tree-shaken.
+One source builds the full extension and the Chrome Web Store edition, which leaves out Spotify, Account insights, country filtering and the Twitter bird icon. Shared code reaches anything edition-specific through `#edition/*`. That resolves to `src/edition/full/` (the `imports` field in `package.json`) unless `BX_EDITION=store`, when `wxt.config.ts` points it at `src/edition/store/`, whose files export the same names and do nothing. The excluded modules are therefore never imported by the Store build, rather than imported and hopefully tree-shaken.
 
 - Something only the full edition has goes behind an `#edition` module, with a matching export in both folders. Do not import `src/insights`, `src/spotify`, `src/plugins` or the account modules from shared code: `src/edition/edition.test.ts` walks the Store's imports and fails.
 - `scripts/store/verify.mjs` runs after every Store build. It fails on any permission, host or file outside its list, any trace of the excluded features, and remote code. A new permission or host has to be added there, in [PRIVACY.md](PRIVACY.md) and in [docs/store/LISTING.md](docs/store/LISTING.md).

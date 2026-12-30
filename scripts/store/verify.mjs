@@ -29,6 +29,8 @@ const EXCLUDED = {
   Plugins: /bx\.plugins|plugin-card|plugins-panel/i,
   'Account insights': /AboutAccount|bx\.accounts|insights\.|Account insights|based in|\bct0\b/i,
   'Country filter': /filtering\.|Smart filtering|alwaysShow|\bcountr(y|ies)\b|South Asia/i,
+  // Twitter's logo, a trademark: the name of the setting and the start of its drawing.
+  'Twitter bird': /twitterBird|twitter bird|M23\.643 4\.937/i,
 };
 
 /** Every host the built files may name, and why it is there. */

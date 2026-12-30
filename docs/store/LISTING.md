@@ -16,7 +16,7 @@ Everything to paste into the [Developer Dashboard](https://chrome.google.com/web
 Better Xtension customizes and organizes your X experience. Hide what you don't use, recolor the site, and keep the posts you care about in a private library on your own device.
 
 CUSTOMIZE
-• 73 settings, all off until you choose them
+• 72 settings, all off until you choose them
 • Hide ads, Grok, Premium upsells, suggested accounts and menu items you never open
 • Adjust timeline width, sidebar width, menu spacing and text size
 • Quick setups: Clean, Minimal and Focus apply a whole combination in one click, with Undo
@@ -106,6 +106,6 @@ The Store edition's name is set in one file, `src/edition/store/brand.ts` (name,
 
 ## Known risks
 
-- **Trademarks.** Chrome can remove a listing after a trademark complaint. The name doesn't use “X” as a separate word, the icon is original, and the description says it is unaffiliated. The **Twitter bird icon** setting does ship Twitter's old logo, which is the part most open to a complaint. To drop it, remove it from `src/features/branding.ts` for this edition.
+- **Trademarks.** Chrome can remove a listing after a trademark complaint. The name doesn't use “X” as a separate word, the icon is original, and the description says it is unaffiliated. Twitter's bird logo is left out of this edition; the build check fails if it returns. **Say Twitter in the tab title** stays: it is only the word, and off by default.
 - **Video downloads** rely on an undocumented X endpoint, `cdn.syndication.twimg.com`. If X closes it, videos stop downloading; everything else keeps working.
 - **Both editions at once** put two Save buttons on every post, and each has its own library. Turn one off, and move data with the export files.

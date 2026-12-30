@@ -1,4 +1,4 @@
-import { EXTRA_FEATURES } from '#edition/features';
+import { EXTRA_BRANDING, EXTRA_FEATURES } from '#edition/features';
 import { APPEARANCE_FEATURES } from './appearance';
 import { BRANDING_FEATURES } from './branding';
 import { CLEANUP_FEATURES } from './cleanup';
@@ -29,6 +29,7 @@ export const FEATURES: readonly FeatureDef[] = [
   ...EXTRA_FEATURES,
   ...SIDEBAR_FEATURES,
   ...APPEARANCE_FEATURES,
+  ...EXTRA_BRANDING,
   ...BRANDING_FEATURES,
   hideAds,
   hideGrok,

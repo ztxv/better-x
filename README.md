@@ -72,12 +72,12 @@ After each rebuild, click **Reload** on the extension card and refresh X. The ve
 
 This repository builds two extensions from one source:
 
-|                                                   | Better X (full)      | Better Xtension (Chrome Web Store) |
-| ------------------------------------------------- | -------------------- | ---------------------------------- |
-| Library, downloads, themes, customization         | Yes (78 settings)    | Yes (73 settings)                  |
-| Spotify player, Account insights, Smart filtering | Yes                  | Not included, code or permissions  |
-| Build                                             | `npm run build`      | `npm run build:store`              |
-| Folder to load                                    | `.output/chrome-mv3` | `.output/chrome-mv3-store`         |
+|                                                                      | Better X (full)      | Better Xtension (Chrome Web Store) |
+| -------------------------------------------------------------------- | -------------------- | ---------------------------------- |
+| Library, downloads, themes, customization                            | Yes (78 settings)    | Yes (72 settings)                  |
+| Spotify player, Account insights, Smart filtering, Twitter bird icon | Yes                  | Not included, code or permissions  |
+| Build                                                                | `npm run build`      | `npm run build:store`              |
+| Folder to load                                                       | `.output/chrome-mv3` | `.output/chrome-mv3-store`         |
 
 The rest of this page describes the full one. The two are separate extensions with separate libraries, and running both puts two Save buttons on each post. To move between them, use the export and import files: both editions read the same ones.
 

@@ -30,6 +30,7 @@ export default defineConfig({
       'src/spotify/**',
       'src/x/about-*.test.ts',
       'src/runtime/accounts.test.ts',
+      'src/features/twitter-bird.test.ts',
       'src/lib/settings-filter.test.ts',
       'src/lib/settings-backup-smart.test.ts',
       'src/sidepanel/smart-panels.test.tsx',

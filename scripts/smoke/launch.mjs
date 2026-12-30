@@ -223,7 +223,7 @@ await popup.waitForFunction(() => document.querySelectorAll('.bookmark-item').le
 // Customize in the popup: every setting present, switches and sliders work, and it syncs.
 await popup.click('#customize-tab');
 await popup.waitForSelector('.customize input[type="search"]');
-const SETTINGS = EDITION.store ? 73 : 78;
+const SETTINGS = EDITION.store ? 72 : 78;
 check(
   `Customize lists all ${SETTINGS} settings in the popup`,
   (await popup.$$('.customize .setting-toggle')).length === SETTINGS,
