@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { featureRegistry } from '../features';
 import { createBackup } from './backup';
+import { STORE_EDITION } from '../test/edition';
 import { freshEnvironment } from '../test/fakes';
 import {
   createSettingsBackup,
@@ -92,8 +93,12 @@ describe('settings backup: export', () => {
         panelMode: DEFAULT_SETTINGS.panelMode,
         panelHandle: DEFAULT_SETTINGS.panelHandle,
       },
-      insights: { lookup: 'hover' },
-      filter: { countries: [], mode: 'collapse', posts: true, quotes: true, alwaysShow: [] },
+      ...(STORE_EDITION
+        ? {}
+        : {
+            insights: { lookup: 'hover' },
+            filter: { countries: [], mode: 'collapse', posts: true, quotes: true, alwaysShow: [] },
+          }),
       xTheme: { active: null, chat: false },
     });
   });
@@ -118,9 +123,9 @@ describe('settings backup: export', () => {
       'appearance',
       'exportedAt',
       'features',
-      'filter',
+      ...(STORE_EDITION ? [] : ['filter']),
       'format',
-      'insights',
+      ...(STORE_EDITION ? [] : ['insights']),
       'launch',
       'preferences',
       'values',
@@ -169,15 +174,13 @@ describe('settings backup: reading a file', () => {
         saveAs: false,
         menuActions: { download: true, openLibrary: true },
       },
-      smart: true,
-      insights: { lookup: 'hover' },
-      filter: {
-        countries: [],
-        mode: 'collapse',
-        posts: true,
-        quotes: true,
-        alwaysShow: [],
-      },
+      ...(STORE_EDITION
+        ? { smart: false }
+        : {
+            smart: true,
+            insights: { lookup: 'hover' },
+            filter: { countries: [], mode: 'collapse', posts: true, quotes: true, alwaysShow: [] },
+          }),
       themes: true,
       xTheme: { active: null, chat: false },
     });
@@ -249,7 +252,11 @@ describe('settings backup: refusing files', () => {
     ['a string', '"hi"', /not a Better X settings backup/],
     ['another format', file({ format: 'something', version: 1 }), /not a Better X settings backup/],
     ['no format', file({ version: 1, features: {} }), /not a Better X settings backup/],
-    ['a Library backup', file({ format: 'better-x', version: 1, bookmarks: [] }), /bookmarks backup/],
+    [
+      'a Library backup',
+      file({ format: 'better-x', version: 1, bookmarks: [] }),
+      /bookmarks backup/,
+    ],
     [
       'a Saved for X backup',
       file({ format: 'saved-for-x', version: 3, bookmarks: [] }),

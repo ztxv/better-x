@@ -1,7 +1,7 @@
+import { DOWNLOAD_FOLDER } from '../lib/brand';
 import type { MediaKind } from '../types/model';
 
-/** The folder, inside the browser's download directory, that every file is saved under. */
-export const DOWNLOAD_FOLDER = 'Better-X';
+export { DOWNLOAD_FOLDER };
 
 const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',

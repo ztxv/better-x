@@ -1,15 +1,19 @@
-export type Section = 'library' | 'customize' | 'themes' | 'plugins';
+import { EXTRA_SECTIONS } from '#edition/panel';
+import { PRODUCT_NAME } from '../lib/brand';
 
-export const SECTIONS: ReadonlyArray<{ id: Section; label: string }> = [
+export type Section = 'library' | 'customize' | 'themes' | 'plugins';
+export type SectionTab = { id: Section; label: string };
+
+export const SECTIONS: readonly SectionTab[] = [
   { id: 'library', label: 'Library' },
   { id: 'customize', label: 'Customize' },
   { id: 'themes', label: 'Themes' },
-  { id: 'plugins', label: 'Plugins' },
+  ...EXTRA_SECTIONS,
 ];
 
 /**
- * The Library | Customize | Themes | Plugins switch: an ARIA tab list, with the selected tab the only one in
- * the Tab order, Left/Right moving between tabs (wrapping at the ends) and Home/End to the first
+ * The Library | Customize | Themes switch, plus any tab only this edition has (Plugins): an ARIA
+ * tab list, with the selected tab the only one in the Tab order, Left/Right moving between tabs (wrapping at the ends) and Home/End to the first
  * and last.
  */
 export function SectionTabs({
@@ -20,7 +24,7 @@ export function SectionTabs({
   onChange: (section: Section) => void;
 }) {
   return (
-    <div className="section-tabs" role="tablist" aria-label="Better X">
+    <div className="section-tabs" role="tablist" aria-label={PRODUCT_NAME}>
       {SECTIONS.map(({ id, label }, index) => (
         <button
           key={id}

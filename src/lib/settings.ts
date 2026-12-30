@@ -5,10 +5,20 @@
  * Settings never hold library data, so resetting them never deletes anything.
  */
 
-import { placeKey, resolveSelectable } from '../insights/places';
+import { keepSmart, mergeSmart, normalizeSmart, SMART_DEFAULTS } from '#edition/settings';
 import { BLACK, WHITE, isHex, mix, readable, toHex, toRgb, type Rgb } from './color';
 import { CUSTOM_THEME_ID, LIGHTS_OUT_SEED, isPresetId } from '../themes/presets';
 import { EXTRA_SEED_KEYS, type FullSeed, type ThemeSeed } from '../themes/types';
+import { bool, isRecord, pick } from './normalize';
+import type { SmartPatch, SmartSettings } from './smart-settings';
+
+export type {
+  AlwaysShowEntry,
+  FilterMode,
+  FilterSettings,
+  InsightsSettings,
+  LookupMode,
+} from './smart-settings';
 
 export const SETTINGS_KEY = 'bx.settings';
 /**
@@ -53,37 +63,6 @@ export const POPUP_HEIGHT_PX: Record<PopupHeight, number> = {
 export type Density = 'comfortable' | 'compact' | 'dense';
 
 /**
- * When account lookups happen. `manual`: only when a person clicks a badge's lookup control.
- * `hover`: when the pointer rests on one (or it takes focus). `visible`: automatically for posts
- * on screen, at a bounded rate. The country filter needs an account's country to act, so while it
- * is on (with countries chosen) posts on screen are looked up whatever this says.
- */
-export type LookupMode = 'manual' | 'hover' | 'visible';
-/** What happens to a post (or quote) from a selected country. */
-export type FilterMode = 'collapse' | 'hide' | 'highlight';
-
-export interface InsightsSettings {
-  lookup: LookupMode;
-}
-
-/** An account the country filter never acts on. `id` (X's numeric id) is kept once it is known. */
-export interface AlwaysShowEntry {
-  handle: string;
-  id?: string;
-}
-
-export interface FilterSettings {
-  /** Country names and region labels, canonical, no duplicates. */
-  countries: string[];
-  mode: FilterMode;
-  /** Act on posts whose author is in a selected place. */
-  posts: boolean;
-  /** Act on quoted posts whose author is in a selected place (independently of the post). */
-  quotes: boolean;
-  alwaysShow: AlwaysShowEntry[];
-}
-
-/**
  * The theme that re-skins x.com. Not `theme`/`accent`, which are the side panel's own look.
  * `active` is a preset id, `custom`, or null (X's own look, the default). `custom` is always
  * stored, all seven colors `#rrggbb` lowercase, so switching a theme off and on keeps them.
@@ -112,10 +91,7 @@ export const MAX_SAVED_THEMES = 30;
 export const MAX_THEME_NAME = 40;
 export const SAVED_THEME_ID = /^my-[a-z0-9]{4,16}$/;
 
-export const MAX_COUNTRIES = 250;
-export const MAX_ALWAYS_SHOW = 200;
-
-export interface Settings {
+export interface Settings extends SmartSettings {
   version: typeof SETTINGS_VERSION;
   theme: Theme;
   accent: Accent;
@@ -135,10 +111,6 @@ export interface Settings {
   panelHandle: boolean;
   /** The toolbar popup's height (only used in popup mode). */
   popupHeight: PopupHeight;
-  /** How account lookups are triggered. The Account insights toggles live in `features`. */
-  insights: InsightsSettings;
-  /** The country filter's list and behavior. Whether it runs is the `filtering.country` toggle. */
-  filter: FilterSettings;
   xTheme: XThemeSettings;
   /**
    * Customization toggles by feature id, only for those the user has set. A feature missing here
@@ -166,8 +138,7 @@ export const DEFAULT_SETTINGS: Settings = {
   panelMode: 'overlay',
   panelHandle: false,
   popupHeight: 'standard',
-  insights: { lookup: 'hover' },
-  filter: { countries: [], mode: 'collapse', posts: true, quotes: true, alwaysShow: [] },
+  ...SMART_DEFAULTS,
   xTheme: {
     active: null,
     custom: { ...LIGHTS_OUT_SEED },
@@ -282,14 +253,6 @@ const DENSITIES = new Set<Density>(['comfortable', 'compact', 'dense']);
 const OPEN_AS = new Set<OpenAs>(['sidepanel', 'popup', 'window']);
 const PANEL_MODES = new Set<PanelMode>(['native', 'overlay']);
 const POPUP_HEIGHTS = new Set<PopupHeight>(['compact', 'standard', 'tall']);
-const LOOKUPS = new Set<LookupMode>(['manual', 'hover', 'visible']);
-const FILTER_MODES = new Set<FilterMode>(['collapse', 'hide', 'highlight']);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const pick = <T>(value: unknown, allowed: Set<T>, fallback: T): T =>
-  allowed.has(value as T) ? (value as T) : fallback;
-const bool = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback);
 
 const FEATURE_ID = /^[a-z][A-Za-z0-9]{0,31}\.[a-z][A-Za-z0-9]{0,47}$/;
 const MAX_FEATURES = 256;
@@ -305,56 +268,6 @@ function normalizeById<T>(input: unknown, valid: (value: unknown) => value is T)
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
-
-/** Selected places as canonical names: only real countries and region labels, once each. */
-export function normalizeCountries(input: unknown): string[] {
-  if (!Array.isArray(input)) return [];
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const item of input.slice(0, MAX_COUNTRIES * 2)) {
-    const place = resolveSelectable(item);
-    if (!place || seen.has(placeKey(place))) continue;
-    seen.add(placeKey(place));
-    result.push(place.name);
-    if (result.length >= MAX_COUNTRIES) break;
-  }
-  return result;
-}
-
-/** A handle as people type it ("@Name" or "Name"), lowercase, or null when X could not have it. */
-export function normalizeHandle(input: unknown): string | null {
-  if (typeof input !== 'string') return null;
-  const handle = input.trim().replace(/^@/, '').toLowerCase();
-  return /^[a-z0-9_]{1,15}$/.test(handle) ? handle : null;
-}
-
-export function normalizeAlwaysShow(input: unknown): AlwaysShowEntry[] {
-  if (!Array.isArray(input)) return [];
-  const seen = new Set<string>();
-  const result: AlwaysShowEntry[] = [];
-  for (const item of input.slice(0, MAX_ALWAYS_SHOW * 2)) {
-    const entry: Record<string, unknown> = isRecord(item) ? item : { handle: item };
-    const handle = normalizeHandle(entry.handle);
-    if (!handle || seen.has(handle)) continue;
-    seen.add(handle);
-    const id = typeof entry.id === 'string' && /^\d{1,25}$/.test(entry.id) ? entry.id : undefined;
-    result.push(id ? { handle, id } : { handle });
-    if (result.length >= MAX_ALWAYS_SHOW) break;
-  }
-  return result;
-}
-
-function normalizeFilter(input: unknown): FilterSettings {
-  const value = isRecord(input) ? input : {};
-  const d = DEFAULT_SETTINGS.filter;
-  return {
-    countries: normalizeCountries(value.countries),
-    mode: pick(value.mode, FILTER_MODES, d.mode),
-    posts: bool(value.posts, d.posts),
-    quotes: bool(value.quotes, d.quotes),
-    alwaysShow: normalizeAlwaysShow(value.alwaysShow),
-  };
-}
 
 const SEED_KEYS = ['bg', 'text', 'accent', 'raised', 'hover', 'border', 'muted'] as const;
 
@@ -452,14 +365,7 @@ export function normalizeSettings(input: unknown): Settings {
     panelMode: pick(value.panelMode, PANEL_MODES, d.panelMode),
     panelHandle: bool(value.panelHandle, d.panelHandle),
     popupHeight: pick(value.popupHeight, POPUP_HEIGHTS, d.popupHeight),
-    insights: {
-      lookup: pick(
-        isRecord(value.insights) ? value.insights.lookup : undefined,
-        LOOKUPS,
-        d.insights.lookup,
-      ),
-    },
-    filter: normalizeFilter(value.filter),
+    ...normalizeSmart(value),
     xTheme: normalizeXTheme(value.xTheme),
     features: normalizeById(value.features, isBoolean),
     values: normalizeById(value.values, isNumber),
@@ -471,32 +377,28 @@ export type SettingsPatch = Partial<
     Settings,
     'version' | 'menuActions' | 'features' | 'values' | 'insights' | 'filter' | 'xTheme'
   >
-> & {
-  /** Merged field by field; `custom` is merged color by color; `saved` replaces the list. */
-  xTheme?: Partial<Pick<XThemeSettings, 'active' | 'chat' | 'saved' | 'matchPanel'>> & {
-    custom?: Partial<ThemeSeed>;
+> &
+  SmartPatch & {
+    /** Merged field by field; `custom` is merged color by color; `saved` replaces the list. */
+    xTheme?: Partial<Pick<XThemeSettings, 'active' | 'chat' | 'saved' | 'matchPanel'>> & {
+      custom?: Partial<ThemeSeed>;
+    };
+    menuActions?: Partial<Settings['menuActions']>;
+    /**
+     * Merged into the stored toggles: ids not mentioned keep their value, and `null` forgets an id
+     * (so the feature is back at its default).
+     */
+    features?: Record<string, boolean | null>;
+    /** Merged into the stored slider numbers, the same way. */
+    values?: Record<string, number | null>;
   };
-  menuActions?: Partial<Settings['menuActions']>;
-  /** Merged field by field into the stored insights settings. */
-  insights?: Partial<InsightsSettings>;
-  /** Merged field by field; a list given here replaces the stored list. */
-  filter?: Partial<FilterSettings>;
-  /**
-   * Merged into the stored toggles: ids not mentioned keep their value, and `null` forgets an id
-   * (so the feature is back at its default).
-   */
-  features?: Record<string, boolean | null>;
-  /** Merged into the stored slider numbers, the same way. */
-  values?: Record<string, number | null>;
-};
 
 export function applyPatch(current: Settings, patch: SettingsPatch): Settings {
   return normalizeSettings({
     ...current,
     ...patch,
     menuActions: { ...current.menuActions, ...patch.menuActions },
-    insights: { ...current.insights, ...patch.insights },
-    filter: { ...current.filter, ...patch.filter },
+    ...mergeSmart(current, patch),
     xTheme: {
       ...current.xTheme,
       ...patch.xTheme,
@@ -561,17 +463,8 @@ export function updateSettings(
  */
 export function resetSettings(): Promise<Settings> {
   const write = writes.then(async () => {
-    const {
-      features,
-      values,
-      openAs,
-      panelMode,
-      panelHandle,
-      popupHeight,
-      insights,
-      filter,
-      xTheme,
-    } = await loadSettings();
+    const current = await loadSettings();
+    const { features, values, openAs, panelMode, panelHandle, popupHeight, xTheme } = current;
     // How the toolbar icon opens, and what the country filter is set to, are not appearance:
     // resetting a look must not change them.
     const next = {
@@ -582,8 +475,7 @@ export function resetSettings(): Promise<Settings> {
       panelMode,
       panelHandle,
       popupHeight,
-      insights,
-      filter,
+      ...keepSmart(current),
       xTheme,
     };
     await chrome.storage.local.set({ [SETTINGS_KEY]: next });

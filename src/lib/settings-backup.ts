@@ -1,12 +1,15 @@
+import { PRODUCT_NAME } from './brand';
+import {
+  countSmartChanges,
+  parseSmart,
+  SMART_SECTIONS,
+  smartForBackup,
+  smartPatch,
+} from '#edition/settings-backup';
 import type { FeatureRegistry } from '../features/registry';
 import { resolveValue } from '../features/registry';
 import {
   DEFAULT_SETTINGS,
-  MAX_ALWAYS_SHOW,
-  MAX_COUNTRIES,
-  normalizeAlwaysShow,
-  normalizeHandle,
-  normalizeCountries,
   parseAccent,
   normalizeSavedThemes,
   parseThemeId,
@@ -14,11 +17,7 @@ import {
   type SavedTheme,
   type Accent,
   type AfterSave,
-  type AlwaysShowEntry,
   type Density,
-  type FilterMode,
-  type FilterSettings,
-  type LookupMode,
   type OpenAs,
   type PanelMode,
   type PopupHeight,
@@ -27,8 +26,10 @@ import {
   type Theme,
   type XThemeSettings,
 } from './settings';
-import { resolveSelectable } from '../insights/places';
 import { isHex } from './color';
+import { isRecord } from './normalize';
+import type { SmartBackup } from './smart-backup';
+import type { SmartSettings } from './smart-settings';
 import type { ThemeSeed } from '../themes/types';
 
 /**
@@ -68,8 +69,6 @@ export const SETTINGS_BACKUP_VERSION = 3;
 export const MAX_BACKUP_BYTES = 256 * 1024;
 const MAX_ENTRIES = 1024;
 const THEMES: readonly Theme[] = ['auto', 'light', 'dark'];
-const LOOKUPS: readonly LookupMode[] = ['manual', 'hover', 'visible'];
-const MODES: readonly FilterMode[] = ['collapse', 'hide', 'highlight'];
 const SEED_KEYS = [
   'bg',
   'text',
@@ -107,7 +106,7 @@ const LAUNCH_CHOICES = [
 ] as const;
 const MENU_ACTIONS = ['download', 'openLibrary'] as const;
 
-export interface SettingsBackup {
+export interface SettingsBackup extends SmartSettings {
   format: typeof SETTINGS_BACKUP_FORMAT;
   version: typeof SETTINGS_BACKUP_VERSION;
   exportedAt: string;
@@ -116,8 +115,6 @@ export interface SettingsBackup {
   appearance: { theme: Theme; accent: Accent };
   preferences: BackupPreferences;
   launch: BackupLaunch;
-  insights: { lookup: LookupMode };
-  filter: FilterSettings;
   /** `custom` holds only the colors that differ from Lights Out (where Custom starts). */
   xTheme: Pick<XThemeSettings, 'active' | 'chat'> & {
     matchPanel?: boolean;
@@ -128,7 +125,7 @@ export interface SettingsBackup {
 }
 
 /** What a file may set, after validation: only known features, in range, of the right type. */
-export interface ValidatedBackup {
+export interface ValidatedBackup extends SmartBackup {
   features: Record<string, boolean>;
   values: Record<string, number>;
   appearance: { theme?: Theme; accent?: Accent };
@@ -140,19 +137,6 @@ export interface ValidatedBackup {
   /** True when the file has a `launch` section, so Replace may reset what it leaves out. */
   hasLaunch: boolean;
   launch: Partial<BackupLaunch>;
-  /**
-   * True when the file's version knows about account insights and the country filter, so
-   * Replace may reset them. A version 1 file cannot name them and leaves them alone.
-   */
-  smart: boolean;
-  insights: { lookup?: LookupMode };
-  filter: {
-    countries?: string[];
-    mode?: FilterMode;
-    posts?: boolean;
-    quotes?: boolean;
-    alwaysShow?: AlwaysShowEntry[];
-  };
   /** True when the file's version (3+) knows about X themes, so Replace may reset them. */
   themes: boolean;
   xTheme: {
@@ -190,9 +174,6 @@ export type BackupSource = Pick<Settings, 'features' | 'values' | 'theme' | 'acc
   Partial<BackupPreferences> &
   Partial<BackupLaunch>;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 /** The file for these settings: what the user set, for features this build knows. */
 export function createSettingsBackup(
   settings: BackupSource,
@@ -207,7 +188,6 @@ export function createSettingsBackup(
     if (def.kind !== 'toggle' && settings.values[def.id] !== undefined)
       values[def.id] = registry.values(settings.values)[def.id]!;
   }
-  const filter = settings.filter ?? DEFAULT_SETTINGS.filter;
   return {
     format: SETTINGS_BACKUP_FORMAT,
     version: SETTINGS_BACKUP_VERSION,
@@ -217,14 +197,7 @@ export function createSettingsBackup(
     appearance: { theme: settings.theme, accent: settings.accent },
     preferences: preferencesOf(settings),
     launch: launchOf(settings),
-    insights: { lookup: (settings.insights ?? DEFAULT_SETTINGS.insights).lookup },
-    filter: {
-      countries: [...filter.countries],
-      mode: filter.mode,
-      posts: filter.posts,
-      quotes: filter.quotes,
-      alwaysShow: filter.alwaysShow.map((entry) => ({ ...entry })),
-    },
+    ...smartForBackup(settings),
     xTheme: themeForBackup(settings.xTheme ?? DEFAULT_SETTINGS.xTheme),
   };
 }
@@ -298,16 +271,16 @@ export function parseSettingsBackup(
   } catch {
     return fail('That file is not valid JSON.');
   }
-  if (!isRecord(data)) return fail('That file is not a Better X settings backup.');
+  if (!isRecord(data)) return fail(`That file is not a ${PRODUCT_NAME} settings backup.`);
   if (data.format === 'better-x' || data.format === 'saved-for-x')
     return fail('That is a bookmarks backup. Use Import bookmarks for it.');
   if (data.format !== SETTINGS_BACKUP_FORMAT)
-    return fail('That file is not a Better X settings backup.');
+    return fail(`That file is not a ${PRODUCT_NAME} settings backup.`);
   if (typeof data.version !== 'number' || !Number.isInteger(data.version) || data.version < 1)
     return fail('That settings backup has no valid version.');
   if (data.version > SETTINGS_BACKUP_VERSION)
     return fail(
-      `That backup is from a newer Better X (settings backup version ${data.version}). Update Better X to read it.`,
+      `That backup is from a newer ${PRODUCT_NAME} (settings backup version ${data.version}). Update ${PRODUCT_NAME} to read it.`,
     );
   for (const section of [
     'features',
@@ -315,10 +288,9 @@ export function parseSettingsBackup(
     'appearance',
     'preferences',
     'launch',
-    'insights',
-    'filter',
+    ...SMART_SECTIONS,
     'xTheme',
-  ] as const)
+  ])
     if (data[section] !== undefined && !isRecord(data[section]))
       return fail(`That settings backup is damaged: “${section}” is not what it should be.`);
   const features = (data.features ?? {}) as Record<string, unknown>;
@@ -326,13 +298,11 @@ export function parseSettingsBackup(
   const appearance = (data.appearance ?? {}) as Record<string, unknown>;
   const preferences = (data.preferences ?? {}) as Record<string, unknown>;
   const launch = (data.launch ?? {}) as Record<string, unknown>;
-  const insights = (data.insights ?? {}) as Record<string, unknown>;
-  const filter = (data.filter ?? {}) as Record<string, unknown>;
   const xTheme = (data.xTheme ?? {}) as Record<string, unknown>;
   if (Object.keys(features).length + Object.keys(values).length > MAX_ENTRIES)
     return fail('That settings backup has too many entries.');
 
-  const smart = data.version >= 2;
+  const smart = parseSmart(data, data.version);
   const backup: ValidatedBackup = {
     features: {},
     values: {},
@@ -341,15 +311,11 @@ export function parseSettingsBackup(
     preferences: {},
     hasLaunch: data.launch !== undefined,
     launch: {},
-    smart,
-    insights: {},
-    filter: {},
+    ...smart.backup,
     themes: data.version >= 3,
     xTheme: {},
   };
-  let found = 0;
-  let unsupported = 0;
-  let invalid = 0;
+  let { found, unsupported, invalid } = smart;
   for (const [id, value] of Object.entries(features)) {
     found++;
     if (!registry.get(id)) unsupported++;
@@ -424,55 +390,6 @@ export function parseSettingsBackup(
     found++;
     if (typeof launch.panelHandle === 'boolean') backup.launch.panelHandle = launch.panelHandle;
     else invalid++;
-  }
-
-  if (insights.lookup !== undefined) {
-    found++;
-    if (LOOKUPS.includes(insights.lookup as LookupMode))
-      backup.insights.lookup = insights.lookup as LookupMode;
-    else invalid++;
-  }
-  if (filter.mode !== undefined) {
-    found++;
-    if (MODES.includes(filter.mode as FilterMode)) backup.filter.mode = filter.mode as FilterMode;
-    else invalid++;
-  }
-  for (const key of ['posts', 'quotes'] as const) {
-    if (filter[key] === undefined) continue;
-    found++;
-    if (typeof filter[key] === 'boolean') backup.filter[key] = filter[key] as boolean;
-    else invalid++;
-  }
-  if (filter.countries !== undefined) {
-    if (!Array.isArray(filter.countries)) {
-      found++;
-      invalid++;
-    } else {
-      const names: string[] = [];
-      for (const item of filter.countries.slice(0, MAX_COUNTRIES * 2)) {
-        found++;
-        if (resolveSelectable(item)) names.push(item as string);
-        else invalid++;
-      }
-      backup.filter.countries = normalizeCountries(names);
-    }
-  }
-  if (filter.alwaysShow !== undefined) {
-    if (!Array.isArray(filter.alwaysShow)) {
-      found++;
-      invalid++;
-    } else {
-      const good: unknown[] = [];
-      for (const item of filter.alwaysShow.slice(0, MAX_ALWAYS_SHOW * 2)) {
-        found++;
-        const entry: Record<string, unknown> = isRecord(item) ? item : { handle: item };
-        const idOk =
-          entry.id === undefined || (typeof entry.id === 'string' && /^\d{1,25}$/.test(entry.id));
-        if (normalizeHandle(entry.handle) && idOk) good.push(entry);
-        else invalid++;
-      }
-      backup.filter.alwaysShow = normalizeAlwaysShow(good);
-    }
   }
 
   if (xTheme.active !== undefined) {
@@ -603,31 +520,7 @@ export function importPatch(
     if (value !== undefined) (patch as Record<string, unknown>)[key] = value;
   }
 
-  const resets = mode === 'replace' && backup.smart;
-  const lookup = backup.insights.lookup ?? (resets ? DEFAULT_SETTINGS.insights.lookup : undefined);
-  if (lookup) patch.insights = { lookup };
-
-  const base = current.filter ?? DEFAULT_SETTINGS.filter;
-  const merging = mode === 'merge';
-  const next: Partial<FilterSettings> = {};
-  const defaults = DEFAULT_SETTINGS.filter;
-  const mode_ = backup.filter.mode ?? (resets ? defaults.mode : undefined);
-  if (mode_) next.mode = mode_;
-  const posts = backup.filter.posts ?? (resets ? defaults.posts : undefined);
-  if (posts !== undefined) next.posts = posts;
-  const quotes = backup.filter.quotes ?? (resets ? defaults.quotes : undefined);
-  if (quotes !== undefined) next.quotes = quotes;
-  if (backup.filter.countries !== undefined)
-    next.countries = merging
-      ? normalizeCountries([...base.countries, ...backup.filter.countries])
-      : backup.filter.countries;
-  else if (resets) next.countries = [];
-  if (backup.filter.alwaysShow !== undefined)
-    next.alwaysShow = merging
-      ? normalizeAlwaysShow([...base.alwaysShow, ...backup.filter.alwaysShow])
-      : backup.filter.alwaysShow;
-  else if (resets) next.alwaysShow = [];
-  if (Object.keys(next).length) patch.filter = next;
+  Object.assign(patch, smartPatch(backup, mode, current));
 
   const themeResets = mode === 'replace' && backup.themes;
   const d = DEFAULT_SETTINGS.xTheme;
@@ -659,9 +552,6 @@ export function importPatch(
   if (Object.keys(xTheme).length) patch.xTheme = xTheme;
   return patch;
 }
-
-const sameList = (a: readonly string[], b: readonly string[]) =>
-  a.length === b.length && a.every((item) => b.includes(item));
 
 /** How many settings a patch would change, comparing what each would be after it (defaults filled in). */
 function countChanges(
@@ -695,28 +585,7 @@ function countChanges(
   for (const key of ['openAs', 'popupHeight', 'panelMode', 'panelHandle'] as const)
     if (patch[key] !== undefined && patch[key] !== launch[key]) changes++;
 
-  const insights = current.insights ?? DEFAULT_SETTINGS.insights;
-  if (patch.insights?.lookup !== undefined && patch.insights.lookup !== insights.lookup) changes++;
-  const filter = current.filter ?? DEFAULT_SETTINGS.filter;
-  const next = patch.filter;
-  if (next) {
-    if (next.mode !== undefined && next.mode !== filter.mode) changes++;
-    if (next.posts !== undefined && next.posts !== filter.posts) changes++;
-    if (next.quotes !== undefined && next.quotes !== filter.quotes) changes++;
-    if (next.countries && !sameList(next.countries, filter.countries)) {
-      // One change per country added or removed.
-      const before = new Set(filter.countries);
-      const after = new Set(next.countries);
-      changes += [...after].filter((c) => !before.has(c)).length;
-      changes += [...before].filter((c) => !after.has(c)).length;
-    }
-    if (next.alwaysShow) {
-      const before = new Set(filter.alwaysShow.map((entry) => entry.handle));
-      const after = new Set(next.alwaysShow.map((entry) => entry.handle));
-      changes += [...after].filter((h) => !before.has(h)).length;
-      changes += [...before].filter((h) => !after.has(h)).length;
-    }
-  }
+  changes += countSmartChanges(current, patch);
   const theme = current.xTheme ?? DEFAULT_SETTINGS.xTheme;
   const nextTheme = patch.xTheme;
   if (nextTheme) {

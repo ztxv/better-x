@@ -4,8 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { page as fixture, ELON } from './fixture.mjs';
+import { editionOf } from './edition.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
+const EDITION = editionOf(EXT);
 const CHROME =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = path.join(ROOT, '.smoke', 'restart');
@@ -108,8 +110,8 @@ const records = await panel.evaluate(async () =>
   })),
 );
 console.log('records after restart:', JSON.stringify(records));
-const files = fs.existsSync(path.join(DL, 'Better-X'))
-  ? fs.readdirSync(path.join(DL, 'Better-X'))
+const files = fs.existsSync(path.join(DL, EDITION.folder))
+  ? fs.readdirSync(path.join(DL, EDITION.folder))
   : [];
 console.log('files:', files.join(', '));
 console.log(

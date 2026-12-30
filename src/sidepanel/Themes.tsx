@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../lib/brand';
 import { Plus, Undo2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_SAVED_THEMES, type Settings, type SettingsPatch } from '../lib/settings';
@@ -135,10 +136,10 @@ export function Themes({
         <p className={`themes-active ${theme.active === null ? '' : 'is-on'}`} role="status">
           <span className="themes-active-dot" aria-hidden="true" />
           {theme.active === null ? (
-            'No Better X theme: X shows its own colors.'
+            `No ${PRODUCT_NAME} theme: X shows its own colors.`
           ) : (
             <>
-              Better X theme on: <strong>{titleOf(theme.active, theme.saved)}</strong>
+              {PRODUCT_NAME} theme on: <strong>{titleOf(theme.active, theme.saved)}</strong>
             </>
           )}
         </p>
@@ -146,8 +147,8 @@ export function Themes({
 
       <div className="themes-match">
         <Toggle
-          label="Match Better X to my X theme"
-          hint="Paint this panel, the popup and the overlay on X with the theme above (Lights out when none is chosen), Custom and your own themes included. Overrides Better X’s own light/dark and accent while on."
+          label={`Match ${PRODUCT_NAME} to my X theme`}
+          hint={`Paint this panel, the popup and the overlay on X with the theme above (Lights out when none is chosen), Custom and your own themes included. Overrides ${PRODUCT_NAME}’s own light/dark and accent while on.`}
           checked={theme.matchPanel}
           onChange={(matchPanel) => onChange({ xTheme: { matchPanel } })}
         />

@@ -11,9 +11,11 @@ import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { editionOf } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
+const EDITION = editionOf(EXT);
 const CHROME =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = path.join(ROOT, '.smoke', 'launch');
@@ -221,9 +223,10 @@ await popup.waitForFunction(() => document.querySelectorAll('.bookmark-item').le
 // Customize in the popup: every setting present, switches and sliders work, and it syncs.
 await popup.click('#customize-tab');
 await popup.waitForSelector('.customize input[type="search"]');
+const SETTINGS = EDITION.store ? 73 : 78;
 check(
-  'Customize lists all 76 settings in the popup',
-  (await popup.$$('.customize .setting-toggle')).length === 76,
+  `Customize lists all ${SETTINGS} settings in the popup`,
+  (await popup.$$('.customize .setting-toggle')).length === SETTINGS,
   String((await popup.$$('.customize .setting-toggle')).length),
 );
 await popup.screenshot({ path: path.join(OUT, 'popup-customize.png') });

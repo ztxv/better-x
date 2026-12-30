@@ -2,6 +2,7 @@
  * Selectors and icon paths adapted from Control Panel for Twitter (MIT, Copyright (c) 2019,
  * Jonny Buchanan). See THIRD_PARTY_NOTICES.md.
  */
+import { PRODUCT_NAME } from '../lib/brand';
 import { hide, links, navLinks, PRIMARY_NAV, rule, within } from './css';
 import { definitions } from './define';
 import type { ToggleFeature } from './types';
@@ -69,7 +70,7 @@ export const NAVIGATION_FEATURES: readonly ToggleFeature[] = [
   toggle(
     'hideBookmarks',
     'Hide Bookmarks',
-    'Remove X’s own Bookmarks from the menu. Your Better X Library is separate and stays.',
+    `Remove X’s own Bookmarks from the menu. Your ${PRODUCT_NAME} Library is separate and stays.`,
     hide(links('[href="/i/bookmarks"]')),
     ['saved'],
   ),

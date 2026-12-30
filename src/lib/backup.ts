@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from './brand';
 import { exportDownloads } from '../downloads/history';
 import {
   EXPORT_FORMAT,
@@ -32,7 +33,7 @@ export const IMPORTABLE_BACKUPS = {
 export type BackupFormat = keyof typeof IMPORTABLE_BACKUPS;
 
 const PRODUCT: Record<BackupFormat, string> = {
-  [EXPORT_FORMAT]: 'Better X',
+  [EXPORT_FORMAT]: PRODUCT_NAME,
   'saved-for-x': 'Saved for X',
 };
 
@@ -48,15 +49,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** Reads and checks a backup's format and version. Throws a message the user can act on. */
 export function identifyBackup(input: unknown): { format: BackupFormat; version: number } {
   if (!isRecord(input) || typeof input.format !== 'string')
-    throw new Error('This file is not a Better X or Saved for X backup.');
+    throw new Error(`This file is not a ${PRODUCT_NAME} or Saved for X backup.`);
   const format = input.format;
   if (!Object.hasOwn(IMPORTABLE_BACKUPS, format))
-    throw new Error('This file is not a Better X or Saved for X backup.');
+    throw new Error(`This file is not a ${PRODUCT_NAME} or Saved for X backup.`);
   const known = format as BackupFormat;
   const versions: readonly number[] = IMPORTABLE_BACKUPS[known];
   if (typeof input.version !== 'number' || !versions.includes(input.version))
     throw new Error(
-      `This ${PRODUCT[known]} backup is version ${String(input.version)}, which Better X cannot import.`,
+      `This ${PRODUCT[known]} backup is version ${String(input.version)}, which ${PRODUCT_NAME} cannot import.`,
     );
   return { format: known, version: input.version };
 }

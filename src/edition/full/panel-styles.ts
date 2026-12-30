@@ -1,0 +1,1 @@
+import '../../sidepanel/extras.css';

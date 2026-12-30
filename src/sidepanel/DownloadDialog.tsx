@@ -1,3 +1,4 @@
+import { DOWNLOAD_FOLDER } from '../lib/brand';
 import { useEffect, useRef, useState } from 'react';
 import { Download, ExternalLink, FolderOpen, RotateCcw, X } from 'lucide-react';
 import { request } from '../lib/api';
@@ -140,7 +141,7 @@ export function DownloadDialog({
           <div>
             <h2 id="download-title">Download media</h2>
             <p>
-              Files save to your Downloads folder, in <code>Better-X</code>.
+              Files save to your Downloads folder, in <code>{DOWNLOAD_FOLDER}</code>.
             </p>
           </div>
           <button ref={closeRef} className="icon-button" aria-label="Close" onClick={onClose}>

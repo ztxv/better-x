@@ -1,4 +1,5 @@
-import { createAccountsRuntime, type AccountsDeps, type AccountsRuntime } from './accounts';
+import { startAccounts } from '#edition/runtime';
+import type { AccountsDeps, AccountsRuntime } from './accounts';
 import { createActionRow, type ActionRowService } from './action-row';
 import { createLayoutService, type LayoutService } from './layout';
 import { createPostStream, type PostStream } from './posts';
@@ -15,7 +16,10 @@ export interface Runtime {
   routes: RouteService;
   layout: LayoutService;
   sidebar: SidebarService;
-  /** Account data for the accounts whose posts are on the page; see `./accounts`. */
+  /**
+   * Account data for the accounts whose posts are on the page; see `./accounts`. Only the full
+   * edition has it, and only features that edition alone has may use it.
+   */
   accounts: AccountsRuntime;
 }
 
@@ -46,7 +50,7 @@ export function startRuntime(scope: Scope, deps: { accounts?: AccountsDeps } = {
     },
   ]);
 
-  const accounts = createAccountsRuntime(scope, posts, deps.accounts);
+  const accounts = startAccounts(scope, posts, deps.accounts);
 
   const root = document.documentElement;
   const publishRoute = () => root.setAttribute('data-bx-route', routes.route.id);
