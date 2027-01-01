@@ -1,5 +1,5 @@
 /*
- * Better X demo page. Everything that decides what a setting does comes from the extension's own
+ * Better Xtension's page. Everything that decides what a setting does comes from the extension's own
  * code in engine/better-x-engine.js (FEATURES, featureRegistry, QUICK_SETUPS, presetPatch,
  * THEMES, deriveTokens, contrastWarnings, themeVars, extractPost). This file only draws the panel
  * replica and moves the engine's output into the simulated timeline, the way
@@ -7,6 +7,20 @@
  */
 (function () {
   'use strict';
+
+  /**
+   * The Chrome Web Store page. Empty until the extension is approved: the buttons then say it is
+   * coming. Paste the address here and every one of them becomes an "Add to Chrome" link.
+   */
+  var STORE_URL = '';
+  if (STORE_URL)
+    document.querySelectorAll('[data-store]').forEach(function (soon) {
+      var link = document.createElement('a');
+      link.className = 'btn';
+      link.href = STORE_URL;
+      link.textContent = 'Add to Chrome';
+      soon.replaceWith(link);
+    });
 
   var E = window.BetterXEngine;
   var registry = E.featureRegistry;
@@ -21,8 +35,7 @@
   var SAVE_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16.02 12 5.48 3.13a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74L7.98 12"/><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z"/></svg>';
 
-  // Features whose work is runtime behavior on live x.com (account lookups, photo dragging, the
-  // tab icon) rather than CSS. The demo lists them, switched off, instead of pretending.
+  // Features whose work is runtime behavior on live x.com (photo dragging, for one) rather than CSS. The demo lists them, switched off, instead of pretending.
   var hasCss = function (def) { return def.kind !== 'toggle' || !!(def.css && def.css.trim()); };
   var SHIMMED = { 'appearance.twitterTitle': true, 'feed.hideForYou': true };
   var offSite = function (def) {
@@ -88,6 +101,41 @@
     if (seed) root.setAttribute('data-bx-theme', state.theme);
     else root.removeAttribute('data-bx-theme');
     mockWin.bxMock.refresh();
+  }
+
+  /* ================================================================ the page wears the theme */
+  var LIGHTS_OUT = { id: null, title: 'Lights out', description: 'X’s own black', seed: E.LIGHTS_OUT_SEED };
+  function luminance(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  /** The big color blocks take the theme's accent, with whichever of ink and white reads on it. */
+  function paintField() {
+    var accent = (themeSeed() || LIGHTS_OUT.seed).accent;
+    var l = luminance(accent);
+    var dark = (l + 0.05) / (luminance('#0b0f14') + 0.05) >= 1.05 / (l + 0.05);
+    var root = document.documentElement.style;
+    root.setProperty('--field', accent);
+    root.setProperty('--on-field', dark ? '#0b0f14' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]').content = accent;
+  }
+  $('swatches').innerHTML = [LIGHTS_OUT].concat(E.THEMES).map(function (t) {
+    return '<button type="button" class="sw" data-theme="' + (t.id || '') + '" style="--a:' + t.seed.bg + ';--b:' + t.seed.accent + '" aria-label="' + esc(t.title) + '" title="' + esc(t.title) + '"></button>';
+  }).join('');
+  $('swatches').addEventListener('click', function (e) {
+    var b = e.target.closest('.sw');
+    if (b) setTheme(b.dataset.theme || null);
+  });
+  function syncStrip() {
+    document.querySelectorAll('.sw').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.theme || null) === state.theme));
+    });
+    var def = E.THEMES.find(function (t) { return t.id === state.theme; });
+    $('strip-name').textContent = state.theme === 'custom' ? 'Your theme' : (def || LIGHTS_OUT).title;
+    paintField();
   }
 
   /* ================================================================ timeline bridge */
@@ -221,6 +269,7 @@
       var want = new Set(p.features);
       var same = FEATURES.every(function (def) { return !!on[def.id] === want.has(def.id); });
       btn.setAttribute('aria-pressed', String(same));
+      if (p.id === 'clean') $('clean').setAttribute('aria-pressed', String(same));
     });
   }
 
@@ -273,6 +322,11 @@
     $('undo-bar').hidden = false;
     update();
   });
+  // The big switch above the timeline: the Clean setup, or everything off again.
+  $('clean').addEventListener('click', function () {
+    if (this.getAttribute('aria-pressed') === 'true') $('all-off').click();
+    else document.querySelector('.setup[data-id="clean"]').click();
+  });
   function hideUndo() { $('undo-bar').hidden = true; before = null; }
   $('undo').addEventListener('click', function () {
     if (!before) return;
@@ -292,9 +346,9 @@
 
   /* ================================================================ themes tab */
   function themeCards() {
-    var list = [{ id: null, title: 'Lights out', description: 'X’s own black', seed: { bg: '#000000', text: '#e7e9ea', accent: '#1d9bf0' } }]
+    var list = [LIGHTS_OUT]
       .concat(E.THEMES)
-      .concat(state.custom ? [{ id: 'custom', title: 'Custom', description: 'From the theme lab', seed: state.custom }] : []);
+      .concat(state.custom ? [{ id: 'custom', title: 'Custom', description: 'The one you made', seed: state.custom }] : []);
     $('tgrid').innerHTML = list.map(function (t) {
       var tk = E.deriveTokens(t.seed);
       return '<button type="button" role="radio" class="tcard" data-theme="' + (t.id || '') + '" aria-checked="' + (state.theme === t.id) + '" tabindex="' + (state.theme === t.id ? 0 : -1) + '">' +
@@ -305,6 +359,7 @@
   function setTheme(id) {
     state.theme = id;
     themeCards();
+    syncStrip();
     applyToPage();
   }
   $('tgrid').addEventListener('click', function (e) {
@@ -325,6 +380,7 @@
     document.querySelector('.tcard[data-theme="' + next.dataset.theme + '"]').focus();
   });
   themeCards();
+  syncStrip();
 
   /* ================================================================ library */
   function renderLibrary() {
@@ -336,14 +392,14 @@
     badge.textContent = library.length;
     badge.classList.toggle('has', library.length > 0);
     if (!library.length) {
-      $('lib').innerHTML = '<li class="lib-empty">' + SAVE_SVG + '<b>Nothing saved yet</b>Click the layers icon under any post in the timeline.</li>';
+      $('lib').innerHTML = '<li class="lib-empty">' + SAVE_SVG + '<b>Nothing saved yet</b>Click the layers icon under any post.</li>';
       return;
     }
     if (!items.length) { $('lib').innerHTML = '<li class="lib-empty"><b>No bookmarks match</b>Try another word.</li>'; return; }
     $('lib').innerHTML = items.map(function (d) {
       var date = d.createdAt ? new Date(d.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
       return '<li class="bm"><div class="bm-head"><b>' + esc(d.authorDisplayName || d.authorHandle) + '</b><span>@' + esc(d.authorHandle) + '</span><time datetime="' + esc(d.createdAt || '') + '">' + date + '</time></div>' +
-        '<p>' + esc(d.text) + '</p><div class="bm-foot"><code title="Post id read by the extractor">' + esc(d.tweetId) + '</code><button type="button" data-remove="' + esc(d.tweetId) + '">Remove bookmark</button></div></li>';
+        '<p>' + esc(d.text) + '</p><div class="bm-foot"><span></span><button type="button" data-remove="' + esc(d.tweetId) + '">Remove bookmark</button></div></li>';
     }).join('');
   }
   $('lsearch').addEventListener('input', renderLibrary);
@@ -393,10 +449,10 @@
     renderLab(false);
   }
   var WARN_TEXT = {
-    text: 'Text on the background is {r}:1. The editor asks for 4.5:1.',
-    accent: 'The accent on the background is {r}:1. The editor asks for 3:1.',
-    border: 'Borders are {r}:1 against the background, so dividers may vanish.',
-    label: 'White button labels on the accent are {r}:1, under 2.2:1.',
+    text: 'The text is hard to read on this background ({r}:1, aim for 4.5:1).',
+    accent: 'The accent is hard to see on this background ({r}:1, aim for 3:1).',
+    border: 'Dividers almost match the background, so they may vanish ({r}:1).',
+    label: 'White button labels are hard to read on this accent ({r}:1).',
   };
   var TOKEN_NAMES = [['bg', 'Background'], ['raised', 'Raised'], ['hover', 'Hover'], ['border', 'Border'], ['text', 'Text'], ['muted', 'Secondary text'], ['accent', 'Accent'], ['accentText', 'Links'], ['ring', 'Focus ring'], ['mention', 'Mentions'], ['badge', 'Unread badge'], ['accentHover', 'Accent hover']];
   function renderLab(syncInputs) {
@@ -418,7 +474,7 @@
     var warnings = E.contrastWarnings(labSeed);
     $('lab-warn').innerHTML = warnings.length
       ? warnings.map(function (w) { return '<li>' + WARN_TEXT[w.pair].replace('{r}', w.ratio.toFixed(2)) + '</li>'; }).join('')
-      : '<li class="ok">No warnings. Secondary text and links meet 4.5:1 on this background.</li>';
+      : '<li class="ok">Everything reads well on this background.</li>';
   }
   renderLab(true);
   $('lab-apply').addEventListener('click', function () {
@@ -429,75 +485,4 @@
     selectPanelTab('themes');
     $('demo').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   });
-
-  /* ================================================================ hero stack */
-  var title = function (id) { var d = registry.get(id); return d ? d.title : id; };
-  var STACK = [
-    { name: 'Priya Raman', text: 'Shipped dark mode for our docs today…', hue: 265, tag: 'Post', keep: true, save: true },
-    { name: 'Nimbus Notes', text: 'Your notes, finally in one place.', hue: 200, tag: 'Ad', feature: 'cleanup.hideAds' },
-    { name: 'Who to follow', text: 'River Chen, Noor Haddad and 3 more', hue: 150, tag: 'Suggested', feature: 'feed.hideSuggestedModules' },
-    { name: 'Mika Sato', text: 'Reminder that you are allowed to close the app.', hue: 330, tag: 'Post', keep: true },
-    { name: 'Get verified', text: 'Subscribe to unlock new features.', hue: 45, tag: 'Prompt', feature: 'feed.hideInlinePrompts' },
-    { name: 'Grok', text: 'Ask about this post', hue: 0, tag: 'Grok', feature: 'cleanup.hideGrok' },
-  ];
-  var clean = E.QUICK_SETUPS.find(function (p) { return p.id === 'clean'; });
-  var rowsEl = $('stack-rows');
-  rowsEl.innerHTML = STACK.map(function (r) {
-    return '<li class="srow' + (r.keep ? '' : ' clutter') + '"><span class="sav" style="--h:' + r.hue + '"></span><div><b>' + esc(r.name) + '</b><span>' + esc(r.text) + '</span></div>' +
-      (r.keep ? '<span class="save">' + SAVE_SVG + '</span>' : '<span class="tag">' + r.tag + '</span>') + '</li>';
-  }).join('');
-  var srows = rowsEl.querySelectorAll('.srow');
-  var label = $('stack-label');
-  var count = $('stack-count');
-  var steps = STACK.map(function (r, i) { return r.feature ? i : -1; }).filter(function (i) { return i >= 0; });
-
-  function finalState() {
-    srows.forEach(function (el, i) {
-      if (!STACK[i].keep) el.classList.add('gone');
-      if (STACK[i].save) el.classList.add('saved');
-    });
-    $('stack-mode').textContent = 'With Clean on';
-    count.textContent = clean.features.length + ' switches';
-    label.innerHTML = '<b>Clean</b> hides ads, suggestions, prompts and Grok, and the layers icon saves a post to your library.';
-  }
-
-  if (reduceMotion) {
-    finalState();
-  } else {
-    var t = 0;
-    var timer = null;
-    var visible = true;
-    var tick = function () {
-      if (!visible) return;
-      var n = t % (steps.length + 3);
-      if (n === 0) {
-        srows.forEach(function (el) { el.classList.remove('gone', 'going', 'saved'); });
-        $('stack-mode').textContent = 'Your timeline';
-        count.textContent = '';
-        label.textContent = 'The Clean quick setup, applied one switch at a time.';
-      } else if (n <= steps.length) {
-        var i = steps[n - 1];
-        var tag = srows[i].querySelector('.tag');
-        srows[i].classList.add('going');
-        tag.textContent = title(STACK[i].feature);
-        $('stack-mode').textContent = 'Applying Clean';
-        count.textContent = n + ' of ' + steps.length;
-        label.innerHTML = '<b>' + esc(title(STACK[i].feature)) + '</b> is on.';
-        setTimeout(function () { srows[i].classList.add('gone'); }, 650);
-      } else if (n === steps.length + 1) {
-        srows[0].classList.add('saved');
-        $('stack-mode').textContent = 'With Clean on';
-        count.textContent = clean.features.length + ' switches';
-        label.innerHTML = 'One click on the layers icon <b>saves the post</b> to your library.';
-      }
-      t++;
-    };
-    var start = function () { if (!timer) { tick(); timer = setInterval(tick, 1700); } };
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible) start();
-      }).observe($('stack'));
-    } else start();
-  }
 })();

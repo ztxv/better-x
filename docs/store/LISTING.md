@@ -71,7 +71,7 @@ Source code: https://github.com/ztxv/better-x
 The posts, people and ads in this video are made up. Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
 ```
 
-**Homepage URL:** https://github.com/ztxv/better-x · **Support URL:** https://github.com/ztxv/better-x/issues
+**Homepage URL:** https://better-x-extension.vercel.app/ · **Support URL:** https://github.com/ztxv/better-x/issues
 
 ## Privacy practices tab
 
@@ -116,7 +116,8 @@ A new developer first [registers](https://developer.chrome.com/docs/webstore/reg
 5. **Distribution**: free, all regions, and Public, or Unlisted to try the listing first.
 6. **Test instructions**: paste the notes for the reviewer.
 7. **Submit for review**. If the button is greyed out, **Why can't I submit?** names what is missing. While it is pending, leave the item alone.
-8. For every update, raise `version` in `wxt.config.ts` and `package.json`; the Store refuses a repeated version.
+8. **Once it is approved**, set `STORE_URL` in `demo-site/app.js` to the listing's address, which turns the site's "Coming to the Chrome Web Store" labels into Add to Chrome buttons.
+9. For every update, raise `version` in `wxt.config.ts` and `package.json`; the Store refuses a repeated version.
 
 ## The name
 

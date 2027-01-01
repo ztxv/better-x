@@ -1,8 +1,8 @@
-# Better X demo site
+# Better Xtension website
 
-A static page that shows what Better X does. Live at
+A static page that shows what Better Xtension, the Chrome Web Store edition, does. Live at
 **[better-x-extension.vercel.app](https://better-x-extension.vercel.app/)**. It has no build step and no dependencies. It runs
-the extension's real feature catalog, quick setups, theme engine and post extractor against a
+the Store edition's real feature catalog, quick setups, theme engine and post extractor against a
 **simulated**, X-shaped timeline (`mock/timeline.html`) next to a working replica of the panel.
 
 ## Deploy to Vercel
@@ -16,6 +16,11 @@ to the production branch redeploys it. (Without it, Vercel would build the exten
 root `package.json` and serve the root `public/` folder, which holds only icons: every page is a
 404.) Setting **Root Directory** to `demo-site` in the project settings also works; Vercel then
 ignores the root `vercel.json`.
+
+## When the Chrome Web Store approves it
+
+Set `STORE_URL` at the top of `app.js` to the listing's address. Every "Coming to the Chrome Web
+Store" label then becomes an **Add to Chrome** button.
 
 ## Run it locally
 
@@ -42,6 +47,18 @@ npm run demo:engine
 the committed copy is out of date. It also fails if any file here references something outside
 `demo-site/`.
 
+## The look
+
+The large color blocks take the accent of whichever theme is on in the demo (`paintField` in
+`app.js`), with black or white text by contrast. Headlines and text are Bricolage Grotesque, served
+from `assets/font/` (its license is beside it). `assets/better-xtension.mp4` is a smaller copy of
+the promo video; after re-rendering that one, make it again:
+
+```sh
+ffmpeg -i docs/store/video/better-xtension-promo.mp4 -vf scale=1280:-2 -c:v libx264 -crf 27 \
+  -pix_fmt yuv420p -c:a aac -b:a 112k -movflags +faststart demo-site/assets/better-xtension.mp4
+```
+
 ## What's real and what's simulated
 
 | Real (from the extension's source)                                          | Simulated                                                       |
@@ -50,7 +67,7 @@ the committed copy is out of date. It also fails if any file here references som
 | How settings combine into one stylesheet (same logic as `features/host.ts`) | Hide For You and the Twitter tab title (two small shims)        |
 | Quick setups and Undo (`presetPatch`)                                       | The library: saved posts live in the page, not IndexedDB        |
 | Theme tokens and contrast warnings (`deriveTokens`, `contrastWarnings`)     | Theme colors mapped onto the mock page's own CSS variables      |
-| Post extraction when you click Save (`extractPost`)                         | Downloads, account insights, filtering and plugins (not shown)  |
+| Post extraction when you click Save (`extractPost`)                         | Downloads (not shown)                                           |
 
-Settings that only do something through live x.com behavior (account insights, country
-filtering, photo dragging, the tab icon) are listed with an "x.com only" tag and can't be turned on.
+Settings that only do something through live x.com behavior (dragging
+photos, for example) are listed with an "x.com only" tag and can't be turned on.

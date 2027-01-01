@@ -1,12 +1,12 @@
 {
-  "name": "Better X",
-  "short_name": "Better X",
-  "description": "A private, local-first Chrome extension for X: save posts to a library in your browser, download their media, and hide the clutter. This site is its live demo.",
+  "name": "Better Xtension",
+  "short_name": "Better Xtension",
+  "description": "A free Chrome extension for X: hide the clutter, pick a theme, save posts to a private library and download their media. Try it here.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#1d9bf0",
+  "background_color": "#1d9bf0",
   "icons": [
     { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

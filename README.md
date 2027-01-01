@@ -22,11 +22,11 @@ A private, local-first Chrome extension for X. Save any post into a searchable l
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero.png" width="820" alt="The Better X demo site: Keep what you find. Hide what you don’t.">
+  <img src="docs/screenshots/hero.png" width="820" alt="The Better Xtension site: Your X, your way.">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.png" width="820" alt="A simulated X timeline with the Clean quick setup applied, next to the Better X panel">
+  <img src="docs/screenshots/demo.png" width="820" alt="A simulated X timeline with the Clean quick setup and the Gruvbox theme applied, next to the panel">
 </p>
 
 <p align="center"><sub>Screenshots of the demo site. Its timeline is simulated: the accounts, posts, ads and trends are made up.</sub></p>
@@ -53,7 +53,7 @@ It grew out of Saved for X 0.2.0, and it also lets you adjust X itself from the 
 
 ## Install
 
-Better X isn’t on the Chrome Web Store yet, so you build it and load it unpacked. You need Node.js 20.19+ and Chrome 116+.
+Better X isn’t on the Chrome Web Store (its Store edition, [Better Xtension](#two-editions), is on the way), so you build it and load it unpacked. You need Node.js 20.19+ and Chrome 116+.
 
 ```sh
 git clone https://github.com/ztxv/better-x.git
@@ -251,7 +251,7 @@ The Spotify plugin is the one place a sign-in is kept. Its tokens stay in this b
 
 ## Demo site
 
-[`demo-site/`](demo-site) is a static page that runs Better X’s real feature catalog, quick setups, theme engine and post extractor against a simulated, X-shaped timeline, next to a working replica of the panel. It also has a theme lab where you pick three colors and see the tokens Better X derives. Nothing to install. **[Open the live demo →](https://better-x-extension.vercel.app/)**
+[`demo-site/`](demo-site) is a static page that shows Better Xtension, the Store edition. It runs the real feature catalog, quick setups, theme engine and post extractor against a simulated, X-shaped timeline, next to a working replica of the panel. It also has a theme lab where you pick three colors and see what Better Xtension makes of them. Nothing to install. **[Open the live demo →](https://better-x-extension.vercel.app/)**
 
 To deploy your own copy, drag the `demo-site` folder onto [vercel.com/drop](https://vercel.com/drop), or use the button:
 
@@ -271,7 +271,7 @@ The demo loads `demo-site/engine/better-x-engine.js`, which is bundled from `src
 The card shown when the demo's URL is pasted into iMessage, Slack, Discord, X or LinkedIn comes from tags in the `<head>` of [`demo-site/index.html`](demo-site/index.html) (Open Graph, Twitter card, canonical, icons and `manifest.webmanifest`). Crawlers don't run JavaScript, so keep them in the served HTML, not in `app.js`.
 
 - **Absolute URLs.** `og:image`, `og:url`, `twitter:image` and the canonical link must be absolute `https` URLs; iMessage ignores relative ones. They point at `https://better-x-extension.vercel.app`. If the domain changes, search `demo-site/index.html` for that host and replace every occurrence.
-- **The image.** [`scripts/og-image.html`](scripts/og-image.html) is the source of `demo-site/og-image.png` (1200×630). Edit it, then run `node scripts/render-link-preview.cjs`, which also regenerates `apple-touch-icon.png` and `assets/icon-192.png` / `icon-512.png` from `assets/favicon.svg`. It needs Playwright with Chromium (not a dependency of this repo) and the locally installed Inter fonts. Look at the PNG before committing.
+- **The image.** [`scripts/og-image.html`](scripts/og-image.html) is the source of `demo-site/og-image.png` (1200×630). Edit it, then run `node scripts/render-link-preview.cjs`, which also regenerates `apple-touch-icon.png` and `assets/icon-192.png` / `icon-512.png` from `assets/favicon.svg`. It needs Playwright with Chromium (not a dependency of this repo) and uses the Store marquee image. Look at the PNG before committing.
 - **Caching.** Messaging apps cache a preview per URL. After deploying a change, paste the link with a throwaway ending such as `?v=2` to see the new card, or use the Slack, Discord, X or LinkedIn link-preview refresh tools.
 
 ## Development
