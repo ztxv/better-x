@@ -13,6 +13,15 @@ export function rule(selectors: string | readonly string[], declarations: string
   return `${[selectors].flat().join(',\n')} {\n  ${declarations}\n}`;
 }
 
+/**
+ * The elements of `place` that satisfy `condition`, a `:has()` chain. The same elements, with the
+ * same specificity, as writing the condition straight after `place`, but Chrome tests a compound
+ * selector from left to right: this way the cheap question (is it in the right place?) comes
+ * before the expensive one (what is inside it?). Written as `column > div:has(x)`, Chrome looks
+ * inside every `div` on the page first. See perf/README.md, "Location before :has()".
+ */
+export const among = (place: string, condition: string): string => `:is(${place})${condition}`;
+
 /** Applies `scope` in front of each selector: `html[data-bx-route="home"] ...`. */
 export const within = (scope: string, selectors: string | readonly string[]): string[] =>
   [selectors].flat().map((selector) => `${scope} ${selector}`);
@@ -63,4 +72,4 @@ export const POST = '[data-testid="tweet"]';
  * only cells are re-tested (about 1.5 ms). See perf/README.md.
  */
 export const cellWhere = (condition: string, scope = ''): string =>
-  `${scope ? `${scope} ` : ''}${CELL}${condition} > div`;
+  `${scope ? among(`${scope} ${CELL}`, condition) : `${CELL}${condition}`} > div`;

@@ -276,3 +276,30 @@ Chrome 156 headless, Windows, `--shape x`, 5 runs per mode, the 1.1.1 build and 
 | Long tasks               | 0                  | 0                  |
 
 Same DOM (nothing is created while closed) and no long tasks. Script time is about 3 ms higher in both rounds, near the 6-13% run-to-run spread; the heap is 0.03 MB higher (the added code). Task, style and layout are within the spread.
+
+## Location before :has() (1.4.0, 2026-12-31)
+
+Chrome 159 headless, Linux container, so compare within this section only. The 200-post X-shaped page, built extension, 3 runs per mode, old and new builds alternating in one session. Style recalculation over the session, medians:
+
+| Customizations on | Before | After |
+| ----------------- | ------ | ----- |
+| All               | 121 ms | 89 ms |
+| A typical set     | 111 ms | 83 ms |
+
+For scale, the same session costs about 21 ms with no extension and 43 ms with the extension on and nothing switched on. No long tasks in any mode.
+
+- **What changed.** `main :is(a, b):has(…)` makes Chrome look inside every matching cell before it has checked where the cell is. `among(place, condition)` in `src/features/css.ts` writes the place first, as `:is(place)condition`, so most elements are ruled out cheaply. Same elements, same specificity: 153 rules on five pages in real Chrome, no differences.
+- **The exception.** The same rewrite on `feed.hideManageTimelines` put a `:has()` inside an `:is()`, and style work nearly tripled once the other rules were on too. It keeps its old form. Measure the whole set after changing one of these, not the rule alone. The search page's rule in `hide-grok.ts` also keeps its old form, because the unit tests' DOM can't match a combinator inside `:is()`.
+
+### The library with many saved posts
+
+The panel used to draw every saved post at once. It now draws 40 and adds more ahead of the scroll (`useGrowingList`). Store build, before → after:
+
+| Saved posts                | 20           | 500          | 3,000         |
+| -------------------------- | ------------ | ------------ | ------------- |
+| Open the library           | 133 → 142 ms | 492 → 185 ms | 1961 → 359 ms |
+| First letter of a search   | 17 → 20 ms   | 147 → 42 ms  | 818 → 64 ms   |
+| Clear the search           | 19 → 21 ms   | 269 → 19 ms  | 1732 → 27 ms  |
+| Come back from another tab | 30 → 26 ms   | 128 → 33 ms  | 710 → 29 ms   |
+
+At 3,000 posts the panel holds 2,197 elements instead of 70,606, and 11.7 MB of script memory instead of 34.7 MB.

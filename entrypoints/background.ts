@@ -107,7 +107,12 @@ export default defineBackground(() => {
   });
   followFloatingWindow();
   chrome.runtime.onStartup.addListener(() => {});
-  chrome.runtime.onInstalled.addListener(() => {});
+  chrome.runtime.onInstalled.addListener(({ reason }) => {
+    // Chrome does not run a new extension in tabs that are already open, so someone installing it
+    // with X open would see nothing happen. The page says to refresh, and where the icon is.
+    if (reason === 'install')
+      void chrome.tabs.create({ url: chrome.runtime.getURL('/welcome.html') }).catch(() => {});
+  });
   // Pick up downloads that changed while the worker was stopped.
   void service.reconcile();
 

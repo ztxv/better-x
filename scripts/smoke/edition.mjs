@@ -14,3 +14,16 @@ export function editionOf(dir) {
     folder: name.replaceAll(' ', '-'),
   };
 }
+
+/**
+ * Waits for the page a fresh install opens and closes it, as a person would: until then it is the
+ * tab in front, and Chrome holds back the pages behind it. Returns whether it opened.
+ */
+export async function closeWelcome(browser, dir) {
+  if (!fs.existsSync(path.join(dir, 'welcome.html'))) return false;
+  const target = await browser
+    .waitForTarget((t) => t.url().endsWith('/welcome.html'), { timeout: 10000 })
+    .catch(() => null);
+  await (await target?.page())?.close();
+  return !!target;
+}

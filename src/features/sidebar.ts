@@ -2,7 +2,7 @@
  * Selectors and icon paths adapted from Control Panel for Twitter (MIT, Copyright (c) 2019,
  * Jonny Buchanan). See THIRD_PARTY_NOTICES.md.
  */
-import { hide, onRoute, rule, SIDEBAR, SIDEBAR_SECTIONS } from './css';
+import { among, hide, onRoute, rule, SIDEBAR, SIDEBAR_SECTIONS } from './css';
 import { hiddenCardAttribute, hideSidebarCards } from './sidebar-cards';
 import { definitions } from './define';
 import type { ToggleFeature } from './types';
@@ -39,14 +39,14 @@ export const SIDEBAR_FEATURES: readonly ToggleFeature[] = [
     'hideWhatsHappening',
     'Hide “What’s happening”',
     'Remove the trending section from the sidebar.',
-    hide(`${SIDEBAR} div:has(> section > div[aria-label] > div)`),
+    hide(among(`${SIDEBAR} div`, ':has(> section > div[aria-label] > div)')),
     ['trends', 'trending'],
   ),
   toggle(
     'hideTodaysNews',
     'Hide “Today’s News”',
     'Remove the news section from the sidebar.',
-    hide(`${SIDEBAR_SECTIONS} > div:has(> [data-testid="news_sidebar"])`),
+    hide(among(`${SIDEBAR_SECTIONS} > div`, ':has(> [data-testid="news_sidebar"])')),
     ['headlines'],
   ),
   {
@@ -61,7 +61,10 @@ export const SIDEBAR_FEATURES: readonly ToggleFeature[] = [
       // bordered wrapper goes too even before `activate` runs or if its climb stops early.
       hide(
         `html:not([data-bx-route="post"]) ${SIDEBAR} aside[role="complementary"]:has([data-testid="UserCell"])`,
-        `html:not([data-bx-route="post"]) ${SIDEBAR_SECTIONS} > div:has(aside[role="complementary"] [data-testid="UserCell"]):not(:has([role="search"], [data-testid="news_sidebar"], [data-testid="trend"]))`,
+        among(
+          `html:not([data-bx-route="post"]) ${SIDEBAR_SECTIONS} > div`,
+          ':has(aside[role="complementary"] [data-testid="UserCell"]):not(:has([role="search"], [data-testid="news_sidebar"], [data-testid="trend"]))',
+        ),
         `[${hiddenCardAttribute('whoToFollow')}]`,
       ),
       ['suggested accounts', 'recommended accounts', 'people'],

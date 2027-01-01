@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { request } from '../lib/api';
 import {
   ACCENTS,
@@ -35,13 +35,12 @@ const PANEL_VARS = [
   '--on-accent',
 ] as const;
 
-function applyAppearance(settings: Settings) {
+export function applyAppearance(settings: Settings) {
   const root = document.documentElement;
   const accent = accentPalette(settings.accent);
   root.dataset.theme = settings.theme;
   root.dataset.density = settings.density;
   root.dataset.accent = Object.hasOwn(ACCENTS, settings.accent) ? settings.accent : 'custom';
-  root.style.setProperty('--brand', accent.brand);
   root.style.setProperty('--accent-light', accent.text);
   root.style.setProperty('--accent-dark', accent.textDark);
   root.style.setProperty('--accent-soft-light', accent.softLight);
@@ -53,6 +52,8 @@ function applyAppearance(settings: Settings) {
   for (const name of PANEL_VARS)
     if (matched) root.style.setProperty(name, matched[name]);
     else root.style.removeProperty(name);
+  // After the loop, which clears every panel color: unmatched, the brand color is the accent's.
+  if (!matched) root.style.setProperty('--brand', accent.brand);
   if (matched) {
     root.dataset.theme = 'dark';
     root.dataset.xtheme = 'match';
@@ -128,6 +129,44 @@ export function useDownloads() {
     return () => chrome.storage.onChanged.removeListener(listener);
   }, [refresh]);
   return { records, refresh };
+}
+
+const FIRST = 40;
+const STEP = 80;
+
+/**
+ * How many of `total` rows to draw: a first page, then more each time the row after the last one
+ * (`more`) comes within two screens of view. Any change in `key` starts again from the first page.
+ */
+export function useGrowingList(total: number, key: readonly unknown[]) {
+  const [state, setState] = useState({ key, limit: FIRST });
+  // Reset while rendering, not in an effect: a long list is never drawn once more in full.
+  const same = key.every((value, index) => value === state.key[index]);
+  if (!same) setState({ key, limit: FIRST });
+  const limit = same ? state.limit : FIRST;
+  const observer = useRef<IntersectionObserver | null>(null);
+  const more = useCallback(
+    (node: HTMLElement | null) => {
+      observer.current?.disconnect();
+      observer.current = null;
+      if (!node) return;
+      // The popup scrolls its body; the other layouts scroll the page (named, because a margin
+      // around the default root is ignored inside the overlay's frame).
+      const body = node.closest('.app-body');
+      const scrolls = body && getComputedStyle(body).overflowY === 'auto';
+      observer.current = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting))
+            setState((current) => ({ ...current, limit: current.limit + STEP }));
+        },
+        { root: scrolls ? body : document, rootMargin: '1600px 0px' },
+      );
+      observer.current.observe(node);
+    },
+    // A new observer after each step: it reports again if the end is still in view.
+    [limit],
+  );
+  return { limit: Math.min(limit, total), more };
 }
 
 /** Whether each completed download's file is still where Chrome saved it. */

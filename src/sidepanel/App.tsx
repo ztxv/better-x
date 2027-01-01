@@ -22,7 +22,7 @@ import { request } from '../lib/api';
 import { createBackup } from '../lib/backup';
 import { saveJsonFile } from '../lib/save-file';
 import { saveOverlay } from '../lib/overlay-state';
-import { resetSettings } from '../lib/settings';
+import { resetSettings, type SettingsPatch } from '../lib/settings';
 import { LIBRARY_REVISION_KEY } from '../storage/db';
 import { validateExport } from '../lib/validation';
 import { groupByPost, type PostDownloads } from '../downloads/history';
@@ -37,7 +37,7 @@ import { Customize } from './Customize';
 import { SectionTabs, type Section } from './SectionTabs';
 import { Themes } from './Themes';
 import { SettingsDialog } from './SettingsDialog';
-import { useDownloads, useSettings } from './hooks';
+import { useDownloads, useGrowingList, useSettings } from './hooks';
 import {
   SCHEMA_VERSION,
   type Bookmark,
@@ -141,6 +141,11 @@ const [BRAND_FIRST, ...BRAND_REST] = PRODUCT_NAME.split(' ');
 export function App({ mode = 'panel' }: { mode?: AppMode }) {
   const { library, loading, error, refresh } = useLibrary();
   const { settings, update: updateSettings } = useSettings();
+  // Stable, so the Customize and Themes tabs are not drawn again while someone types in the search.
+  const changeSettings = useCallback(
+    (patch: SettingsPatch) => void updateSettings(patch),
+    [updateSettings],
+  );
   const { records, refresh: refreshDownloads } = useDownloads();
   const [section, setSection] = useState<Section>('library');
   useRequestedSection(setSection);
@@ -295,6 +300,8 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
         sort === 'newest' ? b.sortAt.localeCompare(a.sortAt) : a.sortAt.localeCompare(b.sortAt),
       );
   }, [library, downloaded, groups, query, view, author, sort, collectionById]);
+  // A library can hold thousands of posts: only the first cards are drawn, and more as they scroll near.
+  const { limit, more } = useGrowingList(filtered.length, [view, query, author, sort]);
   const showNotice = (value: string) => {
     setNotice(value);
     setTimeout(() => setNotice(''), 3500);
@@ -535,16 +542,8 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
       </header>
       <SectionTabs section={section} onChange={setSection} />
       <div className="app-body">
-        <Customize
-          settings={settings}
-          onChange={(patch) => void updateSettings(patch)}
-          hidden={section !== 'customize'}
-        />
-        <Themes
-          settings={settings}
-          onChange={(patch) => void updateSettings(patch)}
-          hidden={section !== 'themes'}
-        />
+        <Customize settings={settings} onChange={changeSettings} hidden={section !== 'customize'} />
+        <Themes settings={settings} onChange={changeSettings} hidden={section !== 'themes'} />
         <ExtraSections section={section} />
         <div
           className="library-view"
@@ -818,7 +817,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
               </div>
             ) : (
               <div className="bookmark-list">
-                {filtered.map(({ bookmark, removed, downloads }) => {
+                {filtered.slice(0, limit).map(({ bookmark, removed, downloads }) => {
                   const own = bookmark.media;
                   const quoted = bookmark.quote?.tweetId ? (bookmark.quote.media ?? []) : [];
                   const canDownload = downloadsOn && (own.length > 0 || quoted.length > 0);
@@ -845,6 +844,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
                     />
                   );
                 })}
+                {limit < filtered.length && <div ref={more} aria-hidden="true" />}
               </div>
             )}
           </main>
@@ -879,7 +879,7 @@ export function App({ mode = 'panel' }: { mode?: AppMode }) {
       {settingsOpen && (
         <SettingsDialog
           settings={settings}
-          onChange={(patch) => void updateSettings(patch)}
+          onChange={changeSettings}
           onReset={() =>
             void resetSettings().then(() =>
               showNotice('Customization reset. Your data was not changed.'),

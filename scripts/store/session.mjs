@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { closeWelcome } from '../smoke/edition.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const EXT = path.join(ROOT, '.output/chrome-mv3-store');
@@ -187,6 +188,7 @@ export async function openSession({
   const target = await browser.waitForTarget(
     (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
   );
+  await closeWelcome(browser, EXT);
   const worker = await target.worker();
   const id = new URL(target.url()).host;
   const newPage = async () => {

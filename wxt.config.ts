@@ -31,7 +31,9 @@ export default defineConfig({
       {
         name: 'bx-page-title',
         transformIndexHtml: (html: string) =>
-          html.replace(/<title>.*<\/title>/, `<title>${PRODUCT_NAME}</title>`),
+          html
+            .replace(/<title>.*<\/title>/, `<title>${PRODUCT_NAME}</title>`)
+            .replaceAll('%PRODUCT%', PRODUCT_NAME),
       },
     ],
     define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
@@ -49,7 +51,7 @@ export default defineConfig({
   manifest: {
     name: PRODUCT_NAME,
     description: DESCRIPTION,
-    version: '1.3.6',
+    version: '1.4.0',
     minimum_chrome_version: '116',
     // `downloads` saves media through the browser's own downloader. The first two host
     // permissions are only for the background worker's media checks on X's photo and video CDNs.

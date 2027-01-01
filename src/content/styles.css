@@ -219,6 +219,9 @@
 .bx-chip[data-tone='error'] .bx-chip-label svg {
   color: var(--bx-danger);
 }
+.bx-chip [hidden] {
+  display: none;
+}
 /* A drawn dot, centred on the chip's midline (a "·" glyph sits on the text baseline). */
 .bx-dot {
   flex: none;

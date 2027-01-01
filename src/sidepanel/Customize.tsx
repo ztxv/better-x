@@ -11,7 +11,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { CategoryPanel, EXTRA_CATEGORY_ICONS } from '#edition/panel';
 import { FEATURES, featureRegistry } from '../features';
 import { presetPatch, resetPatch, restorePatch, type Preset } from '../features/presets';
@@ -67,7 +67,7 @@ interface Applied {
  * restores what it changed. Stays mounted while the Library is showing, so the search, the open
  * groups and the scroll position are where you left them.
  */
-export function Customize({
+export const Customize = memo(function Customize({
   settings,
   onChange,
   hidden = false,
@@ -356,4 +356,4 @@ export function Customize({
       )}
     </div>
   );
-}
+});
