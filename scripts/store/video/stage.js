@@ -18,28 +18,36 @@ const inn = (p) => p ** 3;
 /** A camera move that never quite starts or stops, so cuts land on motion. */
 const glide = (p) => mix(p, soft(p), 0.62);
 
-const BEAT = 0.6; // 100 beats a minute
-/** When things happen, in beats. sound.mjs reads this too. */
+/** The song's: 89.97 beats a minute, one beat every 20 frames. */
+const BEAT = 0.666867;
+/** When things happen, in beats, each on a beat of the song (music.mjs). sound.mjs reads this too. */
 const CUE = {
   rim: 0,
-  on: 4,
-  title: 8,
-  junk: [10, 11.25, 12.5, 13.75],
-  posts: 15,
-  color: 18,
-  wipe: Array.from({ length: 12 }, (_, i) => 18.5 + i * 0.45),
-  apart: 24.25,
-  shut: 29.25,
-  save: 30,
-  saved: 31,
-  download: 32.75,
-  library: 34,
-  type: [35, 35.25, 35.5, 35.75, 36, 36.25],
-  facts: [40, 41.25, 42.5],
-  icon: 44,
-  name: 45,
-  line: 46,
-  end: 50,
+  on: 4, // the drums come in
+  title: 8, // the drop
+  junk: [10, 11, 12, 13],
+  posts: 14,
+  color: 16,
+  wipe: Array.from({ length: 12 }, (_, i) => 16 + i / 2),
+  apart: 24, // a new phrase
+  sheets: Array.from({ length: 12 }, (_, i) => 24.5 + i / 8),
+  shut: 26.4,
+  save: 27,
+  saved: 28,
+  download: 30,
+  library: 31,
+  type: [32, 32.25, 32.5, 32.75, 33, 33.25],
+  facts: [36, 37, 38], // the drums drop out after the second
+  icon: 40, // and come back
+  name: 41,
+  line: 42, // the last hit
+  end: 45,
+};
+/** The kicks. Each one swells the light a little and pushes the lens in by a hair. */
+const KICKS = [4, 5, ...Array.from({ length: 30 }, (_, i) => i + 8), 40, 41, 42];
+const pulse = (b) => {
+  const last = KICKS.findLast((at) => b >= at);
+  return last === undefined ? 0 : clamp((b - last) / 0.05) * Math.exp((last - b) * 3.6);
 };
 const BLUE = '#1d9bf0';
 const GLOW = { graphite: '#9fb0c0', solarized: '#2aa198', rosepine: '#ebbcba' };
@@ -66,7 +74,13 @@ const accent = {};
 /* ------------------------------------------------------------------ words */
 const lines = [];
 /** A line whose words come into focus one after another. Times are in beats. */
-function say(text, from, to, { top, left, size = 150, kind = '', step = 0.13 } = {}) {
+const QUICK = { step: 0.07, focus: 0.42, leaves: 0.2 }; // for a line that has only a beat
+function say(
+  text,
+  from,
+  to,
+  { top, left, size = 150, kind = '', step = 0.13, focus = 1, leaves = 0.4 } = {},
+) {
   const el = document.createElement('div');
   el.className = `line ${left === undefined ? 'center' : ''} ${kind}`;
   el.style.cssText = `top:${top}px;${left === undefined ? '' : `left:${left}px;`}font-size:${size}px`;
@@ -85,10 +99,10 @@ function say(text, from, to, { top, left, size = 150, kind = '', step = 0.13 } =
     const shown = beat >= from && beat < to;
     el.style.display = shown ? 'block' : 'none';
     if (!shown) return;
-    const leave = soft(seg(beat, to - 0.4, to));
+    const leave = soft(seg(beat, to - leaves, to));
     el.style.transform = `scale(${1 + 0.012 * seg(beat, from, to)})`;
     words.forEach((word, i) => {
-      const p = out(seg(beat, from + i * step, from + i * step + 1.1));
+      const p = out(seg(beat, from + i * step, from + i * step + focus));
       word.style.opacity = clamp(p * 1.15) * (1 - leave);
       word.style.filter = p < 0.995 || leave ? `blur(${(1 - p) * 16 + leave * 10}px)` : '';
       word.style.transform = `translateY(${(1 - p) * 0.28 - leave * 0.06}em)`;
@@ -205,22 +219,28 @@ async function setup() {
     }),
   );
 
-  say('Your X.', 8.45, 10, { top: 78, size: 170 });
+  say('Your X.', 8.1, 10, { top: 70, size: 166, step: 0.1, focus: 0.6 });
   ['No ads.', 'No upsells.', 'No strangers.', 'No Grok.'].forEach((text, i) =>
-    say(text, CUE.junk[i] + 0.05, CUE.junk[i] + 1.3, { top: 462, left: 130, size: 134 }),
+    say(text, CUE.junk[i], CUE.junk[i] + 1, { top: 462, left: 130, size: 134, ...QUICK }),
   );
-  say('Just posts.', 15.15, 18, { top: 452, left: 130, size: 164 });
-  say('In your colors.', 18.3, 23.9, { top: 62 });
-  say('Twelve themes.', 24.9, 29.5, { top: 62 });
-  say('Save it.', 30.3, 32.4, { top: 452, left: 130 });
-  say('Keep the photo.', 32.6, 34, { top: 452, left: 130, size: 120 });
-  say('And actually|find it again.', 36.9, 39.9, { top: 392, left: 130, size: 140 });
+  say('Just posts.', 14.05, 16, { top: 452, left: 130, size: 164, ...QUICK });
+  say('In your colors.', 16, 22, { top: 62, step: 0.1, focus: 0.7 });
+  say('Twelve themes.', 24, 26.7, { top: 62, step: 0.1, focus: 0.7 });
+  say('Save it.', 27.3, 29.4, { top: 452, left: 130 });
+  say('Keep the photo.', 29.6, 31, { top: 452, left: 130, size: 120 });
+  say('And actually|find it again.', 33.6, 35.95, {
+    step: 0.1,
+    focus: 0.8,
+    top: 392,
+    left: 130,
+    size: 140,
+  });
   ['No account.', 'No tracking.', 'Free.'].forEach((text, i) =>
-    say(text, CUE.facts[i], CUE.facts[i] + 1.3, { top: 448, size: 176 }),
+    say(text, CUE.facts[i], CUE.facts[i] + (i < 2 ? 1 : 1.7), { top: 448, size: 176, ...QUICK }),
   );
-  say('Better Xtension', 45, 50.5, { top: 690, size: 132, step: 0.2 });
-  say('Your X, your way.', 46, 50.5, { top: 852, size: 50, kind: 'small' });
-  say('An independent project, not affiliated with X Corp.', 46.6, 50.5, {
+  say('Better Xtension', 41, 50, { top: 690, size: 132, step: 0.2 });
+  say('Your X, your way.', 42, 50, { top: 852, size: 50, kind: 'small' });
+  say('An independent project, not affiliated with X Corp.', 42.5, 50, {
     top: 1004,
     size: 22,
     kind: 'small',
@@ -313,7 +333,7 @@ const SHOTS = [
     to: 10,
     exposures: 24,
     scene(b) {
-      const p = out(seg(b, 7.6, 10.2));
+      const p = out(seg(b, 7.1, 10));
       return {
         camera: {
           eye: mix([2.6, 0.2, 15], [0.6, 1.3, 25.5], p),
@@ -339,11 +359,11 @@ const SHOTS = [
   // The feed in slabs. What does not belong comes forward, goes dark and drops out.
   {
     from: 10,
-    to: 18,
+    to: 16,
     exposures: 36,
     scene(b) {
       const k = Math.min(3, Math.max(0, CUE.junk.filter((at) => b >= at + 0.25).length - 1));
-      const gone = [0, 1, 2, 3].map((i) => soft(seg(b, CUE.junk[i] + 0.55, CUE.junk[i] + 1.4)));
+      const gone = [0, 1, 2, 3].map((i) => soft(seg(b, CUE.junk[i] + 0.48, CUE.junk[i] + 1.15)));
       let closed = 0;
       const rows = row.list.map((one) => {
         const at = one.y + closed;
@@ -353,12 +373,12 @@ const SHOTS = [
       const where = (i) => rows.find((one) => one.junk === i).at;
       const turn = k < 3 ? gone[k] : 0;
       let y = k < 3 ? mix(where(k), where(k + 1), turn) : where(3);
-      const calm = soft(seg(b, 14.55, 16));
+      const calm = soft(seg(b, 13.75, 15));
       const middle = rows
         .filter((one) => one.junk < 0)
         .reduce((sum, one, _, all) => sum + one.at / all.length, 0);
       y = mix(y, middle + 0.5, calm);
-      const drift = seg(b, 10, 18);
+      const drift = seg(b, 10, 16);
       const look = [mix(-3.3, -3.35, calm), y, 0];
       return {
         camera: {
@@ -375,7 +395,7 @@ const SHOTS = [
           lens: mix(0.2, 0.1, calm),
           focus: [0, y, mix(0.9, 0, calm)],
         },
-        sweep: mix(-1.8, 1.8, seg(b, 10, 18)),
+        sweep: mix(-1.8, 1.8, seg(b, 10, 16)),
         key: 0.8,
         tint: V.add([0.3, 0.3, 0.3], accent.off),
         slabs: rows
@@ -391,8 +411,8 @@ const SHOTS = [
               };
             }
             const start = CUE.junk[one.junk];
-            const rise = out(seg(b, start, start + 0.55));
-            const fall = inn(seg(b, start + 0.6, start + 1.35));
+            const rise = out(seg(b, start, start + 0.5));
+            const fall = inn(seg(b, start + 0.5, start + 1.12));
             if (fall >= 1) return null;
             return {
               shape: one.shape,
@@ -401,7 +421,7 @@ const SHOTS = [
                 [-fall * 48, rise * -5 + fall * 20, fall * 9],
               ),
               tex: one.tex,
-              bright: mix(0.3, 1.1, rise) * (1 - soft(seg(b, start + 0.62, start + 1.1))),
+              bright: mix(0.3, 1.1, rise) * (1 - soft(seg(b, start + 0.52, start + 0.95))),
               gloss: 1,
             };
           })
@@ -411,17 +431,17 @@ const SHOTS = [
   },
   // One display, twelve colors, each washing over it with its light.
   {
-    from: 18,
-    to: 24.25,
+    from: 16,
+    to: 22,
     exposures: 20,
     scene(b) {
-      const p = glide(seg(b, 18, 24.4));
+      const p = glide(seg(b, 16, 22.15));
       const n = CUE.wipe.filter((at) => b >= at).length;
       const names = ['off', ...ORDER];
-      const now = n ? soft(seg(b, CUE.wipe[n - 1], CUE.wipe[n - 1] + 0.42)) : 1;
+      const now = n ? soft(seg(b, CUE.wipe[n - 1], CUE.wipe[n - 1] + 0.44)) : 1;
       const [a, z] = n ? [names[n - 1], names[n]] : ['off', 'off'];
       const color = mix(accent[a], accent[z], now);
-      const settle = soft(seg(b, 23.2, 24.25));
+      const settle = soft(seg(b, 21, 22));
       return {
         camera: {
           eye: mix([-8.5, 0.7, 21.5], [5.2, 2.1, 23.2], p),
@@ -449,25 +469,36 @@ const SHOTS = [
   },
   // It was twelve sheets all along.
   {
-    from: 24.25,
-    to: 30,
+    from: 22,
+    to: 27,
     exposures: 24,
     scene(b) {
-      const lay = soft(seg(b, 24.25, 25.9));
-      const open = soft(seg(b, 24.7, 26.9)) * (1 - inn(seg(b, 29.05, 29.75)));
-      const p = seg(b, 24.25, 30);
-      const rush = inn(seg(b, 29.1, 30));
+      const lay = soft(seg(b, 22, 23.9));
+      const open =
+        mix(0.06 * soft(seg(b, 23, 23.9)), 1, out(seg(b, 24, 25.3))) *
+        (1 - inn(seg(b, 26.3, 26.95)));
+      const p = seg(b, 22, 27);
+      const rush = inn(seg(b, 26.3, 27));
       const base = M.place(
         [0, mix(0, -0.75, lay), 0],
         [mix(0, -60, lay), mix(2, 0, lay), mix(0, 38 + p * 16, lay)],
         mix(1, 0.66, lay),
       );
       const names = ORDER;
+      // Each sheet lights up in turn, bottom to top.
+      const lit = (i) =>
+        clamp((b - CUE.sheets[i]) / 0.05 + 1) * Math.exp(-Math.max(0, b - CUE.sheets[i]) * 2.6);
       const middle = (names.length - 1) / 2;
       const at = (i) =>
         M.mul(
           base,
-          M.place([0, 0, (i - mix(names.length - 1, middle, open)) * mix(0.055, 0.7, open)]),
+          M.place([
+            0,
+            0,
+            (i - mix(names.length - 1, middle, open)) *
+              mix(0.055, 0.7, open) *
+              (1 + 0.05 * open * pulse(b)),
+          ]),
         );
       return {
         camera: {
@@ -479,14 +510,14 @@ const SHOTS = [
         sweep: mix(-1.7, 1.9, p),
         key: 0.9,
         tint: V.add([0.2, 0.2, 0.2], accent.ember),
-        exposure: 1 - soft(seg(b, 29.4, 30)),
+        exposure: 1 - soft(seg(b, 26.6, 27)),
         slabs: names.map((id, i) => ({
           shape: shape.sheet,
           model: at(i),
           tex: art[id],
           crop: CROP,
           edgeColor: accent[id],
-          edge: 1.5 * open + 0.1,
+          edge: 1.5 * open * (1 + 1.3 * lit(i)) + 0.1,
           gloss: mix(0.55, 0.22, lay),
           bright: i === names.length - 1 ? 1 : 0.9,
         })),
@@ -494,7 +525,7 @@ const SHOTS = [
           front: true,
           model: M.mul(at(i), M.place([0, 0, -0.03])),
           size: [SCREEN.w / 2 + 1.7, SCREEN.h / 2 + 1.7],
-          color: V.mul(accent[id], 0.17 * open),
+          color: V.mul(accent[id], 0.17 * open * (1 + 1.1 * lit(i))),
           box: [SCREEN.w / 2, SCREEN.h / 2, 0.24, 0.34],
         })),
       };
@@ -502,13 +533,13 @@ const SHOTS = [
   },
   // One press under a post, then its photo.
   {
-    from: 30,
-    to: 34,
+    from: 27,
+    to: 31,
     exposures: 36,
     scene(b) {
       const { save, button } = row.ada;
-      const pull = soft(seg(b, 31.35, 32.9));
-      const p = seg(b, 30, 34);
+      const pull = soft(seg(b, 28.35, 29.85));
+      const p = seg(b, 27, 31);
       const close = V.add([...save, 0], [-1.05, 0.55, 0]);
       const wide = [-3, 0.1, 0];
       const look = mix(close, wide, pull);
@@ -526,7 +557,7 @@ const SHOTS = [
           eye: V.add(
             look,
             mix(
-              mix([2.5, -1.7, 4.6], [1.9, -1.3, 4.4], seg(b, 30, 31.4)),
+              mix([2.5, -1.7, 4.6], [1.9, -1.3, 4.4], seg(b, 27, 28.4)),
               mix([-4.2, 1, 15.8], [-3, 0.7, 15.2], p),
               pull,
             ),
@@ -539,7 +570,7 @@ const SHOTS = [
         sweep: mix(-1.3, 1.6, p),
         key: 0.9,
         tint: V.add([0.2, 0.2, 0.2], accent.ember),
-        exposure: soft(seg(b, 30, 30.5)),
+        exposure: soft(seg(b, 27, 27.4)),
         slabs: [
           {
             shape: row.ada.shape,
@@ -564,20 +595,20 @@ const SHOTS = [
   },
   // The library, found by typing.
   {
-    from: 34,
-    to: 40,
+    from: 31,
+    to: 36,
     exposures: 32,
     scene(b) {
       const typed = CUE.type.filter((at) => b >= at).length;
-      const pull = soft(seg(b, 36.1, 38));
-      const p = seg(b, 34, 40);
+      const pull = soft(seg(b, 33.3, 34.7));
+      const p = seg(b, 31, 36);
       const look = mix([-0.35, 2.5, 0], [-3, 0.1, 0], pull);
       return {
         camera: {
           eye: V.add(
             look,
             mix(
-              mix([-2.6, 1.3, 5.6], [-1.2, 0.8, 5.2], seg(b, 34, 36.6)),
+              mix([-2.6, 1.3, 5.6], [-1.2, 0.8, 5.2], seg(b, 31, 33.7)),
               mix([-5, 0.9, 18.2], [-3.2, 0.5, 17.2], p),
               pull,
             ),
@@ -590,7 +621,7 @@ const SHOTS = [
         sweep: mix(-1.6, 1.5, p),
         key: 0.55,
         tint: V.add([0.15, 0.15, 0.15], accent.ember),
-        exposure: 1 - soft(seg(b, 39.5, 40)),
+        exposure: 1 - soft(seg(b, 35.6, 36)),
         floor: { y: -4.06, blur: 0.05 },
         slabs: [
           {
@@ -614,22 +645,22 @@ const SHOTS = [
   },
   // Three facts on black.
   {
-    from: 40,
-    to: 43.9,
+    from: 36,
+    to: 39.9,
     exposures: 1,
     scene: () => ({ camera: { eye: [0, 0, 10], look: [0, 0, 0] }, slabs: [] }),
   },
   // Two sheets settle into the logo.
   {
-    from: 43.9,
+    from: 39.9,
     to: 60,
     exposures: 24,
     scene(b) {
-      const turn = out(seg(b, 43.9, 46.8));
-      const p = seg(b, 43.9, 50);
-      const lit = soft(seg(b, 43.9, 44.8));
+      const turn = out(seg(b, 39.9, 42.6));
+      const p = seg(b, 39.9, 45.5);
+      const lit = soft(seg(b, 39.92, 40.2));
       const base = M.place([0, 1.3, 0], [mix(-12, -51, turn), 0, mix(-52, 45, turn)]);
-      const apart = mix(3.4, 0.86, out(seg(b, 44, 46)));
+      const apart = mix(3.4, 0.86, out(seg(b, 40, 41.9)));
       const sheet = (z, gloss, frame) => ({
         shape: shape.mark,
         model: M.mul(base, M.place([0, 0, z])),
@@ -643,7 +674,7 @@ const SHOTS = [
       });
       return {
         camera: { eye: [0, 0.4, mix(37, 35.5, p)], look: [0, -0.1, 0], fov: 12.5, lens: 0.2 },
-        sweep: mix(-3.2, 1.6, out(seg(b, 43.9, 47.6))) + p * 0.5,
+        sweep: mix(-3.2, 1.6, out(seg(b, 39.9, 43.4))) + p * 0.5,
         key: 0.9 * lit,
         tint: V.add([0.3, 0.3, 0.3], accent.off),
         slabs: [sheet(-apart, 0.35, 0.3), sheet(apart, 0.6, 0)],
@@ -651,7 +682,7 @@ const SHOTS = [
           {
             model: M.place([0, 1.3, -3]),
             size: [9, 7],
-            color: V.mul(accent.off, 0.13 * soft(seg(b, 44.3, 45.8))),
+            color: V.mul(accent.off, 0.13 * soft(seg(b, 40, 41.2))),
             box: [0.6, 0.6, 0.5, 1.5],
           },
         ],
@@ -665,7 +696,15 @@ window.render = (t, quality = 1) => {
   const beat = t / BEAT;
   const shot = SHOTS.find(({ from, to }) => beat >= from && beat < to);
   camera.frame(
-    (moment) => shot.scene(Math.min(shot.to - 1e-6, (t + moment * SHUTTER) / BEAT)),
+    (moment) => {
+      const b = Math.min(shot.to - 1e-6, (t + moment * SHUTTER) / BEAT);
+      const scene = shot.scene(b);
+      const kick = pulse(b);
+      scene.camera.fov = (scene.camera.fov ?? 26) * (1 - 0.007 * kick);
+      scene.exposure = (scene.exposure ?? 1) * (1 + 0.07 * kick);
+      for (const glow of scene.glows ?? []) glow.color = V.mul(glow.color, 1 + 0.45 * kick);
+      return scene;
+    },
     Math.max(1, Math.round(shot.exposures * quality)),
     Math.round(t * 30),
   );
@@ -677,7 +716,7 @@ window.cues = () =>
   );
 /** The picture for YouTube: the stack, with the line over it. */
 window.thumbnail = () => {
-  window.render(27.6 * BEAT, 2);
+  window.render(25.95 * BEAT, 2);
   document.getElementById('words').innerHTML =
     '<div class="line center" style="top:70px;font-size:176px">Your X, your way.</div>';
 };

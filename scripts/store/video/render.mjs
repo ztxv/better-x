@@ -6,7 +6,8 @@
  *   node scripts/store/video/render.mjs video             docs/store/video/better-xtension-promo.mp4 and its thumbnail
  *
  * REUSE=1 uses the last filming (.output/video/film) again. ONLY=13,14 renders just those seconds
- * again, and ONLY=none just the sound and the thumbnail. CHROME_PATH as in the smoke tests.
+ * again, and ONLY=none just the sound and the thumbnail. The song is docs/store/video/music.mp3, or
+ * MUSIC=. CHROME_PATH as in the smoke tests.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -15,11 +16,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchPlain, ROOT } from '../session.mjs';
 import { capture } from './capture.mjs';
+import { music } from './music.mjs';
 import { sound } from './sound.mjs';
 
 const WORK = path.join(ROOT, '.output/video');
 const FILM = path.join(WORK, 'film');
 const OUT = path.join(ROOT, 'docs/store/video');
+const SONG = process.env.MUSIC ?? path.join(OUT, 'music.mp3');
 const [FPS, SECONDS] = [30, 30];
 /** WebGL without a graphics card, and pictures from disk allowed into it. */
 const FLAGS = [
@@ -30,6 +33,7 @@ const FLAGS = [
   '--allow-file-access-from-files',
 ];
 const [mode = 'video', ...times] = process.argv.slice(2);
+if (mode === 'video' && !fs.existsSync(SONG)) throw new Error(`No song at ${SONG}. See music.mjs.`);
 
 const film =
   process.env.REUSE && fs.existsSync(path.join(FILM, 'film.json'))
@@ -109,7 +113,7 @@ if (mode === 'frames') {
   await browser.close();
   const small = ['-vf', 'scale=1280:720:flags=lanczos', path.join(OUT, 'youtube-thumbnail.png')];
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', still, ...small], { stdio: 'inherit' });
-  fs.writeFileSync(path.join(WORK, 'sound.wav'), sound(cue, SECONDS));
+  fs.writeFileSync(path.join(WORK, 'sound.wav'), sound(cue, SECONDS, music(SONG, SECONDS)));
   fs.writeFileSync(
     path.join(WORK, 'list.txt'),
     Array.from({ length: SECONDS }, (_, i) => `file 'second-${i}.mkv'`).join('\n'),
@@ -144,8 +148,6 @@ if (mode === 'frames') {
       'bt709',
       '-color_trc',
       'bt709',
-      '-af',
-      'loudnorm=I=-15:TP=-1.5:LRA=11',
       '-ar',
       '48000',
       '-c:a',
