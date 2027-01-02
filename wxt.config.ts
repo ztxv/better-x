@@ -51,7 +51,7 @@ export default defineConfig({
   manifest: {
     name: PRODUCT_NAME,
     description: DESCRIPTION,
-    version: '1.4.0',
+    version: '1.4.1',
     minimum_chrome_version: '116',
     // `downloads` saves media through the browser's own downloader. The first two host
     // permissions are only for the background worker's media checks on X's photo and video CDNs.

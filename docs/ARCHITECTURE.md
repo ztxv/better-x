@@ -16,6 +16,8 @@ Better X is a Chrome extension that combines a private post library (saving, col
 
 ## Structure
 
+**The Store edition asks before it runs.** `src/edition/store/consent.ts` holds what it says; the full edition's is null and never asks. `src/lib/consent.ts` keeps the answer in `chrome.storage.local` with a version, so a change in what is done with data can ask again. Both content scripts that touch X start through `startWithConsent`, and the panel and popup render inside `ConsentGate`, so closing the welcome page is never taken as a yes. `page-videos.content.ts` is not gated: it only answers questions the gated script asks.
+
 **Saved and Downloads remain large modules.** The library/save control and the download system are imperative subsystems with their own UI and background services. They join the shared lifecycle and settings schema, but are not split into per-toggle features.
 
 **Customization uses declarative feature definitions.** Each customization feature declares, as data: ID, section, title, description, settings with defaults and validators, dependencies, supported layouts (viewport width class and X markup variant), stability (`stable` / `beta` / `experimental`), required X capabilities, optional CSS, runtime hooks, and optional setup returning a disposer. A feature that throws during setup is marked failed and disabled; others keep running. The side panel renders Customize from the same definitions the content script runs.

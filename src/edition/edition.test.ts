@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as background from './full/background';
 import * as brand from './full/brand';
 import * as categories from './full/categories';
+import * as consent from './full/consent';
 import * as content from './full/content';
 import * as features from './full/features';
 import * as panel from './full/panel';
@@ -13,6 +14,7 @@ import * as settingsBackup from './full/settings-backup';
 import * as storeBackground from './store/background';
 import * as storeBrand from './store/brand';
 import * as storeCategories from './store/categories';
+import * as storeConsent from './store/consent';
 import * as storeContent from './store/content';
 import * as storeFeatures from './store/features';
 import * as storePanel from './store/panel';
@@ -27,6 +29,7 @@ const PAIRS = {
   background: [background, storeBackground],
   brand: [brand, storeBrand],
   categories: [categories, storeCategories],
+  consent: [consent, storeConsent],
   content: [content, storeContent],
   features: [features, storeFeatures],
   panel: [panel, storePanel],

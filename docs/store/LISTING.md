@@ -25,6 +25,7 @@ CUSTOMIZE
 THEMES
 • Twelve presets, including Dim, Nord, Dracula and Forest
 • Make your own, with live preview and readability warnings
+• Themes show while X's background is set to Lights out, in X's own Display settings
 
 ORGANIZE
 • Save any post from its action row
@@ -38,6 +39,7 @@ DOWNLOAD
 PRIVATE
 • No account, no analytics, no ads
 • Your library stays in your browser
+• It tells you what it does with your data first, and nothing runs until you agree
 
 Some videos can't be downloaded. Please download only what you have the right to keep. X changes its site often, so a setting may need an update to catch up.
 
@@ -55,7 +57,7 @@ Better Xtension is an independent project. It is not affiliated with, endorsed b
 
 The images and the video show the real extension on a simulated timeline. The people and posts are made up, apart from the developer's own account (@ztxvz).
 
-**Promo video:** the field takes a YouTube link, so upload `docs/store/video/better-xtension-promo.mp4` to YouTube first (30 seconds, thumbnail `youtube-thumbnail.png`; the MP4 is too large to keep in the repository). It is optional and can be added later. Regenerate with `npm run build:store && node scripts/store/video/render.mjs video`. Text for YouTube:
+**Promo video:** the field takes a YouTube link, so upload `docs/store/video/better-xtension-promo.mp4` to YouTube first (30 seconds, thumbnail `youtube-thumbnail.png`; the MP4 is too large to keep in the repository, and its song is the developer's own and isn't in it either, see `scripts/store/video/music.mjs`). It is optional and can be added later. Regenerate with `npm run build:store && node scripts/store/video/render.mjs video`. Text for YouTube:
 
 ```
 Better Xtension: your X, your way
@@ -95,14 +97,14 @@ The package includes one script that runs in the page's own world (`page-videos.
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage.** The library holds content the user saves from X, so the cautious answer is to tick **Website content** and leave the rest unticked: nothing else is collected, and nothing leaves the device for the developer. Then tick all three certifications (no selling or transfer to third parties outside the approved uses, no use unrelated to the single purpose, no use for creditworthiness or lending); all three are true of this build.
+**Data usage.** The library holds content the user saves from X, so the cautious answer is to tick **Website content** and leave the rest unticked: nothing else is collected, and nothing leaves the device for the developer. The extension says so itself and waits for a yes before it runs (`src/edition/store/consent.ts`), which is the prominent disclosure and consent the Store's user data policy asks for. Then tick all three certifications (no selling or transfer to third parties outside the approved uses, no use unrelated to the single purpose, no use for creditworthiness or lending); all three are true of this build.
 
 **Privacy policy URL:** https://github.com/ztxv/better-x/blob/main/PRIVACY.md (works once this is on `main`, and only while the repository is public)
 
 ## Notes for the reviewer
 
 ```
-No sign-in is needed for the extension itself, but it only acts on x.com, which needs an X account to show a timeline. To test: open x.com, click the layers icon in any post's action row to save the post, then click the toolbar icon to open the library. Customize and Themes are the tabs beside it; Customize > Clean shows several settings at once. Themes apply while X's own display setting is Lights out.
+A page opens after installing that says what is done with data: click Agree and start. Nothing runs on X before that (the panel asks too, if the page was closed). No sign-in is needed for the extension itself, but it only acts on x.com, which needs an X account to show a timeline. To test: open x.com (refresh it if it was already open), click the layers icon in any post's action row to save the post, then click the toolbar icon to open the library. Customize and Themes are the tabs beside it; Customize > Clean shows several settings at once. Themes apply while X's own display setting is Lights out.
 ```
 
 ## Steps

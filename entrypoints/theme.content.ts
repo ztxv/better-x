@@ -1,3 +1,4 @@
+import { startWithConsent } from '../src/lib/consent';
 import { Scope } from '../src/runtime/scope';
 import { startTheme } from '../src/themes/host';
 
@@ -12,10 +13,12 @@ export default defineContentScript({
   main(ctx) {
     const scope = new Scope(() => ctx.isValid);
     ctx.onInvalidated(() => scope.dispose());
-    try {
-      startTheme(scope);
-    } catch (error) {
-      console.error('[Better X] themes could not start', error);
-    }
+    startWithConsent(scope, () => {
+      try {
+        startTheme(scope);
+      } catch (error) {
+        console.error('[Better X] themes could not start', error);
+      }
+    });
   },
 });
