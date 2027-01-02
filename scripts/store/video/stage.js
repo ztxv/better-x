@@ -204,7 +204,7 @@ async function setup() {
     }),
   );
 
-  say('Your X.', 8.1, 10, { top: 78, size: 170 });
+  say('Your X.', 8.45, 10, { top: 78, size: 170 });
   ['No ads.', 'No upsells.', 'No strangers.', 'No Grok.'].forEach((text, i) =>
     say(text, CUE.junk[i] + 0.05, CUE.junk[i] + 1.3, { top: 462, left: 130, size: 134 }),
   );
@@ -312,7 +312,7 @@ const SHOTS = [
     to: 10,
     exposures: 24,
     scene(b) {
-      const p = out(seg(b, 7.8, 10.6));
+      const p = out(seg(b, 7.6, 10.2));
       return {
         camera: {
           eye: mix([2.6, 0.2, 15], [0.6, 1.3, 25.5], p),
@@ -509,7 +509,7 @@ const SHOTS = [
       const pull = soft(seg(b, 31.35, 32.9));
       const p = seg(b, 30, 34);
       const close = V.add([...save, 0], [-1.05, 0.55, 0]);
-      const wide = [-3.3, 0.1, 0];
+      const wide = [-3, 0.1, 0];
       const look = mix(close, wide, pull);
       const hit = seg(b, CUE.saved, CUE.saved + 1.2);
       const got = seg(b, CUE.download, CUE.download + 1.1);
@@ -526,7 +526,7 @@ const SHOTS = [
             look,
             mix(
               mix([2.5, -1.7, 4.6], [1.9, -1.3, 4.4], seg(b, 30, 31.4)),
-              mix([-4.2, 1, 12.6], [-3.1, 0.7, 12.2], p),
+              mix([-4.2, 1, 15.8], [-3, 0.7, 15.2], p),
               pull,
             ),
           ),
