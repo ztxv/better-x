@@ -1,7 +1,7 @@
 # Better Xtension website
 
 A static page that shows what Better Xtension, the Chrome Web Store edition, does. Live at
-**[better-x-extension.vercel.app](https://better-x-extension.vercel.app/)**. It has no build step and no dependencies. It runs
+**[better-xtension.vercel.app](https://better-xtension.vercel.app/)**. It has no build step and no dependencies. It runs
 the Store edition's real feature catalog, quick setups, theme engine and post extractor against a
 **simulated**, X-shaped timeline (`mock/timeline.html`) next to a working replica of the panel.
 

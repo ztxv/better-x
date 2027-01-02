@@ -73,7 +73,7 @@ Source code: https://github.com/ztxv/better-x
 The posts, people and ads in this video are made up, apart from the developer's own account. Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
 ```
 
-**Homepage URL:** https://better-x-extension.vercel.app/ · **Support URL:** https://github.com/ztxv/better-x/issues
+**Homepage URL:** https://better-xtension.vercel.app/ · **Support URL:** https://github.com/ztxv/better-x/issues
 
 ## Privacy practices tab
 
