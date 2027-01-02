@@ -1,9 +1,11 @@
 # Privacy policy
 
 **Better Xtension** (the Chrome Web Store version of Better X)<br>
-Last updated: December 30, 2026
+Last updated: January 2, 2027
 
 Better Xtension customizes and organizes your X experience. It has no account, no server and no analytics. The developer receives nothing from it: what you save stays in your browser.
+
+**You agree first.** After installing, a page says what is described here in short, and nothing runs on X until you click **Agree and start**. If you close that page, the panel asks instead.
 
 ## What it stores, and where
 
@@ -14,6 +16,7 @@ Everything is kept in this browser profile, on your device.
 | Posts you save: text, link, author name and handle, date, addresses of the avatar, photos and videos, and the quoted post, replied-to post or link preview shown with it | When you click Save on a post                                        |
 | Your collections, tags and private notes                                                                                                                                 | When you add them                                                    |
 | Download history: a copy of the post’s details as above, the file name, when, and whether it finished                                                                    | When you click Download. Chrome’s other downloads are never recorded |
+| That you agreed, and when                                                                                                                                                | When you click **Agree and start**                                   |
 | Settings, themes and small display preferences                                                                                                                           | When you change them                                                 |
 
 Nothing is synced to other devices or to your Google account.

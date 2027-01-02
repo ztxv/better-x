@@ -12,7 +12,7 @@ export const LAST = 'ember';
 export async function capture(out) {
   fs.mkdirSync(out, { recursive: true });
   // Tall enough that nothing has to be scrolled to be photographed.
-  const s = await openSession({ width: 1280, height: 2600, scale: 3 });
+  const s = await openSession({ width: 1280, height: 3000, scale: 3 });
   const film = { pieces: {}, sheets: [], library: [] };
   const { page } = s;
   const shot = async (from, name, clip) => {
@@ -30,26 +30,30 @@ export async function capture(out) {
   };
   /** Each visible post or module of the feed, by its author or its text. */
   const cells = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('[data-testid="cellInnerDiv"]')].flatMap((cell) => {
-        const { x, y, width, height } = cell.getBoundingClientRect();
-        const name = cell.querySelector('article .name, b, h2, .more')?.textContent.trim();
-        const save = cell.querySelector('.bx-control')?.getBoundingClientRect();
-        return height < 2
-          ? []
-          : [
-              {
-                name,
-                x,
-                y,
-                width,
-                height,
-                save: save && { x: save.x - x + save.width / 2, y: save.y - y + save.height / 2 },
-              },
-            ];
-      }),
+    page.evaluate(
+      (seen) =>
+        [...document.querySelectorAll('[data-testid="cellInnerDiv"]')].flatMap((cell) => {
+          const { x, y, width, height } = cell.getBoundingClientRect();
+          const name = cell.querySelector('article .name, b, h2, .more')?.textContent.trim();
+          const save = cell.querySelector('.bx-control')?.getBoundingClientRect();
+          // A second post by the same person gets a number.
+          const nth = (seen[name] = (seen[name] ?? 0) + 1);
+          return height < 2
+            ? []
+            : [
+                {
+                  name: nth > 1 ? `${name} ${nth}` : name,
+                  x,
+                  y,
+                  width,
+                  height,
+                  save: save && { x: save.x - x + save.width / 2, y: save.y - y + save.height / 2 },
+                },
+              ];
+        }),
+      {},
     );
-  const slug = (text) => text.toLowerCase().replace(/[^a-z]+/g, '-');
+  const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const film_cells = async (label) => {
     const list = [];
     for (const { name, save, ...clip } of await cells())
@@ -141,14 +145,13 @@ export async function capture(out) {
     await theme(LAST);
     await page.mouse.move(2, 2);
     film.pieces.after = await film_cells('after');
-    for (const name of ['Priya Raman', 'Lena Fischer', 'Tomas Berg', 'Sam Reyes'])
-      await s.save(name);
+    for (const name of ['ztxv', 'Adam', 'marlin', 'nullboy']) await s.save(name);
     // The photo is downloaded too, from the button beside its save icon.
-    await s.save('Ada Okafor', { keepMenu: true });
+    await s.save('atlas', { keepMenu: true });
     await page.hover('.bx-chip-action'); // keeps the offer open while it is photographed
     await sleep(250);
     const ada = async (name) => {
-      const cell = (await cells()).find((c) => c.name === 'Ada Okafor');
+      const cell = (await cells()).find((c) => c.name === 'atlas');
       const { save, name: _, ...clip } = cell;
       const button = await page.evaluate(() => {
         const box = document.querySelector('.bx-chip-action')?.getBoundingClientRect();

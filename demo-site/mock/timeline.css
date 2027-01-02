@@ -83,8 +83,7 @@ html.labels .acct { display: block; flex: 1; min-width: 0; }
 html.labels .dots { display: block; color: var(--muted); }
 
 /* Avatars ---------------------------------------------------------------- */
-.av { --h: 210; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff; background: linear-gradient(140deg, hsl(var(--h) 70% 55%), hsl(calc(var(--h) + 40) 65% 38%)); flex: none; }
-.av-you { --h: 205; }
+.av { display: block; width: 40px; height: 40px; border-radius: 50%; flex: none; }
 
 /* Primary column ----------------------------------------------------------- */
 main[data-testid='primaryColumn'] { flex: 1 1 600px; max-width: 600px; min-width: 0; border-inline: 1px solid var(--border); min-height: 100vh; }
@@ -97,7 +96,7 @@ main[data-testid='primaryColumn'] { flex: 1 1 600px; max-width: 600px; min-width
 [role='tab'][aria-selected='true'] { color: var(--text); font-weight: 700; }
 [role='tab'][aria-selected='true']::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 56px; height: 4px; border-radius: 2px; background: var(--accent); transform: translateX(-50%); }
 .manage { display: grid; place-items: center; width: 52px; color: var(--muted); }
-.pill { position: absolute; top: 64px; left: 62%; margin-left: -64px; width: 128px; text-align: center; padding: 8px 0; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.pill { position: absolute; top: 64px; left: 70%; margin-left: -64px; width: 128px; text-align: center; padding: 8px 0; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
 
 .composer { display: flex; gap: 12px; padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
 .composer-main { flex: 1; min-width: 0; }
@@ -115,6 +114,10 @@ article[data-testid='tweet']:hover { background: var(--hover); }
 .social svg { width: 16px; height: 16px; }
 .p-grid { display: flex; gap: 12px; }
 .p-body { flex: 1; min-width: 0; }
+/* A thread: no rule between its posts, and a line from each portrait to the next. */
+[data-testid='Tweet-User-Avatar'] { position: relative; }
+.line { position: absolute; left: 19px; top: 44px; bottom: -12px; width: 2px; background: var(--border); }
+[data-testid='cellInnerDiv']:has(.line) > div { border-bottom: 0; }
 .p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 [data-testid='User-Name'] { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; }
 .name { font-weight: 700; display: inline-flex; align-items: center; gap: 3px; overflow: hidden; text-overflow: ellipsis; }
@@ -128,7 +131,9 @@ svg.verified .tick { fill: none; stroke: #fff; stroke-width: 2; }
 [data-testid='tweetText'] .strong { font-weight: 700; font-style: italic; }
 .mention { color: var(--mention); }
 .media { position: relative; margin-bottom: 10px; }
-.photo { aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--border); background: #6b4379 url('harbor.jpg') center / cover; }
+.p-head + .media { margin-top: 6px; }
+.photo { overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--border); background: var(--raised); }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .edit-image { position: absolute; right: 10px; bottom: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 13px; font-weight: 600; }
 .card-link { display: block; margin-bottom: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; }
 .card-link b { display: block; }
@@ -156,7 +161,7 @@ svg.verified .tick { fill: none; stroke: #fff; stroke-width: 2; }
 .more { display: block; padding: 14px 16px; color: var(--accent-text); }
 
 /* Sidebar ------------------------------------------------------------------ */
-aside[data-testid='sidebarColumn'] { flex: none; width: 280px; padding: 6px 0 24px 18px; display: none; }
+aside[data-testid='sidebarColumn'] { flex: none; width: 292px; padding: 6px 14px 24px 18px; display: none; }
 html[data-sidebar-room] aside[data-testid='sidebarColumn'] { display: block; }
 aside[data-testid='sidebarColumn'] > div > div > div > div > div > div { margin-bottom: 14px; }
 [role='search'] { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }

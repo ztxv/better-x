@@ -16,14 +16,20 @@ export function editionOf(dir) {
 }
 
 /**
- * Waits for the page a fresh install opens and closes it, as a person would: until then it is the
- * tab in front, and Chrome holds back the pages behind it. Returns whether it opened.
+ * Waits for the page a fresh install opens, agrees if it asks (the Store edition starts nothing
+ * before that), and closes it, as a person would: until then it is the tab in front, and Chrome holds back the pages behind it. Returns whether it opened.
  */
 export async function closeWelcome(browser, dir) {
   if (!fs.existsSync(path.join(dir, 'welcome.html'))) return false;
   const target = await browser
     .waitForTarget((t) => t.url().endsWith('/welcome.html'), { timeout: 10000 })
     .catch(() => null);
-  await (await target?.page())?.close();
+  const page = await target?.page();
+  await page?.waitForSelector('#start:not([hidden]), #ask:not([hidden])');
+  if (await page?.$('#ask:not([hidden])')) {
+    await page.click('#ask button');
+    await page.waitForSelector('#start:not([hidden])');
+  }
+  await page?.close();
   return !!target;
 }

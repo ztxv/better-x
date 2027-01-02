@@ -8,3 +8,4 @@ perf/runs/
 
 # The promo video is made by scripts/store/video/render.mjs
 docs/store/video/*.mp4
+docs/store/video/*.mp3

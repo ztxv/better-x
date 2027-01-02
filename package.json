@@ -1,6 +1,6 @@
 {
   "name": "better-x",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -21,7 +21,7 @@
     "demo:engine": "node scripts/demo/build-engine.mjs",
     "demo:serve": "npx --yes serve@14.2.4 demo-site",
     "smoke": "wxt build && node scripts/smoke/run.mjs && node scripts/smoke/restart.mjs && node scripts/smoke/reload.mjs && node scripts/smoke/catalog.mjs && node scripts/smoke/launch.mjs && node scripts/smoke/insights.mjs && node scripts/smoke/theme.mjs && node scripts/smoke/overlay.mjs && node scripts/smoke/drag.mjs && node scripts/smoke/drag-timeline.mjs && node scripts/smoke/plugins.mjs",
-    "smoke:store": "npm run build:store && node scripts/smoke/run.mjs .output/chrome-mv3-store && node scripts/smoke/restart.mjs .output/chrome-mv3-store && node scripts/smoke/reload.mjs .output/chrome-mv3-store && node scripts/smoke/catalog.mjs .output/chrome-mv3-store && node scripts/smoke/launch.mjs .output/chrome-mv3-store && node scripts/smoke/theme.mjs .output/chrome-mv3-store && node scripts/smoke/overlay.mjs .output/chrome-mv3-store && node scripts/smoke/drag.mjs .output/chrome-mv3-store && node scripts/smoke/drag-timeline.mjs .output/chrome-mv3-store",
+    "smoke:store": "npm run build:store && node scripts/smoke/consent.mjs .output/chrome-mv3-store && node scripts/smoke/run.mjs .output/chrome-mv3-store && node scripts/smoke/restart.mjs .output/chrome-mv3-store && node scripts/smoke/reload.mjs .output/chrome-mv3-store && node scripts/smoke/catalog.mjs .output/chrome-mv3-store && node scripts/smoke/launch.mjs .output/chrome-mv3-store && node scripts/smoke/theme.mjs .output/chrome-mv3-store && node scripts/smoke/overlay.mjs .output/chrome-mv3-store && node scripts/smoke/drag.mjs .output/chrome-mv3-store && node scripts/smoke/drag-timeline.mjs .output/chrome-mv3-store",
     "perf": "wxt build && node scripts/perf/run.mjs"
   },
   "dependencies": {

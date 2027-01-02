@@ -26,10 +26,10 @@ A private, local-first Chrome extension for X. Save any post into a searchable l
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.png" width="820" alt="A simulated X timeline with the Clean quick setup and the Gruvbox theme applied, next to the panel">
+  <img src="docs/screenshots/demo.png" width="820" alt="A simulated X timeline with the Clean quick setup on, next to the panel">
 </p>
 
-<p align="center"><sub>Screenshots of the demo site. Its timeline is simulated: the accounts, posts, ads and trends are made up.</sub></p>
+<p align="center"><sub>Screenshots of the demo site. Its timeline is simulated: apart from @ztxvz and two real posts, the accounts, posts, ads and trends are made up.</sub></p>
 
 ---
 
@@ -119,7 +119,7 @@ The **Customize** tab, beside the Library, has 78 settings in eight groups. Sear
 Selectors come from Control Panel for Twitter and are checked against X-shaped test pages, not live x.com, so an X redesign can make a setting do nothing. It won’t hide ordinary posts. [docs/CONTROL-PANEL-INVENTORY.md](docs/CONTROL-PANEL-INVENTORY.md) lists what is and isn’t covered.
 
 <p align="center">
-  <img src="docs/screenshots/demo-themes.png" width="820" alt="The simulated timeline in the Dracula theme, with the Themes tab open">
+  <img src="docs/screenshots/demo-themes.png" width="820" alt="The twelve themes as a stack of glowing X pages">
 </p>
 
 ## Themes

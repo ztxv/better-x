@@ -1,4 +1,4 @@
-/* Shown once, after a fresh install (entrypoints/background.ts). */
+/* Opened once, after a fresh install (entrypoints/background.ts). */
 :root {
   --ink: #0b0f14;
   --paper: #ffffff;
@@ -49,7 +49,14 @@ h1 {
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-ol {
+[hidden] {
+  display: none !important;
+}
+h1:focus {
+  outline: none;
+}
+ol,
+ul {
   list-style: none;
   counter-reset: step;
   margin: 0 0 32px;
@@ -72,7 +79,7 @@ li h2 {
   font-size: 19px;
   letter-spacing: -0.01em;
 }
-li h2::before {
+ol h2::before {
   content: counter(step);
   flex: none;
   width: 26px;
@@ -102,6 +109,9 @@ kbd {
 }
 .open {
   display: inline-block;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   padding: 14px 28px;
   border-radius: 999px;
   background: var(--ink);
@@ -116,6 +126,16 @@ kbd {
 .open:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+.promise {
+  max-width: 60ch;
+  margin: 0 0 28px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.private a {
+  color: inherit;
 }
 .private {
   margin: 20px 0 0;

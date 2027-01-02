@@ -227,6 +227,7 @@ Not verified on live X: `scripts/smoke/drag.mjs` drives a real mouse on an X-sha
 ## 1.4.0 changes
 
 - [ ] **Welcome page.** Remove the extension and load it again: one tab opens with three steps and an **Open X** button. Updating or reloading it opens nothing.
+- [ ] **Consent (Chrome Web Store edition).** The same tab first says what is done with data. Before **Agree and start**, X looks untouched and the panel shows the question; after it, the steps appear and X works. An X tab opened since installing starts without a refresh.
 - [ ] **Saved, then Downloaded.** Save a post with media and press **Download**: the chip ends on **Downloaded** alone.
 - [ ] **Accent.** Settings → accent color: tabs, buttons and switches in the panel all change.
 - [ ] **Long library.** With a few hundred posts, scroll to the end, search, and clear the search: nothing is missing and the list never jumps.
