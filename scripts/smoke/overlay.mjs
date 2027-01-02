@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { featuresPage } from './fixture.mjs';
+import { closeWelcome } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
@@ -74,6 +75,7 @@ try {
     (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
     { timeout: 20000 },
   );
+  await closeWelcome(browser, EXT);
   const sw = await target.worker();
   const extId = new URL(target.url()).host;
   const ext = (await browser.extensions()).get(extId);

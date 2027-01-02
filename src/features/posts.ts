@@ -3,7 +3,7 @@
  * Jonny Buchanan). See THIRD_PARTY_NOTICES.md.
  */
 import { PRODUCT_NAME } from '../lib/brand';
-import { hide, onRoute, POST, PRIMARY_COLUMN, rule, within } from './css';
+import { among, hide, onRoute, POST, PRIMARY_COLUMN, rule, within } from './css';
 import { definitions } from './define';
 import type { ColorFeature, ToggleFeature } from './types';
 
@@ -15,6 +15,9 @@ const FOCUSED_POST = `${POST}[tabindex="-1"]`;
 const ACTIONS = '[role="group"]';
 /** Better X's own controls in an action row. Rules that act on X's buttons must never match them. */
 const NOT_OURS = ':not([data-bx-slot])';
+
+/** What X puts directly under the action row on a post's own page. */
+const BELOW_ACTIONS = `${among(`${FOCUSED_POST} div`, `:has(> ${ACTIONS}[id^="id__"])`)} + div > div`;
 
 /** Hides the count under one of X's action buttons while keeping the button. */
 const count = (testIds: string) =>
@@ -36,7 +39,7 @@ export const POST_FEATURES: ReadonlyArray<ToggleFeature | ColorFeature> = [
         `[aria-modal="true"] ${ACTIONS} > div:has(> a[href$="/analytics"])`,
         // The line under a post's text ("10:32 AM · Mar 21, 2025 · 1.2M Views"): the separator and
         // the views, which are its 2nd and 3rd children.
-        `${FOCUSED_POST} div:has(> div > a > time) > :is(:nth-child(2), :nth-child(3))`,
+        `${among(`${FOCUSED_POST} div`, ':has(> div > a > time)')} > :is(:nth-child(2), :nth-child(3))`,
       ),
     ].join('\n'),
     ['impressions', 'analytics', 'metrics'],
@@ -122,7 +125,7 @@ export const POST_FEATURES: ReadonlyArray<ToggleFeature | ColorFeature> = [
     hide(
       `[role="menu"] a[href$="/quotes"]`,
       `html[data-bx-layout="narrow"] [role="dialog"] a[href$="/quotes"]`,
-      `${FOCUSED_POST} div:has(> ${ACTIONS}[id^="id__"]) + div > div:has(a[href$="/quotes"])`,
+      among(BELOW_ACTIONS, ':has(a[href$="/quotes"])'),
     ),
     ['activity', 'quotes'],
   ),
@@ -130,9 +133,7 @@ export const POST_FEATURES: ReadonlyArray<ToggleFeature | ColorFeature> = [
     'hideSortReplies',
     'Hide “Sort replies”',
     'Remove the reply sorting menu on a post’s page.',
-    hide(
-      `${FOCUSED_POST} div:has(> ${ACTIONS}[id^="id__"]) + div > div:has(button[aria-haspopup="menu"])`,
-    ),
+    hide(among(BELOW_ACTIONS, ':has(button[aria-haspopup="menu"])')),
     ['relevant', 'conversation'],
   ),
   toggle(

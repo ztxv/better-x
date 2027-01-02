@@ -1,6 +1,6 @@
 /*
  * The simulated timeline's own behavior: it renders the made-up posts, keeps the <html> layout
- * attributes Better X's runtime would set on x.com, and exposes a tiny API to the demo page.
+ * attributes Better Xtension's runtime would set on x.com, and exposes a tiny API to the demo page.
  * Saving runs the extension's real post extractor (BetterXEngine.extractPost) on the post's
  * markup, the same function the extension calls on x.com.
  */
@@ -23,7 +23,7 @@
     bookmark: 'M6 3h12v18l-6-4-6 4z',
     share: 'M12 15V3M7 8l5-5 5 5M5 14v6h14v-6',
   };
-  // Better X's own Save mark (lucide "layers-2"), the icon the extension adds to every post.
+  // Better Xtension's own Save mark (lucide "layers-2"), the icon the extension adds to every post.
   var SAVE_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16.02 12 5.48 3.13a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74L7.98 12"/><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z"/></svg>';
   var VERIFIED =
@@ -51,7 +51,7 @@
       '<div><a href="' + url + '/analytics" aria-label="Views">' + icon(ICONS.views) + '<span>' + p.counts[3] + '</span></a></div>' +
       '<div><button type="button" data-testid="bookmark" aria-label="Bookmark">' + icon(ICONS.bookmark) + '<span>' + p.counts[4] + '</span></button></div>' +
       '<div style="display:inline-flex"><button type="button" data-testid="share" aria-label="Share">' + icon(ICONS.share) + '</button></div>' +
-      '<div data-bx-slot="save"><button type="button" class="bx-control" aria-label="Save to Better X" aria-pressed="false" title="Save to your Better X library">' + SAVE_ICON + '</button></div>' +
+      '<div data-bx-slot="save"><button type="button" class="bx-control" aria-label="Save to Better Xtension" aria-pressed="false" title="Save to your Better Xtension library">' + SAVE_ICON + '</button></div>' +
       '</div>'
     );
   }
@@ -140,7 +140,7 @@
   document.getElementById('timeline').innerHTML = html;
 
   /* ------------------------------------------------------------ layout attributes */
-  // Better X's runtime marks <html> with the layout and whether X shows a sidebar; some rules
+  // Better Xtension's runtime marks <html> with the layout and whether X shows a sidebar; some rules
   // (Hide Explore, for example) only apply while the sidebar's search box is there.
   var root = document.documentElement;
   var sidebar = document.querySelector('[data-testid="sidebarColumn"]');
@@ -176,8 +176,8 @@
       if (!draft || draft.tweetId !== tweetId) return;
       var btn = a.querySelector('.bx-control');
       btn.setAttribute('aria-pressed', String(on));
-      btn.setAttribute('aria-label', on ? 'Saved. Click to remove from Better X' : 'Save to Better X');
-      btn.title = on ? 'Saved to your library' : 'Save to your Better X library';
+      btn.setAttribute('aria-label', on ? 'Saved. Click to remove from Better Xtension' : 'Save to Better Xtension');
+      btn.title = on ? 'Saved to your library' : 'Save to your Better Xtension library';
     });
     if (on) saved.add(tweetId);
     else saved.delete(tweetId);

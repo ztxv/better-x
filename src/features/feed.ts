@@ -2,7 +2,7 @@
  * Selectors and icon paths adapted from Control Panel for Twitter (MIT, Copyright (c) 2019,
  * Jonny Buchanan). See THIRD_PARTY_NOTICES.md.
  */
-import { cellWhere, hide, onRoute, POST, PRIMARY_COLUMN } from './css';
+import { among, cellWhere, hide, onRoute, POST, PRIMARY_COLUMN } from './css';
 import { definitions } from './define';
 import type { ToggleFeature } from './types';
 
@@ -50,7 +50,7 @@ export const FEED_FEATURES: readonly ToggleFeature[] = [
     'Remove the “What is happening?” box at the top of Home. The Post button still opens the composer.',
     // Found by the editor's class, which almost nothing else on the page has; a `data-testid`
     // test would make Chrome re-test the composer's ancestors for every post that is added.
-    hide(`${HOME} ${PRIMARY_COLUMN} > div > div:has(.DraftEditor-root)`),
+    hide(among(`${HOME} ${PRIMARY_COLUMN} > div > div`, ':has(.DraftEditor-root)')),
     ['compose', 'tweet box', 'write'],
   ),
   toggle(
@@ -58,6 +58,8 @@ export const FEED_FEATURES: readonly ToggleFeature[] = [
     'Hide “Manage timelines”',
     'Remove the plus button beside the Home tabs.',
     hide(
+      // Not `among()`: with this one rule inside `:is()`, Chrome re-tests the page for every post
+      // added, and all the other rules together take three times as long. Measured; see perf/README.md.
       `${HOME} ${PRIMARY_COLUMN} div:has(> nav) + div:has(path[d="M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2h7z"])`,
     ),
     ['pinned timelines', 'tabs'],

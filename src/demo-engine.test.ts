@@ -4,10 +4,13 @@ import { join, relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { bundleEngine, ENGINE_OUT } from '../scripts/demo/build-engine.mjs';
+import { PRODUCT_NAME } from './edition/store/brand';
 import { FEATURES } from './features';
 import { PRESETS } from './themes/presets';
 
 const DEMO = resolve(__dirname, '../demo-site');
+/** What only the full edition has; the demo shows the Chrome Web Store one. */
+const FULL_ONLY = /^(insights|filtering)\.|^appearance\.twitterBird$/;
 const lf = (text: string) => text.replace(/\r\n/g, '\n');
 
 describe('demo site engine', () => {
@@ -23,10 +26,14 @@ describe('demo site engine', () => {
       FEATURES: Array<{ id: string }>;
       THEMES: Array<{ id: string }>;
       QUICK_SETUPS: Array<{ id: string }>;
+      PRODUCT_NAME: string;
       deriveTokens: unknown;
       extractPost: unknown;
     };
-    expect(engine.FEATURES.map((f) => f.id)).toEqual(FEATURES.map((f) => f.id));
+    expect(engine.FEATURES.map((f) => f.id)).toEqual(
+      FEATURES.map((f) => f.id).filter((id) => !FULL_ONLY.test(id)),
+    );
+    expect(engine.PRODUCT_NAME).toBe(PRODUCT_NAME);
     expect(engine.THEMES.map((t) => t.id)).toEqual(PRESETS.map((t) => t.id));
     expect(engine.QUICK_SETUPS.map((p) => p.id)).toEqual(['clean', 'minimal', 'focus']);
     expect(typeof engine.deriveTokens).toBe('function');

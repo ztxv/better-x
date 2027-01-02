@@ -1,6 +1,6 @@
 import { PRODUCT_NAME } from '../lib/brand';
 import { Plus, Undo2, Upload } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_SAVED_THEMES, type Settings, type SettingsPatch } from '../lib/settings';
 import { MAX_THEME_FILE_BYTES, newThemeId, parseThemeFile, uniqueThemeName } from '../themes/file';
 import { deriveTokens, fillSeed } from '../themes/derive';
@@ -45,7 +45,7 @@ function useXMode(): XMode | null {
  * reads and writes `xTheme`. Chat theming (`xTheme.chat`) is built but has no switch here yet:
  * it is on the back burner until the shadow-DOM part (P4) is done.
  */
-export function Themes({
+export const Themes = memo(function Themes({
   settings,
   onChange,
   hidden = false,
@@ -249,4 +249,4 @@ export function Themes({
       )}
     </div>
   );
-}
+});

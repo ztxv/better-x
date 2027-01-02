@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { page as fixture, ELON } from './fixture.mjs';
-import { editionOf } from './edition.mjs';
+import { closeWelcome, editionOf } from './edition.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
 const EDITION = editionOf(EXT);
@@ -31,6 +31,7 @@ const browser = await puppeteer.launch({
 const swTarget = await browser.waitForTarget(
   (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
 );
+await closeWelcome(browser, EXT);
 const extId = new URL(swTarget.url()).host;
 const page = await browser.newPage();
 await page.setRequestInterception(true);

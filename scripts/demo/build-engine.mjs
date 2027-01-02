@@ -16,10 +16,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const ENGINE_OUT = resolve(root, 'demo-site/engine/better-x-engine.js');
 
 const BANNER = `/*
- * Better X demo engine. GENERATED FILE: do not edit by hand.
+ * Better Xtension demo engine. GENERATED FILE: do not edit by hand.
  * Built from scripts/demo/engine.ts (the extension's own src/ modules) by
  * scripts/demo/build-engine.mjs. Re-run \`npm run demo:engine\` after changing src/.
- * Better X is MIT licensed; see LICENSE and THIRD_PARTY_NOTICES.md in the repository.
+ * MIT licensed; see LICENSE and THIRD_PARTY_NOTICES.md in the repository.
  */`;
 
 export async function bundleEngine() {
@@ -34,6 +34,20 @@ export async function bundleEngine() {
     charset: 'utf8',
     legalComments: 'none',
     banner: { js: BANNER },
+    // The page shows the Chrome Web Store edition, resolved as `wxt.config.ts` does for that build.
+    plugins: [
+      {
+        name: 'store-edition',
+        setup(build) {
+          build.onResolve({ filter: /^#edition\// }, ({ path }) =>
+            build.resolve(`./${path.slice('#edition/'.length)}`, {
+              resolveDir: resolve(root, 'src/edition/store'),
+              kind: 'import-statement',
+            }),
+          );
+        },
+      },
+    ],
     define: { __BUILD_DATE__: '"demo"' },
     logLevel: 'silent',
   });

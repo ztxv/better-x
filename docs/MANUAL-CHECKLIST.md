@@ -224,6 +224,14 @@ Not verified on live X: `scripts/smoke/drag.mjs` drives a real mouse on an X-sha
 - [ ] **Reduced motion.** With the OS reduce-motion setting on, the photo changes without the settle animation.
 - [ ] **Off.** Turn the setting off with the viewer open: dragging does nothing new, the browser's image drag is back, everything else is as before.
 
+## 1.4.0 changes
+
+- [ ] **Welcome page.** Remove the extension and load it again: one tab opens with three steps and an **Open X** button. Updating or reloading it opens nothing.
+- [ ] **Saved, then Downloaded.** Save a post with media and press **Download**: the chip ends on **Downloaded** alone.
+- [ ] **Accent.** Settings → accent color: tabs, buttons and switches in the panel all change.
+- [ ] **Long library.** With a few hundred posts, scroll to the end, search, and clear the search: nothing is missing and the list never jumps.
+- [ ] **Customize.** Turn on **Minimal**, then scroll Home, a post with replies, a profile and Notifications: what it hides is gone and ordinary posts are all there.
+
 ## 1.3.5 changes
 
 - [ ] **Export bookmarks / customization settings.** A Save As window opens with `better-x-bookmarks-…json` / `better-x-customizations-…json`; rename it, save, and the panel's message names the saved file. Cancelling shows no message. Import the customization file in another browser or account and the settings arrive.

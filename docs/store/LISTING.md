@@ -46,15 +46,32 @@ Better Xtension is an independent project. It is not affiliated with, endorsed b
 
 **Images** (in `docs/store/images`; regenerate with `npm run build:store && node scripts/store/screenshots.mjs`):
 
-| Field                       | File                                                                      |
-| --------------------------- | ------------------------------------------------------------------------- |
-| Store icon, 128 × 128       | `public/icons/icon-128.png`                                               |
-| Screenshots, 1280 × 800     | `1-library.png`, `2-customize.png`, `3-themes.png`, `4-themes-forest.png` |
-| Small promo tile, 440 × 280 | `promo-440x280.png`                                                       |
+| Field                          | File                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Store icon, 128 × 128          | `public/icons/icon-128.png`                                                                                                           |
+| Screenshots, 1280 × 800 (five) | `1-make-x-yours.png`, `2-clean-in-one-click.png`, `3-twelve-themes.png`, `4-save-and-find.png`, `5-download-media.png`, in that order |
+| Small promo tile, 440 × 280    | `promo-440x280.png`                                                                                                                   |
+| Marquee promo tile, 1400 × 560 | `marquee-1400x560.png`                                                                                                                |
 
-The screenshots show the real extension on a simulated timeline with made-up people and posts.
+The images and the video show the real extension on a simulated timeline with made-up people and posts.
 
-**Homepage URL:** https://github.com/ztxv/better-x · **Support URL:** https://github.com/ztxv/better-x/issues
+**Promo video:** the field takes a YouTube link, so upload `docs/store/video/better-xtension-promo.mp4` to YouTube first (30 seconds, thumbnail `youtube-thumbnail.png`; the MP4 is too large to keep in the repository). It is optional and can be added later. Regenerate with `npm run build:store && node scripts/store/video/render.mjs video`. Text for YouTube:
+
+```
+Better Xtension: your X, your way
+```
+
+```
+Hide the ads and clutter, pick one of twelve themes, and save posts to a private library you can actually search. Better Xtension is a free, open source Chrome extension for X.
+
+No account. No tracking. Your library stays in your browser.
+
+Source code: https://github.com/ztxv/better-x
+
+The posts, people and ads in this video are made up. Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
+```
+
+**Homepage URL:** https://better-x-extension.vercel.app/ · **Support URL:** https://github.com/ztxv/better-x/issues
 
 ## Privacy practices tab
 
@@ -90,12 +107,17 @@ No sign-in is needed for the extension itself, but it only acts on x.com, which 
 
 ## Steps
 
-1. [Register as a developer](https://developer.chrome.com/docs/webstore/register): one-time fee, 2-Step Verification on the Google account, and a verified contact email, which the listing shows publicly. Consider an address made for this.
-2. Declare [trader or non-trader](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure) status.
-3. Run [the manual checklist](../MANUAL-CHECKLIST.md) with `.output/chrome-mv3-store` on real, signed-in x.com. The automated tests can't do this.
-4. Merge, so the privacy policy URL works. Then run `npm run zip:store`, upload the zip, and fill in the tabs from this page.
-5. Consider publishing as **Unlisted** or to trusted testers first, then switching to Public.
-6. For every update, raise `version` in `wxt.config.ts` and `package.json`; the Store refuses a repeated version.
+A new developer first [registers](https://developer.chrome.com/docs/webstore/register) (one-time fee, 2-Step Verification, a verified contact email that the listing shows publicly) and declares [trader or non-trader](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure) status. Then:
+
+1. Run [the manual checklist](../MANUAL-CHECKLIST.md) with `.output/chrome-mv3-store` on real, signed-in x.com. The automated tests can't do this.
+2. `npm run zip:store`, then **New item** in the dashboard and upload the zip.
+3. **Store listing**: paste the description, pick the category and language, add the images, and save the draft.
+4. **Privacy**: paste the purpose and justifications, answer remote code and data usage, and add the policy URL.
+5. **Distribution**: free, all regions, and Public, or Unlisted to try the listing first.
+6. **Test instructions**: paste the notes for the reviewer.
+7. **Submit for review**. If the button is greyed out, **Why can't I submit?** names what is missing. While it is pending, leave the item alone.
+8. **Once it is approved**, set `STORE_URL` in `demo-site/app.js` to the listing's address, which turns the site's "Coming to the Chrome Web Store" labels into Add to Chrome buttons.
+9. For every update, raise `version` in `wxt.config.ts` and `package.json`; the Store refuses a repeated version.
 
 ## The name
 

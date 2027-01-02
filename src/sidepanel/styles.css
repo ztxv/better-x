@@ -1833,6 +1833,16 @@ button:disabled {
   border-radius: 2px;
   background: var(--brand);
 }
+/* Four tabs (the full edition has Plugins) still fit in the narrowest panel. */
+@media (max-width: 340px) {
+  .section-tabs {
+    gap: 0;
+    padding-inline: 8px;
+  }
+  .section-tabs button {
+    padding-inline: 7px;
+  }
+}
 .customize {
   padding: 14px 18px 32px;
 }

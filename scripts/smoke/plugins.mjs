@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { post } from './fixture.mjs';
+import { closeWelcome } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
@@ -87,6 +88,7 @@ const browser = await puppeteer.launch({
 const worker = await browser.waitForTarget(
   (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
 );
+await closeWelcome(browser, EXT);
 const sw = await worker.worker();
 const cdp = await worker.createCDPSession();
 await cdp.send('Fetch.enable', {

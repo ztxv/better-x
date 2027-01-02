@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { photo, post } from '../smoke/fixture.mjs';
 import { actionRow, catalogPage, cell, tweetArticle } from '../smoke/catalog-fixture.mjs';
 import { COVERED_ELSEWHERE, SCENARIOS } from '../smoke/catalog-spec.mjs';
+import { closeWelcome } from '../smoke/edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -221,6 +222,7 @@ async function run(withExtension, features = [], extra = {}) {
       const target = await browser.waitForTarget(
         (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
       );
+      await closeWelcome(browser, EXT);
       if (features.length || extra.xTheme) {
         const worker = await target.worker();
         const on = Object.fromEntries(features.map((id) => [id, true]));

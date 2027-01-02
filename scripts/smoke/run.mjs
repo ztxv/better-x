@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { page as fixture, featuresPage, FEATURE_POSTS, ELON } from './fixture.mjs';
-import { editionOf } from './edition.mjs';
+import { closeWelcome, editionOf } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
@@ -53,11 +53,13 @@ const browser = await puppeteer.launch({
 const worker = await browser.waitForTarget(
   (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
 );
+const welcomed = await closeWelcome(browser, EXT);
 const extId = new URL(worker.url()).host;
 const sw = await worker.worker();
 const swErrors = [];
 sw.on('console', (m) => m.type() === 'error' && swErrors.push(m.text()));
 console.log('extension', extId);
+check('a fresh install opens the welcome page, once', welcomed);
 
 let theme = 'light';
 async function openX({ path = '/home', body = () => fixture(theme), controls = 7 } = {}) {
@@ -189,6 +191,9 @@ check(
   await waitText(page, '#bx-chip', /Downloaded/),
   await text(page, '#bx-chip'),
 );
+// `text` reads hidden text too; `innerText` is what a person sees.
+const chipShown = await page.$eval('#bx-chip', (chip) => chip.innerText.trim());
+check('the chip says Downloaded alone, without "Saved"', chipShown === 'Downloaded', chipShown);
 const photoName = 'TheEllenShow_440322224407314432_1.jpg';
 check(
   'photo file saved at original resolution',
@@ -1260,7 +1265,7 @@ await panel.click('.customize .slider-reset');
 check('the reset button returns it to its default', await waitWidth('700px'), await primaryWidth());
 check(
   'the slider is stored as a number, within its range',
-  await ui.settings().then((v) => v.values['appearance.timelineWidth'] === 700 && v.version === 7),
+  await ui.settings().then((v) => v.values['appearance.timelineWidth'] === 700 && v.version === 8),
 );
 await panel.click('.customize .setting-toggle input');
 check(
@@ -1396,12 +1401,16 @@ check(
     ].every((l) => t.includes(l));
   }),
 );
+// Headless Chrome cancels the Save As window by itself, so this checks the download it falls back to.
+await panel.evaluate(() => {
+  window.showSaveFilePicker = undefined;
+});
 await clickDialog('Export customization settings');
 const exported = async () => {
   for (let i = 0; i < 80; i++) {
     const name = fs
       .readdirSync(DL)
-      .find((f) => /^better-x-settings-\d{4}-\d{2}-\d{2}\.json$/.test(f));
+      .find((f) => /^better-x-customizations-\d{4}-\d{2}-\d{2}\.json$/.test(f));
     if (name) return name;
     await sleep(100);
   }
@@ -1410,7 +1419,7 @@ const exported = async () => {
 const exportName = await exported();
 const exportedData = exportName && JSON.parse(fs.readFileSync(path.join(DL, exportName), 'utf8'));
 check(
-  'Export writes better-x-settings-DATE.json with the switches, numbers, look and preferences, and nothing else',
+  'Export writes better-x-customizations-DATE.json with the switches, numbers, look and preferences, and nothing else',
   exportedData?.format === 'better-x-settings' &&
     exportedData.version === 3 &&
     exportedData.features['cleanup.hideAds'] === true &&
@@ -1440,10 +1449,11 @@ await importFile(JSON.stringify(exportedData), 'import-1.json');
 await panel.waitForSelector('.backup-preview');
 check(
   'Import previews what the file holds, merge selected, and has changed nothing yet',
-  (await panel.$eval(
-    '.backup-preview',
-    (n) => /21 settings found/.test(n.textContent) && /21 recognized/.test(n.textContent),
-  )) &&
+  (await panel.$eval('.backup-preview', (n) => {
+    // Everything in the file is recognized. How many that is differs between the editions.
+    const found = /(\d+) settings found/.exec(n.textContent)?.[1];
+    return Number(found) >= 14 && n.textContent.includes(`${found} recognized`);
+  })) &&
     (await panel.$eval('.backup-modes input', (n) => n.checked)) &&
     Object.keys((await settingsNow()).features).length === 0,
 );
@@ -1508,7 +1518,7 @@ for (const [contents, message] of [
     JSON.stringify({ format: 'better-x-settings', version: 99, features: {} }),
     new RegExp(`newer ${EDITION.name}`),
   ],
-  [JSON.stringify({ format: 'better-x', version: 1, bookmarks: [] }), /Library backup/],
+  [JSON.stringify({ format: 'better-x', version: 1, bookmarks: [] }), /bookmarks backup/],
   [
     JSON.stringify({
       format: 'better-x-settings',

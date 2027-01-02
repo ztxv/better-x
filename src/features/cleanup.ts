@@ -2,7 +2,7 @@
  * Selectors and icon paths adapted from Control Panel for Twitter (MIT, Copyright (c) 2019,
  * Jonny Buchanan). See THIRD_PARTY_NOTICES.md.
  */
-import { cellWhere, hide, links, onRoute, POST, PRIMARY_COLUMN } from './css';
+import { among, cellWhere, hide, links, onRoute, POST, PRIMARY_COLUMN } from './css';
 import { definitions } from './define';
 import type { ToggleFeature } from './types';
 
@@ -63,7 +63,7 @@ export const CLEANUP_FEATURES: readonly ToggleFeature[] = [
         'a[href^="/i/premium"]',
         'div > a[href^="/i/premium"]',
         'div > div > a[href^="/i/premium"]',
-      ].map((link) => `${PROFILE} ${PRIMARY_COLUMN} nav + div:has(> ${link})`),
+      ].map((link) => among(`${PROFILE} ${PRIMARY_COLUMN} nav + div`, `:has(> ${link})`)),
     ),
     ['subscribe', 'blue', 'analytics', 'upgrade'],
   ),
@@ -75,8 +75,8 @@ export const CLEANUP_FEATURES: readonly ToggleFeature[] = [
       // The purple Subscribe button on a profile, matched by its border colour as Control Panel does.
       `${PROFILE} [role="button"][style*="border-color: rgb(201, 54, 204)"]`,
       `${PROFILE} a[href$="/creator-subscriptions/subscriptions"]`,
-      `${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/superfollows"])`,
-      `${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/subscriptions"])`,
+      among(`${PROFILE} ${PRIMARY_COLUMN} nav div`, ':has(> a[href$="/superfollows"])'),
+      among(`${PROFILE} ${PRIMARY_COLUMN} nav div`, ':has(> a[href$="/subscriptions"])'),
       `${FOCUSED_POST} [data-testid$="-subscribe"]`,
       '[data-testid="Dropdown"] > [data-testid="subscribe"]',
       '[data-testid="sheetDialog"] > [data-testid="subscribe"]',
@@ -88,7 +88,7 @@ export const CLEANUP_FEATURES: readonly ToggleFeature[] = [
     'hideVerifiedFollowersTab',
     'Hide the Verified Followers tab',
     'Remove the Verified Followers tab from follower lists. Opening its address directly still works.',
-    hide(`${PROFILE} ${PRIMARY_COLUMN} nav div:has(> a[href$="/verified_followers"])`),
+    hide(among(`${PROFILE} ${PRIMARY_COLUMN} nav div`, ':has(> a[href$="/verified_followers"])')),
     ['premium', 'blue', 'followers'],
   ),
 ];

@@ -11,7 +11,7 @@ import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { editionOf } from './edition.mjs';
+import { closeWelcome, editionOf } from './edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXT = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3'));
@@ -80,6 +80,7 @@ const POPUP = { popup: 'compact.html', panelOnClick: false };
 
 let browser = await launch();
 let { sw, extId } = await connect(browser);
+await closeWelcome(browser, EXT);
 
 /* ----------------------------------------------------------------- default and switching */
 let [ok, seen] = await waitToolbar(sw, SIDE);
@@ -125,9 +126,12 @@ fs.writeFileSync(
   }),
 );
 await (await sp.$('.library-view input[type="file"]')).uploadFile(library);
-await sp.waitForFunction(() => document.querySelectorAll('.bookmark-item').length >= 60, {
-  timeout: 15000,
-});
+await sp.waitForFunction(
+  () => document.querySelector('.list-head span')?.textContent === '60 bookmarks',
+  {
+    timeout: 15000,
+  },
+);
 check('the test library loads (60 posts, 4 with older download history)', true);
 
 // Choose Popup in the real Settings dialog.
@@ -161,16 +165,27 @@ check(
 await sp.keyboard.press('Escape');
 
 /* ------------------------------------------------------------------------ the real popup */
-await sw.evaluate(() => chrome.action.openPopup());
-const popupTarget = await browser.waitForTarget((t) => t.url().endsWith('/compact.html'), {
-  timeout: 10000,
-});
-const popup = (await popupTarget.page()) ?? (await popupTarget.asPage());
-watch(popup);
-await popup.waitForSelector('.app-shell[data-mode="popup"]');
-await popup.waitForFunction(() => document.querySelectorAll('.bookmark-item').length >= 60, {
-  timeout: 15000,
-});
+const openPopup = async () => {
+  await sw.evaluate(() => chrome.action.openPopup());
+  const target = await browser.waitForTarget((t) => t.url().endsWith('/compact.html'), {
+    timeout: 10000,
+  });
+  const page = (await target.page()) ?? (await target.asPage());
+  watch(page);
+  await page.waitForSelector('.app-shell[data-mode="popup"]');
+  await page.waitForFunction(
+    () => document.querySelector('.list-head span')?.textContent === '60 bookmarks',
+    { timeout: 15000 },
+  );
+  return page;
+};
+let popup = await openPopup();
+/** Chrome closes the popup when a tab takes the focus, so coming back to it opens it again. */
+const backToPopup = async () => {
+  await sleep(200);
+  if (popup.isClosed()) popup = await openPopup();
+  else await popup.bringToFront();
+};
 const geometry = () =>
   popup.evaluate(() => ({
     width: innerWidth,
@@ -216,9 +231,12 @@ await popup.evaluate(() => {
   i.select();
 });
 await popup.keyboard.press('Backspace');
-await popup.waitForFunction(() => document.querySelectorAll('.bookmark-item').length >= 60, {
-  timeout: 5000,
-});
+await popup.waitForFunction(
+  () => document.querySelector('.list-head span')?.textContent === '60 bookmarks',
+  {
+    timeout: 5000,
+  },
+);
 
 // Customize in the popup: every setting present, switches and sliders work, and it syncs.
 await popup.click('#customize-tab');
@@ -280,7 +298,8 @@ check('...and its slider', (await sp.$eval('.customize .slider', (i) => i.value)
 // And the other way.
 await find(sp, 'Hide Jobs');
 await sp.click('.customize .setting-toggle input');
-await popup.bringToFront();
+await backToPopup();
+await popup.click('#customize-tab');
 await find(popup, 'Hide Jobs');
 await popup.waitForFunction(
   () => !document.querySelector('.customize .setting-toggle input').checked,
@@ -355,11 +374,11 @@ check('...and the side panel itself never scrolls sideways', overflow);
 await sp.setViewport({ width: 400, height: 900 });
 
 // Back to the side panel from inside the popup: never trapped in a mode.
+await backToPopup();
 check(
   'the popup has an “Open in side panel” action',
   !!(await popup.$('button[aria-label="Open in side panel"]')),
 );
-await popup.bringToFront();
 await chooseOpenAs(popup, 'Side panel');
 await popup.screenshot({ path: path.join(OUT, 'popup-settings.png') });
 [ok, seen] = await waitToolbar(sw, SIDE);

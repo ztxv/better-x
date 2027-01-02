@@ -16,10 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const DIR = path.resolve(process.argv[2] ?? path.join(ROOT, '.output/chrome-mv3-store'));
 
 const PERMISSIONS = ['activeTab', 'downloads', 'sidePanel', 'storage'];
-const HOSTS = [
-  'https://pbs.twimg.com/*',
-  'https://video.twimg.com/*',
-];
+const HOSTS = ['https://pbs.twimg.com/*', 'https://video.twimg.com/*'];
 const X_PAGES = ['https://twitter.com/*', 'https://x.com/*'];
 
 /** Words that only the excluded features use. */

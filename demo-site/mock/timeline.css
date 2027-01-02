@@ -1,6 +1,6 @@
 /*
  * The simulated timeline's look: a dark ("Lights out") X-shaped page. Colors are variables so a
- * Better X theme can repaint it: the engine's themeVars() writes --bx-t-* under
+ * Better Xtension theme can repaint it: the engine's themeVars() writes --bx-t-* under
  * html[data-bx-theme], and the block below maps them onto this page's surfaces. On x.com the same
  * tokens go onto X's own class names instead (src/themes/surfaces.ts).
  */
@@ -97,7 +97,7 @@ main[data-testid='primaryColumn'] { flex: 1 1 600px; max-width: 600px; min-width
 [role='tab'][aria-selected='true'] { color: var(--text); font-weight: 700; }
 [role='tab'][aria-selected='true']::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 56px; height: 4px; border-radius: 2px; background: var(--accent); transform: translateX(-50%); }
 .manage { display: grid; place-items: center; width: 52px; color: var(--muted); }
-.pill { position: absolute; top: 64px; left: 50%; margin-left: -64px; width: 128px; text-align: center; padding: 8px 0; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.pill { position: absolute; top: 64px; left: 62%; margin-left: -64px; width: 128px; text-align: center; padding: 8px 0; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
 
 .composer { display: flex; gap: 12px; padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
 .composer-main { flex: 1; min-width: 0; }
@@ -128,7 +128,7 @@ svg.verified .tick { fill: none; stroke: #fff; stroke-width: 2; }
 [data-testid='tweetText'] .strong { font-weight: 700; font-style: italic; }
 .mention { color: var(--mention); }
 .media { position: relative; margin-bottom: 10px; }
-.photo { aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--border); background: radial-gradient(circle at 70% 78%, #ffd38a 0 6%, transparent 7%), linear-gradient(180deg, #f7b26a 0%, #e97e5f 38%, #6c4b7f 62%, #1f3557 63%, #152842 100%); }
+.photo { aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--border); background: #6b4379 url('harbor.jpg') center / cover; }
 .edit-image { position: absolute; right: 10px; bottom: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 13px; font-weight: 600; }
 .card-link { display: block; margin-bottom: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; }
 .card-link b { display: block; }
@@ -187,7 +187,11 @@ html[data-bx-layout='narrow'] .post-btn, html[data-bx-layout='narrow'] .dm-drawe
 html[data-bx-layout='narrow'] .fab { display: grid; }
 html[data-bx-layout='narrow'] .composer { display: none; }
 html[data-bx-layout='narrow'] article[data-testid='tweet'] { padding-inline: 12px; }
-html[data-bx-layout='narrow'] .pill { top: 60px; }
+/* On a phone it would sit on the first post's name. */
+html[data-bx-layout='narrow'] .pill { display: none; }
 html[data-bx-layout='narrow'] [role='group'] { margin-left: -4px; }
 html[data-bx-layout='narrow'] [role='group'] button, html[data-bx-layout='narrow'] [role='group'] a { padding: 6px 3px; gap: 2px; font-size: 12px; }
 html[data-bx-layout='narrow'] [role='group'] svg { width: 16px; height: 16px; }
+/* Room for the Save button: the row's least useful parts go first. */
+html[data-bx-layout='narrow'] [role='group'] [data-testid='bookmark'], html[data-bx-layout='narrow'] [role='group'] [data-testid='share'] { display: none; }
+html[data-bx-layout='narrow'] .pip { left: 24px; min-width: 16px; width: 16px; height: 16px; padding: 0; }
