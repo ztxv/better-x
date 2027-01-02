@@ -145,19 +145,19 @@ async function setup() {
 
   // The feed, top to bottom. "Who to follow" is four pieces of page and one thing to lose.
   const piece = Object.fromEntries(FILM.pieces.before.map((one) => [one.name, one]));
-  const module = ['Who to follow', 'River Chen', 'Noor Haddad', 'Show more'];
+  const module = ['Who to follow', 'Crypto Kyle', 'Growth Guru', 'Show more'];
   const feed = [
-    ['Lena Fischer'],
-    ['Priya Raman'],
+    ['vale'],
+    ['ztxv'],
     ['Nimbus Notes', 0],
-    ['Mika Sato'],
+    ['tigris'],
     ['Get verified', 1],
-    ['Ada Okafor'],
+    ['atlas'],
     [module, 2],
-    ['Sam Reyes'],
-    ['Jordan Vale', 3],
-    ['Tomas Berg'],
-    ['Priya Raman'],
+    ['nullboy'],
+    ['yoru', 3],
+    ['marlin'],
+    ['ztxv'],
   ];
   row.list = [];
   let y = 0;
@@ -182,7 +182,7 @@ async function setup() {
     });
     y -= H + 0.16;
   }
-  const ada = piece['Ada Okafor'];
+  const ada = piece['atlas'];
   row.ada = {
     h: ada.h / 100,
     save: [(ada.save.x - 299) / 100, (ada.h / 2 - ada.save.y) / 100],

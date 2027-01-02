@@ -364,10 +364,10 @@
   syncStrip();
 
   /* ================================================================ library */
-  // The made-up people's portraits and photos, which the extension would load from X.
-  var FACES = { priyabuilds: 'priya', nimbusnotes: 'nimbus', adaokafor: 'ada', mikasato: 'mika', samreyes: 'sam', jordanvale: 'jordan', lenafischer: 'lena', tomasberg: 'tomas' };
-  var PICTURES = { adaokafor: 'harbor', tomasberg: 'ridge' };
-  function face(d) { return FACES[d.authorHandle] ? '<img class="bm-face" alt="" src="mock/avatars/' + FACES[d.authorHandle] + '.svg">' : ''; }
+  // The timeline's portraits and photos, which the extension would load from X.
+  var FACES = { ztxvz: 'ztxv', nimbusnotes: 'nimbus', atlasgetsup_4am: 'atlas', tigris_yells: 'tigris', nullboy_ships: 'nullboy', yoru_no_sleep: 'yoru', solana: 'solana', M4rlin1805_: 'marlin', vale_9stepskin: 'vale', tyesn_dev: 'tye', jack: 'jack' };
+  var PICTURES = { atlasgetsup_4am: 'harbor', M4rlin1805_: 'predictions', tyesn_dev: 'button' };
+  function face(d) { return FACES[d.authorHandle] ? '<img class="bm-face" alt="" src="mock/avatars/' + FACES[d.authorHandle] + '.jpg">' : ''; }
   function picture(d) { return PICTURES[d.authorHandle] ? '<img class="bm-photo" alt="" src="mock/photos/' + PICTURES[d.authorHandle] + '.jpg">' : ''; }
   function renderLibrary() {
     var q = $('lsearch').value.trim().toLowerCase();

@@ -2,7 +2,7 @@
  * The real Store build in Chrome, on a simulated timeline, for the store images and the video.
  *
  * Chrome loads `.output/chrome-mv3-store` and opens https://x.com/home, which is answered with the
- * demo site's timeline (made-up people and posts). Pictures come from a small server on this
+ * demo site's timeline (nearly all made up). Pictures come from a small server on this
  * computer that stands in for pbs.twimg.com, so saving and downloading really happen and nothing
  * is fetched from X. What is added, hidden, saved or recolored is the extension doing it; the
  * simulated page reads its theme colors from the extension's own theme variables.
@@ -42,13 +42,13 @@ export const launchPlain = (viewport, flags = []) =>
     defaultViewport: viewport,
   });
 
-/** The made-up posts' photos and portraits, by the address X's own would have. */
+/** The demo posts' photos and portraits, by the address X's own would have. */
 const IMAGES = Object.fromEntries(
   ['photos', 'avatars'].flatMap((folder) =>
     fs.readdirSync(path.join(ROOT, 'demo-site/mock', folder)).map((file) => [
       `/${folder === 'photos' ? 'media' : 'profile_images'}/bx${path.parse(file).name}`,
       {
-        type: file.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg',
+        type: 'image/jpeg',
         body: fs.readFileSync(path.join(ROOT, 'demo-site/mock', folder, file)),
       },
     ]),
@@ -109,7 +109,7 @@ function pageFiles({ aside, style }) {
         `src="https://pbs.twimg.com/media/bx' + name + '?format=jpg&name=medium"`,
       )
       .replace(
-        /avatars\/(' \+ p\.face \+ '|\w+)\.svg/g,
+        /avatars\/(' \+ p\.face \+ '|\w+)\.jpg/g,
         'https://pbs.twimg.com/profile_images/bx$1',
       );
   return {

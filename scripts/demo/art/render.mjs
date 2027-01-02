@@ -1,6 +1,6 @@
 /**
- * Renders the demo feed's photos from the shaders beside this file, and draws its portraits, so
- * nothing on the site is a picture of a real place or person. Needs ffmpeg.
+ * Renders the demo feed's harbor photo from the shader beside this file, so it is no real place.
+ * Needs ffmpeg.
  *
  *   CHROME_PATH=... node scripts/demo/art/render.mjs
  */
@@ -15,7 +15,6 @@ const OUT = path.resolve(HERE, '../../../demo-site/mock');
 const [W, H, TILE] = [1600, 900, 100];
 const read = (file) => fs.readFileSync(path.join(HERE, file), 'utf8');
 
-execFileSync('node', [path.join(HERE, 'avatars.mjs'), path.join(OUT, 'avatars')]);
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH,
   headless: true,
@@ -27,7 +26,7 @@ const browser = await puppeteer.launch({
   ],
   defaultViewport: { width: W, height: H },
 });
-for (const name of ['harbor', 'ridge']) {
+for (const name of ['harbor']) {
   const page = await browser.newPage();
   await page.setContent(
     `<body style="margin:0"><canvas width="${W}" height="${H}" style="display:block"></canvas>`,

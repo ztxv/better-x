@@ -12,7 +12,7 @@ export const LAST = 'ember';
 export async function capture(out) {
   fs.mkdirSync(out, { recursive: true });
   // Tall enough that nothing has to be scrolled to be photographed.
-  const s = await openSession({ width: 1280, height: 2600, scale: 3 });
+  const s = await openSession({ width: 1280, height: 2800, scale: 3 });
   const film = { pieces: {}, sheets: [], library: [] };
   const { page } = s;
   const shot = async (from, name, clip) => {
@@ -141,14 +141,13 @@ export async function capture(out) {
     await theme(LAST);
     await page.mouse.move(2, 2);
     film.pieces.after = await film_cells('after');
-    for (const name of ['Priya Raman', 'Lena Fischer', 'Tomas Berg', 'Sam Reyes'])
-      await s.save(name);
+    for (const name of ['ztxv', 'vale', 'marlin', 'nullboy']) await s.save(name);
     // The photo is downloaded too, from the button beside its save icon.
-    await s.save('Ada Okafor', { keepMenu: true });
+    await s.save('atlas', { keepMenu: true });
     await page.hover('.bx-chip-action'); // keeps the offer open while it is photographed
     await sleep(250);
     const ada = async (name) => {
-      const cell = (await cells()).find((c) => c.name === 'Ada Okafor');
+      const cell = (await cells()).find((c) => c.name === 'atlas');
       const { save, name: _, ...clip } = cell;
       const button = await page.evaluate(() => {
         const box = document.querySelector('.bx-chip-action')?.getBoundingClientRect();

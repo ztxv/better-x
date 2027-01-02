@@ -55,7 +55,8 @@ position: the display tilting up, the feed losing its junk, and the stack of the
 With reduced motion each scene is shown already finished. `app.js` runs the demo, and its
 `STORE_URL` turns every "Try it" button into "Add to Chrome" once the extension is published.
 
-The photos and portraits in the timeline are drawn by the scripts in `scripts/demo/art/`.
+The harbor photo in the timeline is drawn by `scripts/demo/art/`. The other pictures and the profile
+pictures were supplied for the site and aren't covered by the repository's license. `mock/timeline.js` says which posts are real.
 
 `assets/better-xtension.mp4` is a smaller copy of
 the promo video; after re-rendering that one, make it again:
@@ -67,13 +68,13 @@ ffmpeg -i docs/store/video/better-xtension-promo.mp4 -vf scale=1280:-2 -c:v libx
 
 ## What's real and what's simulated
 
-| Real (from the extension's source)                                          | Simulated                                                       |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Every setting's title, description, group and CSS (`src/features/`)         | The timeline, its accounts, posts, ads and trends (all made up) |
-| How settings combine into one stylesheet (same logic as `features/host.ts`) | Hide For You and the Twitter tab title (two small shims)        |
-| Quick setups and Undo (`presetPatch`)                                       | The library: saved posts live in the page, not IndexedDB        |
-| Theme tokens and contrast warnings (`deriveTokens`, `contrastWarnings`)     | Theme colors mapped onto the mock page's own CSS variables      |
-| Post extraction when you click Save (`extractPost`)                         | Downloads (not shown)                                           |
+| Real (from the extension's source)                                          | Simulated                                                  |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Every setting's title, description, group and CSS (`src/features/`)         | The timeline and nearly all of its accounts, posts and ads |
+| How settings combine into one stylesheet (same logic as `features/host.ts`) | Hide For You and the Twitter tab title (two small shims)   |
+| Quick setups and Undo (`presetPatch`)                                       | The library: saved posts live in the page, not IndexedDB   |
+| Theme tokens and contrast warnings (`deriveTokens`, `contrastWarnings`)     | Theme colors mapped onto the mock page's own CSS variables |
+| Post extraction when you click Save (`extractPost`)                         | Downloads (not shown)                                      |
 
 Settings that only do something through live x.com behavior (dragging
 photos, for example) are listed with an "x.com only" tag and can't be turned on.

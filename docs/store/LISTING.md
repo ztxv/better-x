@@ -53,7 +53,7 @@ Better Xtension is an independent project. It is not affiliated with, endorsed b
 | Small promo tile, 440 × 280    | `promo-440x280.png`                                                                                                                   |
 | Marquee promo tile, 1400 × 560 | `marquee-1400x560.png`                                                                                                                |
 
-The images and the video show the real extension on a simulated timeline with made-up people and posts.
+The images and the video show the real extension on a simulated timeline. The people and posts are made up, apart from the developer's own account (@ztxvz).
 
 **Promo video:** the field takes a YouTube link, so upload `docs/store/video/better-xtension-promo.mp4` to YouTube first (30 seconds, thumbnail `youtube-thumbnail.png`; the MP4 is too large to keep in the repository). It is optional and can be added later. Regenerate with `npm run build:store && node scripts/store/video/render.mjs video`. Text for YouTube:
 
@@ -68,7 +68,7 @@ No account. No tracking. Your library stays in your browser.
 
 Source code: https://github.com/ztxv/better-x
 
-The posts, people and ads in this video are made up. Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
+The posts, people and ads in this video are made up, apart from the developer's own account. Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
 ```
 
 **Homepage URL:** https://better-x-extension.vercel.app/ · **Support URL:** https://github.com/ztxv/better-x/issues

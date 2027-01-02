@@ -29,7 +29,7 @@ A private, local-first Chrome extension for X. Save any post into a searchable l
   <img src="docs/screenshots/demo.png" width="820" alt="A simulated X timeline with the Clean quick setup on, next to the panel">
 </p>
 
-<p align="center"><sub>Screenshots of the demo site. Its timeline is simulated: the accounts, posts, ads and trends are made up.</sub></p>
+<p align="center"><sub>Screenshots of the demo site. Its timeline is simulated: apart from @ztxvz and two real posts, the accounts, posts, ads and trends are made up.</sub></p>
 
 ---
 

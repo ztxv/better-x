@@ -1,5 +1,5 @@
 /*
- * The simulated timeline's own behavior: it renders the made-up posts, keeps the <html> layout
+ * The simulated timeline's own behavior: it renders the posts, keeps the <html> layout
  * attributes Better Xtension's runtime would set on x.com, and exposes a tiny API to the demo page.
  * Saving runs the extension's real post extractor (BetterXEngine.extractPost) on the post's
  * markup, the same function the extension calls on x.com.
@@ -38,7 +38,8 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
   };
   var fmtDate = function (iso) {
-    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    var old = iso < '2026' ? { year: 'numeric' } : {};
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC', ...old });
   };
 
   function actionRow(p) {
@@ -58,21 +59,22 @@
 
   function article(p) {
     var url = 'https://x.com/' + p.handle + '/status/' + p.id;
-    var date = new Date(Number((BigInt(p.id) >> 22n) + BigInt(EPOCH))).toISOString();
+    // The very first posts are older than Snowflake ids.
+    var date = p.date || new Date(Number((BigInt(p.id) >> 22n) + BigInt(EPOCH))).toISOString();
     var social = p.social
       ? '<div data-testid="socialContext" class="social">' + icon(REPOST_ICON) + '<span>' + esc(p.social) + '</span></div>'
       : '';
     return (
       '<article data-testid="tweet" tabindex="0" aria-label="Post by ' + esc(p.name) + '">' + social +
       '<div class="p-grid">' +
-      '<div data-testid="Tweet-User-Avatar"><img class="av" src="avatars/' + p.face + '.svg" alt=""></div>' +
+      '<div data-testid="Tweet-User-Avatar"><img class="av" src="avatars/' + p.face + '.jpg" alt=""></div>' +
       '<div class="p-body">' +
       '<div class="p-head"><div data-testid="User-Name"><a href="https://x.com/' + p.handle + '" class="name">' + esc(p.name) + (p.verified ? VERIFIED : '') + '</a>' +
       '<span class="handle">@' + p.handle + '</span><span class="dot">·</span>' +
       '<a href="' + url + '" class="when"><time datetime="' + date + '">' + (p.ad ? 'Ad' : fmtDate(date)) + '</time></a></div>' +
       (p.grokButton ? '<button type="button" aria-label="Grok actions" class="grok-actions">' + icon('M4 20L20 4M8 4h12v12') + '</button>' : '') +
       '</div>' +
-      '<div data-testid="tweetText" dir="auto">' + p.html + '</div>' +
+      (p.html ? '<div data-testid="tweetText" dir="auto">' + p.html + '</div>' : '') +
       (p.media || '') +
       actionRow(p) +
       '</div></div></article>'
@@ -83,53 +85,71 @@
     return '<div data-testid="cellInnerDiv"' + (extra || '') + '><div>' + inner + '</div></div>';
   };
 
-  var photo = function (name, alt) {
-    return '<div class="media"><a href="/photo/1"><div data-testid="tweetPhoto" class="photo"><img alt="' + alt + '" src="photos/' + name + '.jpg"></div></a></div>';
+  var photo = function (name, alt, shape) {
+    return '<div class="media"><a href="/photo/1"><div data-testid="tweetPhoto" class="photo"' + (shape ? ' style="aspect-ratio:' + shape + '"' : '') + '><img alt="' + alt + '" src="photos/' + name + '.jpg"></div></a></div>';
   };
 
+  // ztxv is the developer. Solana's and jack's posts are real ones, word for word, with the counts
+  // that are known. Everyone else is made up.
   var POSTS = [
     {
-      id: idAt('2026-11-21T15:42:00Z', 1), name: 'Priya Raman', handle: 'priyabuilds', face: 'priya', verified: true,
-      html: '<span>Shipped dark mode for our docs today. It took 40 minutes. Then we spent three days arguing about the exact gray.</span>',
-      counts: ['48', '112', '1.9K', '64K', '210'],
+      id: idAt('2027-01-02T04:20:00Z', 1), name: 'ztxv', handle: 'ztxvz', face: 'ztxv', verified: true,
+      html: '<span>got tired of my timeline so i fixed it myself. no ads, no grok, twelve themes. meet better xtension</span>',
+      counts: ['42', '180', '2.1K', '69K', '420'],
     },
     {
-      id: idAt('2026-11-21T13:05:00Z', 2), name: 'Nimbus Notes', handle: 'nimbusnotes', face: 'nimbus', ad: true,
+      id: idAt('2027-01-01T13:05:00Z', 2), name: 'Nimbus Notes', handle: 'nimbusnotes', face: 'nimbus', ad: true,
       html: '<span>Your notes, finally in one place. Try Nimbus free for 30 days at nimbus.example.</span>',
       counts: ['3', '9', '41', '220K', '1'],
     },
     {
-      id: idAt('2026-11-20T19:17:00Z', 3), name: 'Ada Okafor', handle: 'adaokafor', face: 'ada', verified: true,
+      id: idAt('2026-12-31T19:17:00Z', 3), name: 'atlas', handle: 'atlasgetsup_4am', face: 'atlas', verified: true,
       html: '<span>Morning light over the harbor before anyone else was awake. </span><a href="/hashtag/photography" class="mention">#photography</a>',
       media: photo('harbor', 'Sailboats on a still harbor at sunrise'),
       counts: ['86', '240', '3.4K', '91K', '512'],
     },
     {
-      id: idAt('2026-11-20T11:30:00Z', 4), name: 'Mika Sato', handle: 'mikasato', face: 'mika', social: 'Theo Lindqvist reposted',
-      html: '<span>Reminder that you are allowed to close the app.</span>',
+      id: idAt('2026-12-31T11:30:00Z', 4), name: 'tigris', handle: 'tigris_yells', face: 'tigris', social: 'ztxv reposted',
+      html: '<span>REMINDER THAT YOU ARE ALLOWED TO CLOSE THE APP</span>',
       counts: ['220', '4.1K', '22K', '1.2M', '3K'],
     },
     {
-      id: idAt('2026-11-19T21:02:00Z', 5), name: 'Sam Reyes', handle: 'samreyes', face: 'sam', grokButton: true,
+      id: idAt('2026-12-30T21:02:00Z', 5), name: 'nullboy', handle: 'nullboy_ships', face: 'nullboy', grokButton: true,
       html: '<span class="strong">Hot take:</span><span> bookmarks are a graveyard. Saving is easy. Finding it again six months later is the hard part.</span>',
       counts: ['301', '95', '2.2K', '140K', '880'],
     },
     {
-      id: idAt('2026-11-19T16:44:00Z', 6), name: 'Jordan Vale', handle: 'jordanvale', face: 'jordan',
-      html: '<span>I asked an AI to plan my week and it scheduled nine hours of “deep work” on Saturday.</span>',
+      id: idAt('2026-12-30T16:44:00Z', 6), name: 'yoru', handle: 'yoru_no_sleep', face: 'yoru',
+      html: '<span>asked an AI to plan my week and it scheduled nine hours of “deep work” on a saturday</span>',
       media: '<a href="/i/grok/share/demo-chat" class="card-link"><b>Shared chat</b><span>A conversation about planning a week</span></a>',
       counts: ['57', '33', '870', '48K', '19'],
     },
     {
-      id: idAt('2026-11-18T09:12:00Z', 7), name: 'Lena Fischer', handle: 'lenafischer', face: 'lena', verified: true,
-      html: '<span>Wrote up how we cut our build from 11 minutes to 90 seconds. Mostly by deleting things. Thread below.</span>',
+      id: idAt('2027-01-01T14:05:00Z', 7), name: 'Solana', handle: 'solana', face: 'solana', verified: true,
+      html: '<span>Big year</span>',
+      counts: ['701', '627', '4.3K', '', ''],
+    },
+    {
+      id: idAt('2027-01-02T01:40:00Z', 8), name: 'marlin', handle: 'M4rlin1805_', face: 'marlin',
+      html: '<span>My 2027 predictions:</span>',
+      media: photo('predictions', 'A cat betting a mountain of chips on “nothing ever happens” and one chip on “something happens”', '1360 / 906'),
+      counts: ['14', '427', '8.2K', '96K', '1.1K'],
+    },
+    {
+      id: idAt('2026-12-29T09:12:00Z', 9), name: 'vale', handle: 'vale_9stepskin', face: 'vale', verified: true,
+      html: '<span>deleted half the codebase. the build went from 11 minutes to 90 seconds. no further questions.</span>',
       counts: ['39', '410', '2.7K', '77K', '1.4K'],
     },
     {
-      id: idAt('2026-11-17T07:20:00Z', 8), name: 'Tomas Berg', handle: 'tomasberg', face: 'tomas',
-      html: '<span>Four hours up. The fog cleared for exactly one photo.</span>',
-      media: photo('ridge', 'A snowy peak above the clouds'),
-      counts: ['31', '128', '1.8K', '39K', '260'],
+      id: idAt('2026-12-31T20:15:00Z', 10), name: 'Tye', handle: 'tyesn_dev', face: 'tye', verified: true,
+      html: '',
+      media: photo('button', 'One AI lab presses the red button on a bomb while two others watch', '1460 / 720'),
+      counts: ['88', '512', '6.9K', '310K', '740'],
+    },
+    {
+      id: '20', date: '2006-03-21T20:50:14.000Z', name: 'jack', handle: 'jack', face: 'jack', verified: true,
+      html: '<span>just setting up my twttr</span>',
+      counts: ['', '', '', '', ''],
     },
   ];
 
@@ -142,8 +162,8 @@
     }
     if (i === 3) {
       html += cell('<h2 role="heading" class="module-h">Who to follow</h2>');
-      html += cell('<div data-testid="UserCell" class="user"><img class="av" src="avatars/river.svg" alt=""><div><b>River Chen</b><span>@riverchen · Makes maps of places that don’t exist</span></div><button type="button" class="btn-light">Follow</button></div>');
-      html += cell('<div data-testid="UserCell" class="user"><img class="av" src="avatars/noor.svg" alt=""><div><b>Noor Haddad</b><span>@noorhaddad · Type designer</span></div><button type="button" class="btn-light">Follow</button></div>');
+      html += cell('<div data-testid="UserCell" class="user"><img class="av" src="avatars/kyle.jpg" alt=""><div><b>Crypto Kyle</b><span>@kyle_dms_open · DM me for the signal</span></div><button type="button" class="btn-light">Follow</button></div>');
+      html += cell('<div data-testid="UserCell" class="user"><img class="av" src="avatars/guru.jpg" alt=""><div><b>Growth Guru</b><span>@growthguru_10x · I read 400 books a year</span></div><button type="button" class="btn-light">Follow</button></div>');
       html += cell('<a href="/i/connect_people" class="more">Show more</a>');
     }
   });

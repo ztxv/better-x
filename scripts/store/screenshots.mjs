@@ -4,8 +4,9 @@
  *   npm run build:store && node scripts/store/screenshots.mjs
  *
  * The pictures inside them are photographed by video/capture.mjs: the real extension on a simulated
- * timeline with made-up people and posts. Sizes are the Store's: five 1280 x 800 screenshots, a
- * 440 x 280 small tile and a 1400 x 560 marquee tile. REUSE=1 uses the last photographs again.
+ * timeline, where everyone but the developer is made up. Sizes are the Store's: five 1280 x 800
+ * screenshots, a 440 x 280 small tile and a 1400 x 560 marquee tile. REUSE=1 uses the last
+ * photographs again.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -107,7 +108,7 @@ const images = {
       small('<b>After</b>', { x: 658, y: 236, size: 27, color: '#0b6fb5' }) +
       card({ ...film.before }, { x: 40, y: 286, w: 588, h: 416, crop: HALF, inside: tags }) +
       card({ ...PAGE, file: sheetOf('off') }, { x: 652, y: 286, w: 588, h: 416, crop: HALF }) +
-      small('A simulated timeline: the people, posts and ads are made up.', {
+      small('A simulated timeline. Posts, people and ads are for demonstration.', {
         x: 44,
         y: 744,
         size: 18,
@@ -138,7 +139,7 @@ const images = {
         { x: 60, y: 392, size: 27 },
       ) +
       card(
-        film.pieces.saved.find((one) => one.name === 'Sam Reyes'),
+        film.pieces.saved.find((one) => one.name === 'nullboy'),
         { x: 56, y: 556, w: 690, h: 142, edge: '#33231d', style: 'transform:rotate(-2deg)' },
       ) +
       card(film.library.at(-1), {
