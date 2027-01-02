@@ -9,18 +9,19 @@
   'use strict';
 
   /**
-   * The Chrome Web Store page. Empty until the extension is approved: the buttons then say it is
-   * coming. Paste the address here and every one of them becomes an "Add to Chrome" link.
+   * The Chrome Web Store page. Empty until the extension is approved. Paste the address here and
+   * every "Try it" button becomes "Add to Chrome", and "Coming soon" goes away.
    */
   var STORE_URL = '';
-  if (STORE_URL)
-    document.querySelectorAll('[data-store]').forEach(function (soon) {
-      var link = document.createElement('a');
-      link.className = 'btn';
+  if (STORE_URL) {
+    document.querySelectorAll('[data-store] a').forEach(function (link) {
       link.href = STORE_URL;
-      link.textContent = 'Add to Chrome';
-      soon.replaceWith(link);
+      link.textContent = link.parentNode.dataset.store;
     });
+    document.querySelectorAll('[data-soon]').forEach(function (line) {
+      line.textContent = 'Free on the Chrome Web Store.';
+    });
+  }
 
   var E = window.BetterXEngine;
   var registry = E.featureRegistry;
@@ -42,8 +43,6 @@
     return !SHIMMED[def.id] && (!hasCss(def) || def.id === 'posts.dragPhotos');
   };
 
-  $('fact-count').textContent = FEATURES.length;
-  $('fact-themes').textContent = E.THEMES.length;
   $('fsearch').placeholder = 'Search ' + FEATURES.length + ' settings';
 
   /* ================================================================ state */
@@ -103,25 +102,8 @@
     mockWin.bxMock.refresh();
   }
 
-  /* ================================================================ the page wears the theme */
+  /* ================================================================ the theme picker */
   var LIGHTS_OUT = { id: null, title: 'Lights out', description: 'X’s own black', seed: E.LIGHTS_OUT_SEED };
-  function luminance(hex) {
-    var c = [1, 3, 5].map(function (i) {
-      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  }
-  /** The big color blocks take the theme's accent, with whichever of ink and white reads on it. */
-  function paintField() {
-    var accent = (themeSeed() || LIGHTS_OUT.seed).accent;
-    var l = luminance(accent);
-    var dark = (l + 0.05) / (luminance('#0b0f14') + 0.05) >= 1.05 / (l + 0.05);
-    var root = document.documentElement.style;
-    root.setProperty('--field', accent);
-    root.setProperty('--on-field', dark ? '#0b0f14' : '#ffffff');
-    document.querySelector('meta[name="theme-color"]').content = accent;
-  }
   $('swatches').innerHTML = [LIGHTS_OUT].concat(E.THEMES).map(function (t) {
     return '<button type="button" class="sw" data-theme="' + (t.id || '') + '" style="--a:' + t.seed.bg + ';--b:' + t.seed.accent + '" aria-label="' + esc(t.title) + '" title="' + esc(t.title) + '"></button>';
   }).join('');
@@ -135,7 +117,6 @@
     });
     var def = E.THEMES.find(function (t) { return t.id === state.theme; });
     $('strip-name').textContent = state.theme === 'custom' ? 'Your theme' : (def || LIGHTS_OUT).title;
-    paintField();
   }
 
   /* ================================================================ timeline bridge */
@@ -383,6 +364,11 @@
   syncStrip();
 
   /* ================================================================ library */
+  // The made-up people's portraits and photos, which the extension would load from X.
+  var FACES = { priyabuilds: 'priya', nimbusnotes: 'nimbus', adaokafor: 'ada', mikasato: 'mika', samreyes: 'sam', jordanvale: 'jordan', lenafischer: 'lena', tomasberg: 'tomas' };
+  var PICTURES = { adaokafor: 'harbor', tomasberg: 'ridge' };
+  function face(d) { return FACES[d.authorHandle] ? '<img class="bm-face" alt="" src="mock/avatars/' + FACES[d.authorHandle] + '.svg">' : ''; }
+  function picture(d) { return PICTURES[d.authorHandle] ? '<img class="bm-photo" alt="" src="mock/photos/' + PICTURES[d.authorHandle] + '.jpg">' : ''; }
   function renderLibrary() {
     var q = $('lsearch').value.trim().toLowerCase();
     var items = library.filter(function (d) {
@@ -398,8 +384,8 @@
     if (!items.length) { $('lib').innerHTML = '<li class="lib-empty"><b>No bookmarks match</b>Try another word.</li>'; return; }
     $('lib').innerHTML = items.map(function (d) {
       var date = d.createdAt ? new Date(d.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
-      return '<li class="bm"><div class="bm-head"><b>' + esc(d.authorDisplayName || d.authorHandle) + '</b><span>@' + esc(d.authorHandle) + '</span><time datetime="' + esc(d.createdAt || '') + '">' + date + '</time></div>' +
-        '<p>' + esc(d.text) + '</p><div class="bm-foot"><span></span><button type="button" data-remove="' + esc(d.tweetId) + '">Remove bookmark</button></div></li>';
+      return '<li class="bm">' + face(d) + '<div class="bm-head"><b>' + esc(d.authorDisplayName || d.authorHandle) + '</b><span>@' + esc(d.authorHandle) + '</span><time datetime="' + esc(d.createdAt || '') + '">' + date + '</time></div>' +
+        '<p>' + esc(d.text) + '</p>' + picture(d) + '<div class="bm-foot"><span></span><button type="button" data-remove="' + esc(d.tweetId) + '">Remove bookmark</button></div></li>';
     }).join('');
   }
   $('lsearch').addEventListener('input', renderLibrary);
@@ -414,75 +400,32 @@
   renderLibrary();
   syncRows();
 
-  /* ================================================================ theme lab */
-  var labSeed = Object.assign({}, E.THEMES[0].seed);
-  var labPreset = E.THEMES[0].id;
-  var KEYS = ['bg', 'text', 'accent'];
-  var HEX = /^#[0-9a-f]{6}$/i;
-  $('lab-presets').innerHTML = E.THEMES.map(function (t) {
-    return '<button type="button" class="chip" data-id="' + t.id + '" aria-pressed="' + (t.id === labPreset) + '"><i style="background:' + t.seed.bg + ';border-color:' + t.seed.accent + '"></i>' + esc(t.title) + '</button>';
-  }).join('');
-  $('lab-presets').addEventListener('click', function (e) {
-    var b = e.target.closest('.chip');
-    if (!b) return;
-    var t = E.THEMES.find(function (x) { return x.id === b.dataset.id; });
-    labSeed = Object.assign({}, t.seed);
-    labPreset = t.id;
-    renderLab(true);
-  });
-  KEYS.forEach(function (k) {
-    $('c-' + k).addEventListener('input', function (e) { setLab(k, e.target.value); $('t-' + k).value = e.target.value; });
-    $('t-' + k).addEventListener('input', function (e) {
-      var v = e.target.value.trim();
-      if (v[0] !== '#') v = '#' + v;
-      var ok = HEX.test(v);
-      e.target.setAttribute('aria-invalid', String(!ok));
-      if (ok) { $('c-' + k).value = v.toLowerCase(); setLab(k, v.toLowerCase()); }
-    });
-  });
-  function setLab(k, v) {
-    labSeed[k] = v;
-    // A new background or text color re-derives the in-between surfaces instead of keeping the
-    // preset's, the way "Start from" works in the extension's editor.
-    if (k !== 'accent') ['raised', 'hover', 'border', 'muted'].forEach(function (x) { delete labSeed[x]; });
-    labPreset = null;
-    renderLab(false);
-  }
-  var WARN_TEXT = {
-    text: 'The text is hard to read on this background ({r}:1, aim for 4.5:1).',
-    accent: 'The accent is hard to see on this background ({r}:1, aim for 3:1).',
-    border: 'Dividers almost match the background, so they may vanish ({r}:1).',
-    label: 'White button labels are hard to read on this accent ({r}:1).',
+  /* ================================================================ your own theme */
+  var mine = { bg: '#15202b', text: '#f7f9f9', accent: '#1d9bf0' };
+  var WARNINGS = {
+    text: 'The text is hard to read on this background.',
+    accent: 'The accent is hard to see on this background.',
+    border: 'Dividers almost match this background.',
+    label: 'White button labels are hard to read on this accent.',
   };
-  var TOKEN_NAMES = [['bg', 'Background'], ['raised', 'Raised'], ['hover', 'Hover'], ['border', 'Border'], ['text', 'Text'], ['muted', 'Secondary text'], ['accent', 'Accent'], ['accentText', 'Links'], ['ring', 'Focus ring'], ['mention', 'Mentions'], ['badge', 'Unread badge'], ['accentHover', 'Accent hover']];
-  function renderLab(syncInputs) {
-    var tk = E.deriveTokens(labSeed);
-    if (syncInputs) KEYS.forEach(function (k) { $('c-' + k).value = tk[k]; $('t-' + k).value = tk[k]; $('t-' + k).setAttribute('aria-invalid', 'false'); });
-    document.querySelectorAll('#lab-presets .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.id === labPreset)); });
+  function renderOwn() {
+    var tk = E.deriveTokens(mine);
     var pv = $('lab-preview').style;
-    pv.setProperty('--lp-bg', tk.bg);
-    pv.setProperty('--lp-text', tk.text);
-    pv.setProperty('--lp-muted', tk.muted);
-    pv.setProperty('--lp-border', tk.border);
-    pv.setProperty('--lp-accent', tk.accent);
-    pv.setProperty('--lp-mention', tk.mention);
-    pv.setProperty('--lp-badge', tk.badge);
-    pv.setProperty('--lp-badge-text', tk.badgeText);
-    $('lab-tokens').innerHTML = TOKEN_NAMES.map(function (n) {
-      return '<li><i style="background:' + tk[n[0]] + '"></i><span><b>' + n[1] + '</b><code>' + tk[n[0]] + '</code></span></li>';
-    }).join('');
-    var warnings = E.contrastWarnings(labSeed);
+    ['bg', 'text', 'muted', 'border', 'accent', 'mention'].forEach(function (k) { pv.setProperty('--lp-' + k, tk[k]); });
+    var warnings = E.contrastWarnings(mine);
     $('lab-warn').innerHTML = warnings.length
-      ? warnings.map(function (w) { return '<li>' + WARN_TEXT[w.pair].replace('{r}', w.ratio.toFixed(2)) + '</li>'; }).join('')
+      ? '<li>' + WARNINGS[warnings[0].pair] + '</li>'
       : '<li class="ok">Everything reads well on this background.</li>';
   }
-  renderLab(true);
+  ['bg', 'text', 'accent'].forEach(function (k) {
+    $('c-' + k).addEventListener('input', function (e) { mine[k] = e.target.value; renderOwn(); });
+    mine[k] = $('c-' + k).value;
+  });
+  renderOwn();
   $('lab-apply').addEventListener('click', function () {
-    state.custom = Object.assign({}, labSeed);
-    var t = labPreset && E.THEMES.find(function (x) { return x.id === labPreset; });
-    if (t && !state.custom.raised) state.custom = Object.assign({}, t.seed);
-    setTheme(labPreset || 'custom');
+    state.custom = Object.assign({}, mine);
+    setTheme('custom');
     selectPanelTab('themes');
-    $('demo').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    $('demo-stage').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   });
 })();

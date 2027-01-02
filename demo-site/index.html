@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Better Xtension: your X, your way</title>
-  <meta name="description" content="Hide the ads and clutter on X, pick from 12 themes, save posts to a private library and download their photos and videos. A free Chrome extension with no account.">
+  <meta name="description" content="Hide the clutter on X, change its colors, and keep the posts worth keeping. Better Xtension is a free Chrome extension with no account.">
   <link rel="canonical" href="https://better-x-extension.vercel.app/">
-  <meta name="theme-color" content="#1d9bf0">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-title" content="Better Xtension">
 
   <!-- Link preview. Crawlers don't run JS, so these must stay in the served HTML, and the
@@ -14,59 +14,125 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Better Xtension">
   <meta property="og:title" content="Better Xtension: your X, your way">
-  <meta property="og:description" content="Hide the ads and clutter on X, pick from 12 themes, save posts to a private library and download their photos and videos. A free Chrome extension with no account.">
+  <meta property="og:description" content="Hide the clutter on X, change its colors, and keep the posts worth keeping. Better Xtension is a free Chrome extension with no account.">
   <meta property="og:url" content="https://better-x-extension.vercel.app/">
   <meta property="og:image" content="https://better-x-extension.vercel.app/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Your X, your way. Better Xtension. A stack of tilted X timelines, each in a different color theme.">
+  <meta property="og:image:alt" content="Your X, your way. Better Xtension, shown on a display glowing in the dark.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Better Xtension: your X, your way">
-  <meta name="twitter:description" content="Hide the ads and clutter on X, pick from 12 themes, save posts to a private library and download their photos and videos. A free Chrome extension with no account.">
+  <meta name="twitter:description" content="Hide the clutter on X, change its colors, and keep the posts worth keeping. Better Xtension is a free Chrome extension with no account.">
   <meta name="twitter:image" content="https://better-x-extension.vercel.app/og-image.png">
-  <meta name="twitter:image:alt" content="Your X, your way. Better Xtension. A stack of tilted X timelines, each in a different color theme.">
+  <meta name="twitter:image:alt" content="Your X, your way. Better Xtension, shown on a display glowing in the dark.">
 
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="preload" href="assets/font/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/font/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/shots/ember.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="styles.css">
-  <script src="engine/better-x-engine.js"></script>
+  <script src="engine/better-x-engine.js" defer></script>
+  <script src="scenes.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#demo">Skip to the demo</a>
 
-  <!-- Everything on the `field` color follows the theme picked in the demo (app.js, paintField). -->
-  <div class="field" id="top">
-    <nav class="nav wrap" aria-label="Site">
-      <a class="logo" href="#top"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/></svg><span><b>Better</b> Xtension</span></a>
+  <nav class="nav" aria-label="Site">
+    <div class="nav-in">
+      <a class="nav-name" href="#top">Better Xtension</a>
       <div class="nav-links">
-        <a href="#watch">Watch</a>
-        <a href="#features">Features</a>
+        <a href="#themes">Themes</a>
+        <a href="#demo">Demo</a>
+        <a href="#library">Library</a>
         <a href="#privacy">Privacy</a>
-        <a class="gh" href="https://github.com/ztxv/better-x" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg><span>GitHub</span></a>
       </div>
-    </nav>
+      <span data-store="Add to Chrome"><a class="btn small" href="#demo">Try it</a></span>
+    </div>
+  </nav>
 
-    <header class="hero wrap">
-      <h1>Your X, <span>your way.</span></h1>
-      <div class="hero-row">
-        <p class="lede">Clear out the ads and clutter, pick a theme, and hold on to the posts worth keeping. Better Xtension is a free Chrome extension, and the timeline below is wearing it right now.</p>
-        <div class="get">
-          <span class="btn soon" data-store>Coming to the Chrome Web Store</span>
-          <p>Free, with no account.</p>
+  <main id="top">
+    <!-- The display. scenes.js tilts it up as you scroll and changes the theme on it. -->
+    <header class="hero" id="hero">
+      <h1>Your X, your way.</h1>
+      <p class="lede">Hide the clutter. Change the colors. Keep the posts worth keeping.</p>
+      <div class="cta">
+        <span data-store="Add to Chrome"><a class="btn" href="#demo">Try it now</a></span>
+        <button type="button" class="link" id="film-open">Watch the film<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/><path d="M10 8.300v7.400l6-3.700z"/></svg></button>
+      </div>
+      <p class="soon" data-soon>Free. Coming soon to the Chrome Web Store.</p>
+      <div class="stage">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="display" id="display">
+          <div class="screen">
+          <img src="assets/shots/ember.webp" alt="X in the Ember theme: a feed with posts, portraits and a photo of sailboats at sunrise" width="1700" height="1064" data-name="Ember" data-glow="#ff8a3d" class="on" fetchpriority="high" decoding="async">
+          <img src="assets/shots/dracula.webp" alt="" width="1700" height="1064" data-name="Dracula" data-glow="#bd93f9" loading="lazy" decoding="async">
+          <img src="assets/shots/forest.webp" alt="" width="1700" height="1064" data-name="Forest" data-glow="#3ddc84" loading="lazy" decoding="async">
+          <img src="assets/shots/nord.webp" alt="" width="1700" height="1064" data-name="Nord" data-glow="#88c0d0" loading="lazy" decoding="async">
+          <img src="assets/shots/gruvbox.webp" alt="" width="1700" height="1064" data-name="Gruvbox" data-glow="#fabd2f" loading="lazy" decoding="async">
+          <img src="assets/shots/off.webp" alt="" width="1700" height="1064" data-name="Lights out" data-glow="#1d9bf0" loading="lazy" decoding="async">
+          </div>
         </div>
+        <div class="now"><button type="button" id="hero-pause" aria-label="Pause the themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8.500 6v12M15.500 6v12"/><path class="i-play" d="M9 6.500v11l8.500-5.500z"/></svg></button><span id="hero-name">Ember</span></div>
       </div>
     </header>
 
-    <section class="demo" id="demo" aria-label="Live demo">
-      <div class="strip">
-        <button type="button" class="clean" id="clean" aria-pressed="false"><span class="knob" aria-hidden="true"></span>Clean it up</button>
-        <div class="swatches" id="swatches" role="group" aria-label="Theme"></div>
-        <p class="strip-name" id="strip-name" aria-live="polite"></p>
+    <!-- The feed loses its junk, one kind at a time, as you scroll. -->
+    <section class="scene clean" id="clean-scene" aria-labelledby="clean-h">
+      <div class="pin">
+        <div class="clean-copy">
+          <h2 class="sr" id="clean-h">No ads, upsells, suggestions or Grok. Just posts.</h2>
+          <div class="says" aria-hidden="true"><p>No ads.</p><p>No upsells.</p><p>No strangers.</p><p>No Grok.</p><p>Just posts.</p></div>
+          <p class="clean-note">That’s Clean. It’s one click, and one more puts everything back.</p>
+        </div>
+        <div class="feed"><div class="feed-in">
+          <div class="cell"><img src="assets/shots/feed-priya-raman.webp" alt="A post by Priya Raman" width="598" height="124" loading="lazy" decoding="async"></div>
+          <div class="cell" data-junk="0"><img src="assets/shots/feed-nimbus-notes.webp" alt="An ad from Nimbus Notes" width="598" height="124" loading="lazy" decoding="async"></div>
+          <div class="cell" data-junk="1"><img src="assets/shots/feed-get-verified.webp" alt="A prompt to get verified and subscribe" width="598" height="77" loading="lazy" decoding="async"></div>
+          <div class="cell"><img src="assets/shots/feed-ada-okafor.webp" alt="A post by Ada Okafor with a photo of sailboats at sunrise" width="598" height="423" loading="lazy" decoding="async"></div>
+          <div class="cell"><img src="assets/shots/feed-mika-sato.webp" alt="A post by Mika Sato" width="598" height="125" loading="lazy" decoding="async"></div>
+          <div class="cell" data-junk="2"><img src="assets/shots/feed-who-to-follow.webp" alt="" width="598" height="47" loading="lazy" decoding="async"><img src="assets/shots/feed-river-chen.webp" alt="" width="598" height="60" loading="lazy" decoding="async"><img src="assets/shots/feed-noor-haddad.webp" alt="" width="598" height="60" loading="lazy" decoding="async"><img src="assets/shots/feed-show-more.webp" alt="" width="598" height="49" loading="lazy" decoding="async"></div>
+          <div class="cell"><img src="assets/shots/feed-sam-reyes.webp" alt="A post by Sam Reyes" width="598" height="131" loading="lazy" decoding="async"></div>
+          <div class="cell" data-junk="3"><img src="assets/shots/feed-jordan-vale.webp" alt="A post with a shared Grok chat" width="598" height="201" loading="lazy" decoding="async"></div>
+          <div class="cell"><img src="assets/shots/feed-lena-fischer.webp" alt="A post by Lena Fischer" width="598" height="124" loading="lazy" decoding="async"></div>
+          <div class="cell"><img src="assets/shots/feed-tomas-berg.webp" alt="A post by Tomas Berg with a photo of a snowy peak" width="598" height="403" loading="lazy" decoding="async"></div>
+        </div></div>
       </div>
+    </section>
+
+    <!-- Twelve themed pages, pulled apart as you scroll. -->
+    <section class="scene apart" id="themes" aria-labelledby="themes-h">
+      <div class="pin">
+        <div class="apart-copy">
+          <h2 id="themes-h">Twelve themes deep.</h2>
+          <p>Dracula, Nord, Gruvbox, Ember and eight more. Switch in one click, and every open X tab follows.</p>
+        </div>
+        <div class="stack" aria-hidden="true">
+          <div class="sheet" style="--lit: #8d99a6"><img src="assets/shots/graphite.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #1d9bf0"><img src="assets/shots/dim.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #6c8cff"><img src="assets/shots/midnight.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #7aa2f7"><img src="assets/shots/tokyo.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #88c0d0"><img src="assets/shots/nord.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #2aa198"><img src="assets/shots/solarized.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #3ddc84"><img src="assets/shots/forest.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #cba6f7"><img src="assets/shots/mocha.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #ebbcba"><img src="assets/shots/rosepine.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #bd93f9"><img src="assets/shots/dracula.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #fabd2f"><img src="assets/shots/gruvbox.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+          <div class="sheet" style="--lit: #ff8a3d"><img src="assets/shots/ember.webp" alt="" width="1700" height="1064" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="light" id="demo" aria-labelledby="demo-h">
+      <div class="head">
+        <h2 id="demo-h">Take it for a spin.</h2>
+        <p>The people in this timeline are made up. The settings and themes are the real ones.</p>
+      </div>
+      <div class="demo" id="demo-stage">
     <div class="demo-grid">
       <div class="browser" aria-label="Simulated browser window">
         <div class="browser-top">
@@ -76,7 +142,7 @@
         <div class="address">
           <span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
           <span>x.com</span><span class="address-path">/home</span>
-          <span class="sim-tag">Simulated</span>
+          <span class="sim-tag">Demo</span>
           <span class="ext-pin" title="Better Xtension is running on this page"><img src="assets/icon-128.png" alt="" width="16" height="16"></span>
         </div>
         <iframe id="page" class="page" src="mock/timeline.html" title="Simulated X-shaped timeline with made-up posts"></iframe>
@@ -117,88 +183,72 @@
       </aside>
     </div>
 
-      <p class="demo-note">The timeline is pretend and everyone in it is made up. The settings and themes are the real ones.</p>
+        <div class="finish">
+          <button type="button" class="clean-switch" id="clean" aria-pressed="false"><span class="knob" aria-hidden="true"></span>Clean</button>
+          <div class="swatches" id="swatches" role="group" aria-label="Theme"></div>
+          <p id="strip-name" aria-live="polite"></p>
+        </div>
+      </div>
     </section>
-  </div>
 
-  <section class="paper" id="watch">
-    <div class="wrap watch">
-      <h2>See it in 30 seconds.</h2>
-      <video controls playsinline preload="none" poster="assets/poster.jpg" width="1280" height="720" aria-label="Better Xtension in 30 seconds">
-        <source src="assets/better-xtension.mp4" type="video/mp4">
-        Your browser can’t play this video.
-      </video>
-    </div>
-  </section>
-
-  <section class="paper" id="features">
-    <dl class="wrap features">
-      <div><dt>Clean it up</dt><dd>Hide ads, Grok, Premium prompts, suggested accounts, view counts and much more. There are <span id="fact-count">72</span> settings and three ready-made setups. Turn one off and X goes straight back to how it was.</dd></div>
-      <div><dt>Color it in</dt><dd><span id="fact-themes">12</span> themes for X’s dark mode, from Dracula and Nord to Gruvbox and Ember, or your own from three colors.</dd></div>
-      <div><dt>Keep the good ones</dt><dd>One click saves a post to your library. Sort it into collections, tag it, add a note, and find it again with search.</dd></div>
-      <div><dt>Download the media</dt><dd>Photos at full size, GIFs and videos, straight to your Downloads folder, from the same button.</dd></div>
-      <div><dt>Open it your way</dt><dd>In the side panel, over the page, as a popup or in its own window. <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>B</kbd> opens it from the keyboard.</dd></div>
-      <div><dt>Take it with you</dt><dd>Export your library and your settings to a file whenever you like, and bring them back on another computer.</dd></div>
-    </dl>
-  </section>
-
-  <section class="ink" id="themes">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Make a theme from three colors.</h2>
-        <p>Choose a background, a text color and an accent. Better Xtension works out the rest, and tells you if something would be hard to read.</p>
-      </div>
-    <div class="lab">
-      <div class="lab-controls">
-        <div class="chips" id="lab-presets" role="group" aria-label="Start from a preset"></div>
-        <div class="pickers">
-          <label class="picker"><span>Background</span><span class="pick-row"><input type="color" id="c-bg" value="#15202b"><input type="text" id="t-bg" value="#15202b" spellcheck="false" aria-label="Background hex"></span></label>
-          <label class="picker"><span>Text</span><span class="pick-row"><input type="color" id="c-text" value="#f7f9f9"><input type="text" id="t-text" value="#f7f9f9" spellcheck="false" aria-label="Text hex"></span></label>
-          <label class="picker"><span>Accent</span><span class="pick-row"><input type="color" id="c-accent" value="#1d9bf0"><input type="text" id="t-accent" value="#1d9bf0" spellcheck="false" aria-label="Accent hex"></span></label>
-        </div>
-        <ul class="warn" id="lab-warn" aria-live="polite"></ul>
-        <button type="button" class="btn primary small" id="lab-apply">Use it on the timeline</button>
-      </div>
-      <div class="lab-out">
-        <div class="lab-preview" id="lab-preview">
-          <div class="lp-post">
-            <div class="lp-av">R</div>
-            <div class="lp-body">
-              <p class="lp-head"><b>River Chen</b> <span>@riverchen · Nov 21</span></p>
-              <p class="lp-text">New map drop: a coastline that only exists at low tide. <span class="lp-mention">#maps</span> with <span class="lp-mention">@noorhaddad</span></p>
-              <div class="lp-actions"><span>12</span><span>48</span><span class="lp-pip">3</span><button type="button" class="lp-btn" tabindex="-1">Follow back</button></div>
+    <section class="more" id="library" aria-labelledby="more-h">
+      <div class="head"><h2 id="more-h">Keep the good ones.</h2></div>
+      <div class="tiles">
+        <article class="tile t-lib">
+          <div class="t-copy"><h3>Save it. Actually find it again.</h3><p>One click under any post puts it in your library. Sort with collections and tags, add a note, or just start typing.</p></div>
+          <div class="phone" id="typing"><img src="assets/shots/library-0.webp" alt="" width="900" height="1800" loading="lazy" decoding="async"><img src="assets/shots/library-1.webp" alt="" width="900" height="1800" loading="lazy" decoding="async"><img src="assets/shots/library-2.webp" alt="" width="900" height="1800" loading="lazy" decoding="async"><img src="assets/shots/library-3.webp" alt="" width="900" height="1800" loading="lazy" decoding="async"><img src="assets/shots/library-4.webp" alt="" width="900" height="1800" loading="lazy" decoding="async"><img src="assets/shots/library-5.webp" alt="" width="900" height="1800" loading="lazy" decoding="async"><img src="assets/shots/library-6.webp" alt="The library, searching saved posts for the word harbor" width="900" height="1800" loading="lazy" decoding="async" class="on"></div>
+        </article>
+        <article class="tile t-down">
+          <div class="t-copy"><h3>Take the photo with you.</h3><p>Photos at full size, plus GIFs and videos, straight to your Downloads folder.</p></div>
+          <img class="t-shot" src="assets/shots/download.webp" alt="A saved post with a Download button over its photo" width="1500" height="1061" loading="lazy" decoding="async">
+        </article>
+        <article class="tile t-keys">
+          <div class="keys" aria-hidden="true"><kbd>alt</kbd><kbd class="wide">shift</kbd><kbd>B</kbd></div>
+          <div class="t-copy"><h3>One shortcut away.</h3><p>Opens in the side panel, over the page, as a popup or in its own window.</p></div>
+        </article>
+        <article class="tile t-own" id="own">
+          <div class="lab-preview" id="lab-preview">
+            <img src="mock/avatars/river.svg" alt="" width="44" height="44">
+            <div>
+              <p class="lp-head"><b>River Chen</b> <span>@riverchen</span></p>
+              <p class="lp-text">New map drop: a coastline that only exists at low tide. <span class="lp-mention">#maps</span></p>
             </div>
+            <span class="lp-btn">Follow</span>
           </div>
-        </div>
-        <ol class="tokens" id="lab-tokens" aria-label="Derived tokens"></ol>
+          <div class="wells">
+            <label><input type="color" id="c-bg" value="#15202b"><span>Background</span></label>
+            <label><input type="color" id="c-text" value="#f7f9f9"><span>Text</span></label>
+            <label><input type="color" id="c-accent" value="#1d9bf0"><span>Accent</span></label>
+          </div>
+          <ul class="warn" id="lab-warn" aria-live="polite"></ul>
+          <div class="t-copy"><h3>Or make your own.</h3><p>Pick three colors. The rest works itself out. <button type="button" class="link" id="lab-apply">Try yours on the timeline</button></p></div>
+        </article>
       </div>
-    </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="paper" id="privacy">
-    <div class="wrap privacy">
-      <div>
-        <h2>What you save stays with you.</h2>
-        <p>Your library, settings and download history live in your browser. There’s no account, no server of ours and no analytics. The code is public, so you can check.</p>
+    <section class="privacy" id="privacy" aria-labelledby="privacy-h">
+      <h2 class="lit" id="privacy-h">What you save stays in your browser. There’s no account to make, no server to trust and nobody watching.</h2>
+      <div class="asks">
+        <details><summary>What it asks Chrome for, and why</summary>
+          <dl>
+            <div><dt>x.com and twitter.com</dt><dd>To add the Save button and apply the changes you turn on. It reads the post you save.</dd></div>
+            <div><dt>X’s photo and video servers</dt><dd>To check a file when you press Download.</dd></div>
+            <div><dt>Downloads</dt><dd>To save the photos and videos you choose.</dd></div>
+            <div><dt>Storage</dt><dd>To remember your settings on this computer.</dd></div>
+            <div><dt>Side panel and the current tab</dt><dd>To open where you asked when you click the icon.</dd></div>
+          </dl>
+        </details>
         <p><a href="https://github.com/ztxv/better-x/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Read the privacy policy</a></p>
+        <p><a href="https://github.com/ztxv/better-x" target="_blank" rel="noopener noreferrer">See the source code</a></p>
       </div>
-      <dl class="perms">
-        <div><dt>x.com and twitter.com</dt><dd>To add the Save button and apply the changes you turn on. It reads the post you save.</dd></div>
-        <div><dt>X’s photo and video servers</dt><dd>To check a file when you press Download.</dd></div>
-        <div><dt>Downloads</dt><dd>To save the photos and videos you choose.</dd></div>
-        <div><dt>Storage</dt><dd>To remember your settings on this computer.</dd></div>
-        <div><dt>Side panel and the current tab</dt><dd>To open where you asked when you click the icon.</dd></div>
-      </dl>
-    </div>
-  </section>
+    </section>
 
-  <section class="field" id="install">
-    <div class="wrap install">
-      <h2>Go fix your feed.</h2>
-      <span class="btn soon" data-store>Coming to the Chrome Web Store</span>
-      <details>
-        <summary>Or build it yourself</summary>
+    <section class="end" id="install">
+      <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/></svg></div>
+      <h2>Better Xtension</h2>
+      <p class="lede" data-soon>Free. Coming soon to the Chrome Web Store.</p>
+      <div class="cta"><span data-store="Add to Chrome"><a class="btn" href="#demo">Try it now</a></span></div>
+      <details class="build"><summary>Build it yourself</summary>
         <p>You need Node.js 20.19 or newer and Chrome 116 or newer.</p>
         <pre><code>git clone https://github.com/ztxv/better-x.git
 cd better-x
@@ -206,17 +256,20 @@ npm ci
 npm run build:store</code></pre>
         <p>Open <code>chrome://extensions</code>, switch on Developer mode, choose Load unpacked and pick the <code>.output/chrome-mv3-store</code> folder. Then refresh any X tab you have open.</p>
       </details>
-    </div>
-  </section>
+    </section>
+  </main>
+
+  <dialog class="film" id="film" aria-label="The Better Xtension film">
+    <video controls playsinline preload="none" poster="assets/poster.jpg" width="1280" height="720"><source src="assets/better-xtension.mp4" type="video/mp4">Your browser can’t play this video.</video>
+    <button type="button" id="film-close" aria-label="Close the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </dialog>
 
   <footer class="foot">
-    <div class="wrap">
+    <div>
+      <p>Screens show the real extension on a simulated timeline. The people and posts are made up, and the photos are computer-generated. Themes work while X is set to Lights out. Some videos, such as live streams, can’t be downloaded.</p>
       <p>Better Xtension is an independent project and isn’t affiliated with X Corp.</p>
-      <a href="https://github.com/ztxv/better-x" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
-      <a href="https://github.com/ztxv/better-x/issues" target="_blank" rel="noopener noreferrer">Report a problem</a>
+      <p class="foot-links"><a href="https://github.com/ztxv/better-x" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/ztxv/better-x/issues" target="_blank" rel="noopener noreferrer">Report a problem</a><a href="https://github.com/ztxv/better-x/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a></p>
     </div>
   </footer>
-
-  <script src="app.js"></script>
 </body>
 </html>

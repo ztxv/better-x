@@ -65,7 +65,7 @@
     return (
       '<article data-testid="tweet" tabindex="0" aria-label="Post by ' + esc(p.name) + '">' + social +
       '<div class="p-grid">' +
-      '<div data-testid="Tweet-User-Avatar"><div class="av" style="--h:' + p.hue + '">' + esc(p.name[0]) + '</div></div>' +
+      '<div data-testid="Tweet-User-Avatar"><img class="av" src="avatars/' + p.face + '.svg" alt=""></div>' +
       '<div class="p-body">' +
       '<div class="p-head"><div data-testid="User-Name"><a href="https://x.com/' + p.handle + '" class="name">' + esc(p.name) + (p.verified ? VERIFIED : '') + '</a>' +
       '<span class="handle">@' + p.handle + '</span><span class="dot">·</span>' +
@@ -83,43 +83,53 @@
     return '<div data-testid="cellInnerDiv"' + (extra || '') + '><div>' + inner + '</div></div>';
   };
 
+  var photo = function (name, alt) {
+    return '<div class="media"><a href="/photo/1"><div data-testid="tweetPhoto" class="photo"><img alt="' + alt + '" src="photos/' + name + '.jpg"></div></a></div>';
+  };
+
   var POSTS = [
     {
-      id: idAt('2026-11-21T15:42:00Z', 1), name: 'Priya Raman', handle: 'priyabuilds', hue: 265, verified: true,
+      id: idAt('2026-11-21T15:42:00Z', 1), name: 'Priya Raman', handle: 'priyabuilds', face: 'priya', verified: true,
       html: '<span>Shipped dark mode for our docs today. It took 40 minutes. Then we spent three days arguing about the exact gray.</span>',
       counts: ['48', '112', '1.9K', '64K', '210'],
     },
     {
-      id: idAt('2026-11-21T13:05:00Z', 2), name: 'Nimbus Notes', handle: 'nimbusnotes', hue: 200, ad: true,
+      id: idAt('2026-11-21T13:05:00Z', 2), name: 'Nimbus Notes', handle: 'nimbusnotes', face: 'nimbus', ad: true,
       html: '<span>Your notes, finally in one place. Try Nimbus free for 30 days at nimbus.example.</span>',
       counts: ['3', '9', '41', '220K', '1'],
     },
     {
-      id: idAt('2026-11-20T19:17:00Z', 3), name: 'Ada Okafor', handle: 'adaokafor', hue: 30, verified: true,
+      id: idAt('2026-11-20T19:17:00Z', 3), name: 'Ada Okafor', handle: 'adaokafor', face: 'ada', verified: true,
       html: '<span>Morning light over the harbor before anyone else was awake. </span><a href="/hashtag/photography" class="mention">#photography</a>',
-      media: '<div class="media" aria-labelledby="media-ada"><div class="photo" id="media-ada" role="img" aria-label="Photo: a harbor at sunrise"></div><a href="/i/imagine/ada" class="edit-image">Edit image</a></div>',
+      media: photo('harbor', 'Sailboats on a still harbor at sunrise'),
       counts: ['86', '240', '3.4K', '91K', '512'],
     },
     {
-      id: idAt('2026-11-20T11:30:00Z', 4), name: 'Mika Sato', handle: 'mikasato', hue: 330, social: 'Theo Lindqvist reposted',
+      id: idAt('2026-11-20T11:30:00Z', 4), name: 'Mika Sato', handle: 'mikasato', face: 'mika', social: 'Theo Lindqvist reposted',
       html: '<span>Reminder that you are allowed to close the app.</span>',
       counts: ['220', '4.1K', '22K', '1.2M', '3K'],
     },
     {
-      id: idAt('2026-11-19T21:02:00Z', 5), name: 'Sam Reyes', handle: 'samreyes', hue: 95, grokButton: true,
+      id: idAt('2026-11-19T21:02:00Z', 5), name: 'Sam Reyes', handle: 'samreyes', face: 'sam', grokButton: true,
       html: '<span class="strong">Hot take:</span><span> bookmarks are a graveyard. Saving is easy. Finding it again six months later is the hard part.</span>',
       counts: ['301', '95', '2.2K', '140K', '880'],
     },
     {
-      id: idAt('2026-11-19T16:44:00Z', 6), name: 'Jordan Vale', handle: 'jordanvale', hue: 175,
+      id: idAt('2026-11-19T16:44:00Z', 6), name: 'Jordan Vale', handle: 'jordanvale', face: 'jordan',
       html: '<span>I asked an AI to plan my week and it scheduled nine hours of “deep work” on Saturday.</span>',
       media: '<a href="/i/grok/share/demo-chat" class="card-link"><b>Shared chat</b><span>A conversation about planning a week</span></a>',
       counts: ['57', '33', '870', '48K', '19'],
     },
     {
-      id: idAt('2026-11-18T09:12:00Z', 7), name: 'Lena Fischer', handle: 'lenafischer', hue: 5, verified: true,
+      id: idAt('2026-11-18T09:12:00Z', 7), name: 'Lena Fischer', handle: 'lenafischer', face: 'lena', verified: true,
       html: '<span>Wrote up how we cut our build from 11 minutes to 90 seconds. Mostly by deleting things. Thread below.</span>',
       counts: ['39', '410', '2.7K', '77K', '1.4K'],
+    },
+    {
+      id: idAt('2026-11-17T07:20:00Z', 8), name: 'Tomas Berg', handle: 'tomasberg', face: 'tomas',
+      html: '<span>Four hours up. The fog cleared for exactly one photo.</span>',
+      media: photo('ridge', 'A snowy peak above the clouds'),
+      counts: ['31', '128', '1.8K', '39K', '260'],
     },
   ];
 
@@ -132,8 +142,8 @@
     }
     if (i === 3) {
       html += cell('<h2 role="heading" class="module-h">Who to follow</h2>');
-      html += cell('<div data-testid="UserCell" class="user"><div class="av" style="--h:150">R</div><div><b>River Chen</b><span>@riverchen · Makes maps of places that don’t exist</span></div><button type="button" class="btn-light">Follow</button></div>');
-      html += cell('<div data-testid="UserCell" class="user"><div class="av" style="--h:20">N</div><div><b>Noor Haddad</b><span>@noorhaddad · Type designer</span></div><button type="button" class="btn-light">Follow</button></div>');
+      html += cell('<div data-testid="UserCell" class="user"><img class="av" src="avatars/river.svg" alt=""><div><b>River Chen</b><span>@riverchen · Makes maps of places that don’t exist</span></div><button type="button" class="btn-light">Follow</button></div>');
+      html += cell('<div data-testid="UserCell" class="user"><img class="av" src="avatars/noor.svg" alt=""><div><b>Noor Haddad</b><span>@noorhaddad · Type designer</span></div><button type="button" class="btn-light">Follow</button></div>');
       html += cell('<a href="/i/connect_people" class="more">Show more</a>');
     }
   });

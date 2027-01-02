@@ -49,9 +49,15 @@ the committed copy is out of date. It also fails if any file here references som
 
 ## The look
 
-The large color blocks take the accent of whichever theme is on in the demo (`paintField` in
-`app.js`), with black or white text by contrast. Headlines and text are Bricolage Grotesque, served
-from `assets/font/` (its license is beside it). `assets/better-xtension.mp4` is a smaller copy of
+A black stage, one typeface (Inter, served from `assets/font/` with its license beside it) and
+pictures of the real extension in `assets/shots/`. `scenes.js` ties three scenes to the scroll
+position: the display tilting up, the feed losing its junk, and the stack of themes coming apart.
+With reduced motion each scene is shown already finished. `app.js` runs the demo, and its
+`STORE_URL` turns every "Try it" button into "Add to Chrome" once the extension is published.
+
+The photos and portraits in the timeline are drawn by the scripts in `scripts/demo/art/`.
+
+`assets/better-xtension.mp4` is a smaller copy of
 the promo video; after re-rendering that one, make it again:
 
 ```sh

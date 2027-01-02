@@ -5,9 +5,9 @@
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: 'Bricolage Grotesque';
-        src: url('../demo-site/assets/font/bricolage-grotesque.woff2') format('woff2');
-        font-weight: 200 800;
+        font-family: 'Inter';
+        src: url('../demo-site/assets/font/inter.woff2') format('woff2');
+        font-weight: 100 900;
       }
       body {
         position: relative;
@@ -15,66 +15,64 @@
         height: 630px;
         margin: 0;
         overflow: hidden;
-        background: #1d9bf0;
-        color: #fff;
-        font-family: 'Bricolage Grotesque';
+        background: #000;
+        color: #f5f5f7;
+        font-family: 'Inter';
+        text-align: center;
+        perspective: 1500px;
+        perspective-origin: 50% 40%;
       }
-      /* The stack of themed timelines, cut from the Store's marquee tile. */
-      .stack {
-        position: absolute;
-        left: 590px;
-        top: 48px;
-        width: 610px;
-        height: 524px;
-        background: url('../docs/store/images/marquee-1400x560.png') -730px -24px;
-      }
-      .logo {
-        position: absolute;
-        left: 60px;
-        top: 62px;
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        font-size: 48px;
-        font-weight: 400;
-        letter-spacing: -0.03em;
-      }
-      .logo svg {
-        width: 64px;
-        height: 64px;
+      p {
+        margin: 42px 0 0;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
       }
       h1 {
+        position: relative;
+        z-index: 2;
+        margin: 6px 0 0;
+        font-size: 124px;
+        font-weight: 650;
+        line-height: 1.05;
+        letter-spacing: -0.052em;
+      }
+      .glow,
+      .display {
         position: absolute;
-        left: 52px;
-        top: 208px;
-        margin: 0;
-        font-size: 144px;
-        font-weight: 800;
-        line-height: 0.96;
-        letter-spacing: -0.05em;
-        white-space: nowrap;
+        left: 50%;
+        top: 262px;
+        width: 960px;
+        aspect-ratio: 1700 / 1064;
+        box-sizing: border-box;
+        transform: translateX(-50%) rotateX(24deg);
+        transform-origin: 50% 0;
+      }
+      .glow {
+        background: #ff8a3d;
+        filter: blur(58px);
+        opacity: 0.9;
+      }
+      .display {
+        padding: 12px;
+        border-radius: 30px;
+        background: #050505;
+        box-shadow:
+          inset 0 0 0 2px #85858a,
+          inset 0 0 0 4px #161617;
+      }
+      .display img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 19px;
       }
     </style>
   </head>
   <body>
-    <div class="stack"></div>
-    <div class="logo">
-      <svg viewBox="0 0 24 24">
-        <path
-          fill="#fff"
-          d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"
-        />
-        <path
-          fill="none"
-          stroke="#fff"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"
-        />
-      </svg>
-      <span><b>Better</b> Xtension</span>
-    </div>
-    <h1>Your X,<br />your way.</h1>
+    <p>Better Xtension</p>
+    <h1>Your X, your way.</h1>
+    <div class="glow"></div>
+    <div class="display"><img src="../demo-site/assets/shots/ember.webp" alt="" /></div>
   </body>
 </html>
