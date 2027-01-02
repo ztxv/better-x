@@ -113,7 +113,7 @@ in vec3 vWorld, vNormal; in vec2 vAt; in float vKind;
 uniform sampler2D uTex, uNext; uniform vec3 uEye, uMirror, uEdgeColor, uMetal, uTint;
 uniform vec4 uCrop, uScreen, uWipe; // screen: half size, radius, on
 uniform vec4 uPulse; uniform vec3 uPulseColor;
-uniform float uBright, uEdge, uGloss, uSweep, uKey;
+uniform float uBright, uEdge, uGloss, uSweep, uKey, uFrame; // frame: width of an open frame's sides
 uniform vec4 uPlane; uniform vec2 uLens; // the camera's depth axis; focus distance, blur in pixels
 out vec4 o;
 float box(vec2 p, vec2 h, float s) { vec2 q = 1. - smoothstep(h - s, h + s, abs(p)); return q.x * q.y; }
@@ -127,6 +127,7 @@ vec3 studio(vec3 d) {
 }
 float rounded(vec2 p, vec2 h, float r) { vec2 q = abs(p) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 void main() {
+  if (uFrame > 0. && rounded(vAt, uScreen.xy - uFrame, max(uScreen.z - uFrame, .05)) < 0.) discard;
   vec3 n = normalize(vNormal), v = normalize(uEye - vWorld);
   if (uMirror.y > .5) { v = normalize(vec3(uEye.x, 2. * uMirror.x - uEye.y, uEye.z) - vec3(vWorld.x, 2. * uMirror.x - vWorld.y, vWorld.z)); n.y = -n.y; }
   vec3 r = reflect(-v, n); float f = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
@@ -405,6 +406,7 @@ void main() {
       gl.uniform1f(slab.u('uBright'), item.bright ?? 1);
       gl.uniform1f(slab.u('uEdge'), item.edge ?? 0);
       gl.uniform1f(slab.u('uGloss'), item.gloss ?? 1);
+      gl.uniform1f(slab.u('uFrame'), item.frame ?? 0);
       gl.uniform3f(slab.u('uMirror'), mirror?.y ?? 0, mirror ? 1 : 0, mirror?.blur ?? 0.03);
       gl.bindVertexArray(shape.vao);
       gl.drawElements(gl.TRIANGLES, shape.count, gl.UNSIGNED_SHORT, 0);

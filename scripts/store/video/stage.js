@@ -114,11 +114,6 @@ function canvasOf(w, h, draw) {
   draw(el.getContext('2d'));
   return el;
 }
-const glyph = (body) =>
-  load(
-    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 24 24">${body}</svg>`)}`,
-  );
-
 async function setup() {
   camera = Studio.studio(document.getElementById('film'));
   const keep = async (key, file) => (art[key] = camera.texture(await load(file)));
@@ -197,27 +192,16 @@ async function setup() {
   const button = FILM['photo-saved'].button;
   row.ada.button = [(button.x - 299) / 100, (ada.h / 2 - button.y) / 100];
 
-  shape.icon = camera.makeSlab({ w: 3.3, h: 3.3, radius: 0.78, bezel: 0, deep: 0.42, bevel: 0.1 });
-  art.icon = camera.texture(
-    canvasOf(1024, 1024, (g) => {
-      const fill = g.createLinearGradient(260, 0, 760, 1024);
-      fill.addColorStop(0, '#47b6ff');
-      fill.addColorStop(0.78, '#0c74d8');
+  // The logo is two square sheets seen from above: one solid, one an outline.
+  shape.mark = camera.makeSlab({ w: 2.7, h: 2.7, radius: 0.36, deep: 0.1, bevel: 0.035 });
+  art.solid = camera.texture(
+    canvasOf(512, 512, (g) => {
+      const fill = g.createLinearGradient(0, 0, 512, 512);
+      fill.addColorStop(0, '#5cbcfb');
+      fill.addColorStop(1, '#1d9bf0');
       g.fillStyle = fill;
-      g.fillRect(0, 0, 1024, 1024);
+      g.fillRect(0, 0, 512, 512);
     }),
-  );
-  art.top = camera.texture(
-    await glyph(
-      '<path fill="#fff" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>',
-    ),
-    true,
-  );
-  art.base = camera.texture(
-    await glyph(
-      '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6.08 9.500-3.500 1.600a1 1 0 0 0 0 1.810l8.600 3.910a2 2 0 0 0 1.650 0l8.580-3.900a1 1 0 0 0 0-1.830l-3.500-1.590"/>',
-    ),
-    true,
   );
 
   say('Your X.', 8.1, 10, { top: 78, size: 170 });
@@ -530,7 +514,11 @@ const SHOTS = [
       const hit = seg(b, CUE.saved, CUE.saved + 1.2);
       const got = seg(b, CUE.download, CUE.download + 1.1);
       const press = (at) => Math.sin(Math.PI * seg(b, at - 0.14, at + 0.3));
-      const ring = (q, at) => [...at, 0.14 + out(q) * 1.1, q > 0 && q < 1 ? 0.75 * (1 - q) ** 2 : 0];
+      const ring = (q, at) => [
+        ...at,
+        0.14 + out(q) * 1.1,
+        q > 0 && q < 1 ? 0.75 * (1 - q) ** 2 : 0,
+      ];
       const before = b < CUE.saved;
       return {
         camera: {
@@ -630,58 +618,41 @@ const SHOTS = [
     exposures: 1,
     scene: () => ({ camera: { eye: [0, 0, 10], look: [0, 0, 0] }, slabs: [] }),
   },
-  // Two layers settle into the icon.
+  // Two sheets settle into the logo.
   {
     from: 43.9,
     to: 60,
     exposures: 24,
     scene(b) {
-      const turn = out(seg(b, 43.9, 46.6));
+      const turn = out(seg(b, 43.9, 46.8));
       const p = seg(b, 43.9, 50);
-      const model = M.mul(
-        M.place([0, 1.15, 0], [mix(-52, -4, turn), mix(-64, -7 + p * 7, turn), mix(14, 0, turn)]),
-        M.place([0, 0, 0], [0, 0, 0], mix(0.9, 1.02, p)),
-      );
-      const fly = (delay, far) => far * (1 - out(seg(b, 44 + delay, 45.3 + delay)));
-      const layer = (tex, z, lit) => ({
-        front: true,
-        tex,
-        model: M.mul(model, M.place([0, 0, 0.215 + z])),
-        size: [1.06, 1.06],
-        color: [lit, lit, lit],
+      const lit = soft(seg(b, 43.9, 44.8));
+      const base = M.place([0, 1.3, 0], [mix(-12, -51, turn), 0, mix(-52, 45, turn)]);
+      const apart = mix(3.4, 0.86, out(seg(b, 44, 46)));
+      const sheet = (z, gloss, frame) => ({
+        shape: shape.mark,
+        model: M.mul(base, M.place([0, 0, z])),
+        tex: art.solid,
+        gloss,
+        frame,
+        bright: lit,
+        metal: [0.1, 0.42, 0.95],
+        edgeColor: accent.off,
+        edge: 0.8 * lit,
       });
       return {
-        camera: {
-          eye: [0, 0.5, 17.5],
-          look: [0, -0.1, 0],
-          fov: 26,
-          lens: 0.16,
-          focus: [0, 1.15, 0.2],
-        },
-        sweep: mix(-3.2, 1.3, out(seg(b, 43.9, 47.6))) + p * 0.5,
-        key: 1.25 * soft(seg(b, 43.9, 44.7)),
+        camera: { eye: [0, 0.4, mix(37, 35.5, p)], look: [0, -0.1, 0], fov: 12.5, lens: 0.2 },
+        sweep: mix(-3.2, 1.6, out(seg(b, 43.9, 47.6))) + p * 0.5,
+        key: 0.9 * lit,
         tint: V.add([0.3, 0.3, 0.3], accent.off),
-        slabs: [
-          {
-            shape: shape.icon,
-            model,
-            tex: art.icon,
-            bright: soft(seg(b, 44, 45.1)),
-            metal: [0.12, 0.42, 0.95],
-            edgeColor: accent.off,
-            edge: 0.3 * soft(seg(b, 44, 45.1)),
-            gloss: 1.5,
-          },
-        ],
+        slabs: [sheet(-apart, 0.35, 0.3), sheet(apart, 0.6, 0)],
         glows: [
           {
-            model: M.place([0, 1.15, -0.6]),
+            model: M.place([0, 1.3, -3]),
             size: [9, 7],
-            color: V.mul(accent.off, 0.42 * soft(seg(b, 44.3, 45.8))),
-            box: [1.2, 1.2, 0.6, 1.1],
+            color: V.mul(accent.off, 0.13 * soft(seg(b, 44.3, 45.8))),
+            box: [0.6, 0.6, 0.5, 1.5],
           },
-          layer(art.base, 0.02 + fly(0, 2.2), 0.95 * soft(seg(b, 44, 44.5))),
-          layer(art.top, 0.05 + fly(0.25, 4), soft(seg(b, 44.2, 44.7))),
         ],
       };
     },
