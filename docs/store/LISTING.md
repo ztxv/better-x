@@ -39,7 +39,7 @@ PRIVATE
 • No account, no analytics, no ads
 • Your library stays in your browser
 
-Some videos can't be downloaded, such as live streams. Please download only what you have the right to keep. X changes its site often, so a setting may need an update to catch up.
+Some videos can't be downloaded. Please download only what you have the right to keep. X changes its site often, so a setting may need an update to catch up.
 
 Better Xtension is an independent project. It is not affiliated with, endorsed by or sponsored by X Corp.
 ```

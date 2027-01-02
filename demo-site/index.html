@@ -244,7 +244,14 @@
     </section>
 
     <section class="end" id="install">
-      <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/></svg></div>
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-top" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5cbcfb"/><stop offset="1" stop-color="#1d9bf0"/></linearGradient>
+          <mask id="logo-gap" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28"><path fill="#fff" d="M-2-2h28v28H-2z"/><path fill="#000" stroke="#000" stroke-width="3.3" stroke-linejoin="round" d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z"/></mask>
+        </defs>
+        <path mask="url(#logo-gap)" fill="none" stroke="#1d9bf0" stroke-width="1.8" stroke-linejoin="round" d="M13 21.74a2 2 0 0 1-2 0L2.5 16.87a1 1 0 0 1 0-1.74L11 10.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z"/>
+        <path fill="url(#logo-top)" stroke="url(#logo-top)" stroke-width="1.8" stroke-linejoin="round" d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z"/>
+      </svg>
       <h2>Better Xtension</h2>
       <p class="lede" data-soon>Free. Coming soon to the Chrome Web Store.</p>
       <div class="cta"><span data-store="Add to Chrome"><a class="btn" href="#demo">Try it now</a></span></div>
@@ -266,8 +273,7 @@ npm run build:store</code></pre>
 
   <footer class="foot">
     <div>
-      <p>Screens show the real extension on a simulated timeline. The people and posts are made up, and the photos are computer-generated. Themes work while X is set to Lights out. Some videos, such as live streams, can’t be downloaded.</p>
-      <p>Better Xtension is an independent project and isn’t affiliated with X Corp.</p>
+      <p>Shown on a made-up timeline. Themes need X set to Lights out. Not affiliated with X Corp.</p>
       <p class="foot-links"><a href="https://github.com/ztxv/better-x" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/ztxv/better-x/issues" target="_blank" rel="noopener noreferrer">Report a problem</a><a href="https://github.com/ztxv/better-x/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a></p>
     </div>
   </footer>
