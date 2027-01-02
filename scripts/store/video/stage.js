@@ -147,15 +147,16 @@ async function setup() {
   const piece = Object.fromEntries(FILM.pieces.before.map((one) => [one.name, one]));
   const module = ['Who to follow', 'Crypto Kyle', 'Growth Guru', 'Show more'];
   const feed = [
-    ['vale'],
+    ['Adam'],
     ['ztxv'],
-    ['Nimbus Notes', 0],
-    ['tigris'],
+    ['Agent 7', 0],
+    ['Wrath'],
     ['Get verified', 1],
     ['atlas'],
     [module, 2],
+    [['Sukuna', 'Gojo']],
+    ['Gojo 2', 3],
     ['nullboy'],
-    ['yoru', 3],
     ['marlin'],
     ['ztxv'],
   ];

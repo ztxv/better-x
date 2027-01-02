@@ -67,7 +67,7 @@
     return (
       '<article data-testid="tweet" tabindex="0" aria-label="Post by ' + esc(p.name) + '">' + social +
       '<div class="p-grid">' +
-      '<div data-testid="Tweet-User-Avatar"><img class="av" src="avatars/' + p.face + '.jpg" alt=""></div>' +
+      '<div data-testid="Tweet-User-Avatar"><img class="av" src="avatars/' + p.face + '.jpg" alt="">' + (p.thread ? '<i class="line"></i>' : '') + '</div>' +
       '<div class="p-body">' +
       '<div class="p-head"><div data-testid="User-Name"><a href="https://x.com/' + p.handle + '" class="name">' + esc(p.name) + (p.verified ? VERIFIED : '') + '</a>' +
       '<span class="handle">@' + p.handle + '</span><span class="dot">·</span>' +
@@ -98,8 +98,8 @@
       counts: ['42', '180', '2.1K', '69K', '420'],
     },
     {
-      id: idAt('2027-01-01T13:05:00Z', 2), name: 'Nimbus Notes', handle: 'nimbusnotes', face: 'nimbus', ad: true,
-      html: '<span>Your notes, finally in one place. Try Nimbus free for 30 days at nimbus.example.</span>',
+      id: idAt('2027-01-01T13:05:00Z', 2), name: 'Agent 7', handle: 'associated', face: 'agent7', ad: true,
+      html: '<span>Please look right at the little red light. There. You never saw this ad. Sunglasses 30% off, today only.</span>',
       counts: ['3', '9', '41', '220K', '1'],
     },
     {
@@ -109,9 +109,26 @@
       counts: ['86', '240', '3.4K', '91K', '512'],
     },
     {
-      id: idAt('2026-12-31T11:30:00Z', 4), name: 'tigris', handle: 'tigris_yells', face: 'tigris', social: 'ztxv reposted',
-      html: '<span>REMINDER THAT YOU ARE ALLOWED TO CLOSE THE APP</span>',
+      id: idAt('2026-12-31T11:30:00Z', 4), name: 'Wrath', handle: 'LETMETELLYASUM', face: 'wrath', social: 'ztxv reposted',
+      html: '<span>LEMME TELL YA SOMETHIN! YOU ARE ALLOWED TO CLOSE THE APP!</span>',
       counts: ['220', '4.1K', '22K', '1.2M', '3K'],
+    },
+    // A thread, as X shows one: a line joins the post to its reply.
+    {
+      id: idAt('2026-12-30T16:20:00Z', 6), name: 'Sukuna', handle: 'suk_na', face: 'sukuna', verified: true, thread: true,
+      html: '<span>quick question. who was “the strongest” again? asking for half a friend</span>',
+      counts: ['9.4K', '31K', '204K', '11M', '18K'],
+    },
+    {
+      id: idAt('2026-12-30T16:21:00Z', 7), name: 'Gojo', handle: 'g0jo', face: 'gojo', verified: true,
+      html: '<span>HALF?? i wasn’t even trying. you needed ten shadows AND the scriptwriter. run it back. right now. i’m not even mad</span>',
+      counts: ['2.1K', '870', '12K', '3.9M', '640'],
+    },
+    {
+      id: idAt('2026-12-30T16:44:00Z', 8), name: 'Gojo', handle: 'g0jo', face: 'gojo', verified: true,
+      html: '<span>even asked an AI who wins the rematch. it’s clearly broken</span>',
+      media: '<a href="/i/grok/share/demo-chat" class="card-link"><b>Shared chat: who wins the rematch?</b><span>Short answer: Sukuna.</span></a>',
+      counts: ['5.5K', '33', '870', '2.4M', '19'],
     },
     {
       id: idAt('2026-12-30T21:02:00Z', 5), name: 'nullboy', handle: 'nullboy_ships', face: 'nullboy', grokButton: true,
@@ -119,24 +136,18 @@
       counts: ['301', '95', '2.2K', '140K', '880'],
     },
     {
-      id: idAt('2026-12-30T16:44:00Z', 6), name: 'yoru', handle: 'yoru_no_sleep', face: 'yoru',
-      html: '<span>asked an AI to plan my week and it scheduled nine hours of “deep work” on a saturday</span>',
-      media: '<a href="/i/grok/share/demo-chat" class="card-link"><b>Shared chat</b><span>A conversation about planning a week</span></a>',
-      counts: ['57', '33', '870', '48K', '19'],
-    },
-    {
-      id: idAt('2027-01-01T14:05:00Z', 7), name: 'Solana', handle: 'solana', face: 'solana', verified: true,
+      id: idAt('2027-01-01T14:05:00Z', 11), name: 'Solana', handle: 'solana', face: 'solana', verified: true,
       html: '<span>Big year</span>',
       counts: ['701', '627', '4.3K', '', ''],
     },
     {
-      id: idAt('2027-01-02T01:40:00Z', 8), name: 'marlin', handle: 'M4rlin1805_', face: 'marlin',
+      id: idAt('2027-01-02T01:40:00Z', 12), name: 'marlin', handle: 'M4rlin1805_', face: 'marlin',
       html: '<span>My 2027 predictions:</span>',
       media: photo('predictions', 'A cat betting a mountain of chips on “nothing ever happens” and one chip on “something happens”', '1360 / 906'),
       counts: ['14', '427', '8.2K', '96K', '1.1K'],
     },
     {
-      id: idAt('2026-12-29T09:12:00Z', 9), name: 'vale', handle: 'vale_9stepskin', face: 'vale', verified: true,
+      id: idAt('2026-12-29T09:12:00Z', 9), name: 'Adam', handle: 'cautionplease', face: 'adam', verified: true,
       html: '<span>deleted half the codebase. the build went from 11 minutes to 90 seconds. no further questions.</span>',
       counts: ['39', '410', '2.7K', '77K', '1.4K'],
     },
