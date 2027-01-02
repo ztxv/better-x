@@ -4,10 +4,9 @@
   <title>Better Xtension promo video</title>
   <style>
     @font-face {
-      font-family: Bricolage;
-      src: url(font/bricolage-grotesque.woff2) format('woff2');
-      font-weight: 200 800;
-      font-stretch: 75% 100%;
+      font-family: Inter;
+      src: url(../../../demo-site/assets/font/inter.woff2) format('woff2');
+      font-weight: 100 900;
     }
     * {
       box-sizing: border-box;
@@ -17,145 +16,43 @@
       width: 1920px;
       height: 1080px;
       overflow: hidden;
-    }
-    #stage {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      perspective: 6400px;
-      font-family: Bricolage, sans-serif;
-      color: var(--ink);
-    }
-    .floor {
-      position: absolute;
-      inset: 0;
-    }
-    #world {
-      position: absolute;
-      left: 0;
-      top: 0;
-      transform-style: preserve-3d;
-      transform-origin: 0 0;
-    }
-    .layer {
-      position: absolute;
-      left: 0;
-      top: 0;
-      border-radius: 34px;
-      box-shadow:
-        calc(var(--ex) * 1) calc(var(--ey) * 1) 0 var(--edge),
-        calc(var(--ex) * 2) calc(var(--ey) * 2) 0 var(--edge),
-        calc(var(--ex) * 3) calc(var(--ey) * 3) 0 var(--edge),
-        calc(var(--ex) * 4) calc(var(--ey) * 4) 0 var(--edge),
-        calc(var(--ex) * 5) calc(var(--ey) * 5) 0 var(--edge),
-        calc(var(--ex) * 6) calc(var(--ey) * 6) 0 var(--edge),
-        calc(var(--ex) * 7) calc(var(--ey) * 7) 0 var(--edge),
-        calc(var(--ex) * 8) calc(var(--ey) * 8) 0 var(--edge),
-        calc(var(--ex) * 9) calc(var(--ey) * 9) 0 var(--edge),
-        calc(var(--ex) * 10) calc(var(--ey) * 10) 0 var(--edge),
-        calc(var(--ex) * 11) calc(var(--ey) * 11) 0 var(--edge);
-    }
-    .layer img {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      border-radius: 34px;
-      display: block;
-    }
-    .shade {
-      position: absolute;
-      left: 0;
-      top: 0;
-      border-radius: 60px;
       background: #000;
-      filter: blur(26px);
     }
-    .cap {
-      position: absolute;
-      font-weight: 800;
-      letter-spacing: -0.045em;
-      line-height: 0.95;
-      white-space: nowrap;
-      font-size: 150px;
-    }
-    .cap.right {
-      text-align: right;
-    }
-    .cap span {
-      display: inline-block;
-      transform-origin: 0 100%;
-    }
-    .tag {
+    canvas,
+    #words {
       position: absolute;
       left: 0;
       top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    .line {
+      position: absolute;
+      color: #f5f5f7;
+      font: 650 150px/1.04 Inter;
+      letter-spacing: -0.052em;
       white-space: nowrap;
-      font-weight: 700;
-      font-size: 46px;
-      letter-spacing: -0.025em;
-      line-height: 1;
-      padding: 15px 24px 18px;
-      border-radius: 18px;
-      background: #ff4d5e;
-      color: #fff;
     }
-    .tag::after {
-      content: '';
-      position: absolute;
-      left: 40px;
-      top: 98%;
-      width: 5px;
-      height: var(--stem);
-      background: #ff4d5e;
-    }
-    #clean {
-      position: absolute;
-      width: 360px;
-      border-radius: 34px;
-      overflow: hidden;
-      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.45);
-    }
-    #clean img {
-      display: block;
-      width: 100%;
-    }
-    #clean img + img {
-      position: absolute;
-      inset: 0;
-    }
-    .cursor {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 92px;
-      height: 92px;
-      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
-      transform-origin: 20% 10%;
-    }
-    #mark {
-      position: absolute;
-      overflow: visible;
-    }
-    #note {
-      position: absolute;
+    .line.center {
       left: 0;
       right: 0;
-      bottom: 54px;
       text-align: center;
-      font-size: 30px;
+    }
+    .line span {
+      display: inline-block;
+      white-space: pre;
+      will-change: transform, filter;
+    }
+    .line.small {
       font-weight: 500;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.03em;
+      color: #a1a1a6;
     }
   </style>
   <body>
-    <div id="stage">
-      <div class="floor" id="floor"></div>
-      <div class="floor" id="flood"></div>
-      <div id="world"></div>
-      <div id="flat"></div>
-    </div>
+    <canvas id="film" width="1920" height="1080"></canvas>
+    <div id="words"></div>
+    <script src="studio.js"></script>
     <script src="stage.js"></script>
   </body>
 </html>

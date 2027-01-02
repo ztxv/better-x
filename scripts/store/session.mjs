@@ -26,7 +26,7 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SANDBOX = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
 const demo = (file) => fs.readFileSync(path.join(ROOT, 'demo-site', file), 'utf8');
 
-export const launchPlain = (viewport) =>
+export const launchPlain = (viewport, flags = []) =>
   puppeteer.launch({
     executablePath: CHROME,
     headless: true,
@@ -36,6 +36,7 @@ export const launchPlain = (viewport) =>
       '--hide-scrollbars',
       '--font-render-hinting=none',
       '--force-gpu-mem-available-mb=3000',
+      ...flags,
       ...SANDBOX,
     ],
     defaultViewport: viewport,

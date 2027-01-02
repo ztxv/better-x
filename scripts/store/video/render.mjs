@@ -21,8 +21,14 @@ const WORK = path.join(ROOT, '.output/video');
 const FILM = path.join(WORK, 'film');
 const OUT = path.join(ROOT, 'docs/store/video');
 const [FPS, SECONDS] = [30, 30];
-/** A frame averages this many moments over half its time (motion blur); more where things fly. */
-const samples = (second) => ([7, 8, 9, 10].includes(second) ? 16 : 8);
+/** WebGL without a graphics card, and pictures from disk allowed into it. */
+const FLAGS = [
+  '--use-gl=angle',
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+  '--allow-file-access-from-files',
+];
 const [mode = 'video', ...times] = process.argv.slice(2);
 
 const film =
@@ -31,7 +37,7 @@ const film =
     : await capture(FILM);
 
 async function open() {
-  const browser = await launchPlain({ width: 1920, height: 1080 });
+  const browser = await launchPlain({ width: 1920, height: 1080 }, FLAGS);
   const page = await browser.newPage();
   page.on('pageerror', (error) => console.error('page error:', error));
   page.on('console', (message) => message.type() === 'error' && console.error(message.text()));
@@ -41,7 +47,7 @@ async function open() {
     `${pathToFileURL(FILM)}/`,
   );
   await page.goto(String(pathToFileURL(path.join(ROOT, 'scripts/store/video/stage.html'))));
-  await page.waitForSelector('#stage[data-ready]', { timeout: 60_000 });
+  await page.waitForSelector('body[data-ready]', { timeout: 60_000 });
   return { browser, page };
 }
 const finished = (child) =>
@@ -49,38 +55,17 @@ const finished = (child) =>
     child.on('close', (code) => (code ? reject(new Error(`ffmpeg ${code}`)) : resolve())),
   );
 
-/** One second of the video, piped straight into a lossless file. */
+/** One second of the film, piped straight into a lossless file. The studio does its own motion blur. */
 async function second(page, index) {
-  const SAMPLES = samples(index);
-  const child = spawn(
-    'ffmpeg',
-    [
-      '-v',
-      'error',
-      '-y',
-      '-f',
-      'image2pipe',
-      '-c:v',
-      'png',
-      '-framerate',
-      `${FPS * SAMPLES}`,
-      '-i',
-      '-',
-      '-vf',
-      `format=gbrp,tmix=frames=${SAMPLES},select='eq(mod(n\\,${SAMPLES})\\,${SAMPLES - 1})',setpts=N/${FPS}/TB`,
-      '-r',
-      `${FPS}`,
-      '-c:v',
-      'ffv1',
-      path.join(WORK, `second-${index}.mkv`),
-    ],
-    { stdio: ['pipe', 'inherit', 'inherit'] },
-  );
+  const args = ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', `${FPS}`];
+  const file = path.join(WORK, `second-${index}.mkv`);
+  const child = spawn('ffmpeg', [...args, '-i', '-', '-pix_fmt', 'gbrp', '-c:v', 'ffv1', file], {
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
   const done = finished(child);
   const session = await page.createCDPSession();
-  for (let i = 0; i < FPS * SAMPLES; i++) {
-    const time = index + (Math.floor(i / SAMPLES) + (i % SAMPLES) / SAMPLES / 2) / FPS;
-    await page.evaluate((t) => window.render(t), time);
+  for (let i = 0; i < FPS; i++) {
+    await page.evaluate((t) => window.render(t), index + i / FPS);
     const { data } = await session.send('Page.captureScreenshot', {
       format: 'png',
       optimizeForSpeed: true,
@@ -110,7 +95,7 @@ if (mode === 'frames') {
           .filter((x) => /^\d+$/.test(x))
           .map(Number);
   await Promise.all(
-    Array.from({ length: Math.min(todo.length, os.cpus().length) }, async () => {
+    Array.from({ length: Math.min(todo.length, Math.max(1, os.cpus().length - 1)) }, async () => {
       const { browser, page } = await open();
       for (let i; (i = todo.shift()) !== undefined;) await second(page, i);
       await browser.close();
@@ -118,10 +103,12 @@ if (mode === 'frames') {
   );
   const { browser, page } = await open();
   const cue = await page.evaluate(() => window.cues());
-  await page.setViewport({ width: 1280, height: 720 });
   await page.evaluate(() => window.thumbnail());
-  await page.screenshot({ path: path.join(OUT, 'youtube-thumbnail.png') });
+  const still = path.join(WORK, 'thumbnail.png');
+  await page.screenshot({ path: still });
   await browser.close();
+  const small = ['-vf', 'scale=1280:720:flags=lanczos', path.join(OUT, 'youtube-thumbnail.png')];
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', still, ...small], { stdio: 'inherit' });
   fs.writeFileSync(path.join(WORK, 'sound.wav'), sound(cue, SECONDS));
   fs.writeFileSync(
     path.join(WORK, 'list.txt'),
